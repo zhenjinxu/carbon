@@ -1,0 +1,192 @@
+- generic [active] [ref=f12e1]:
+  - generic [ref=f12e2]:
+    - banner [ref=f12e3]:
+      - generic [ref=f12e4]:
+        - generic [ref=f12e5]:
+          - generic [ref=f12e6]: 上海金山精密五金制品有限公司
+          - generic [ref=f12e7]: 供应商门户
+        - button "退出登录" [ref=f12e9] [cursor=pointer]
+    - generic [ref=f12e10]:
+      - complementary [ref=f12e11]:
+        - navigation [ref=f12e12]:
+          - link "供应商信息" [ref=f12e13] [cursor=pointer]:
+            - /url: /supplier/profile
+          - link "送货单" [ref=f12e14] [cursor=pointer]:
+            - /url: /supplier/deliveries
+          - link "采购订单" [ref=f12e15] [cursor=pointer]:
+            - /url: /supplier/orders
+      - main [ref=f12e16]:
+        - generic [ref=f12e17]:
+          - generic [ref=f12e18]:
+            - generic [ref=f12e19]:
+              - link "返回采购订单" [ref=f12e20] [cursor=pointer]:
+                - /url: /supplier/orders
+              - generic [ref=f12e23]:
+                - heading "PO000001" [level=1] [ref=f12e24]
+                - generic [ref=f12e25]: To Invoice
+              - paragraph [ref=f12e26]: 供应商参考号：未设置
+            - link "创建送货单" [ref=f12e28] [cursor=pointer]:
+              - /url: /supplier/orders/po_HmD9LUJ88fLN3MeAzTTX8a/deliveries/new
+          - generic [ref=f12e32]:
+            - generic [ref=f12e34]:
+              - generic [ref=f12e35]:
+                - heading "采购订单" [level=3] [ref=f12e36]
+                - paragraph [ref=f12e37]: PO000001 · 3 个行项目
+              - generic [ref=f12e38]:
+                - generic [ref=f12e39]: $3,460.00
+                - generic [ref=f12e40]: 订单总额
+            - generic [ref=f12e41]:
+              - generic [ref=f12e42]:
+                - generic [ref=f12e43]: 订单日期
+                - generic [ref=f12e44]: Jul 8, 2026
+              - generic [ref=f12e45]:
+                - generic [ref=f12e46]: 收货请求日期
+                - generic [ref=f12e47]: 未设置
+              - generic [ref=f12e48]:
+                - generic [ref=f12e49]: 收货承诺日期
+                - generic [ref=f12e50]: 未设置
+              - generic [ref=f12e51]:
+                - generic [ref=f12e52]: 货币
+                - generic [ref=f12e53]: 未设置
+          - generic [ref=f12e54]:
+            - generic [ref=f12e55]:
+              - heading "行项目" [level=3] [ref=f12e57]
+              - generic [ref=f12e59]:
+                - generic [ref=f12e60]:
+                  - img "ASM-LEAF-001" [ref=f12e62]
+                  - generic [ref=f12e63]:
+                    - generic [ref=f12e64]:
+                      - heading "ASM-LEAF-001" [level=2] [ref=f12e65]
+                      - generic [ref=f12e66]: Part
+                    - paragraph [ref=f12e67]: 深沟球轴承
+                    - generic [ref=f12e68]:
+                      - generic [ref=f12e69]:
+                        - generic [ref=f12e70]: 订购数量
+                        - generic [ref=f12e71]: 20 EA
+                      - generic [ref=f12e72]:
+                        - generic [ref=f12e73]: 已送货
+                        - generic [ref=f12e74]: "0"
+                      - generic [ref=f12e75]:
+                        - generic [ref=f12e76]: 已收货
+                        - generic [ref=f12e77]: "20"
+                      - generic [ref=f12e78]:
+                        - generic [ref=f12e79]: 未完成
+                        - generic [ref=f12e80]: 0 EA
+                      - generic [ref=f12e81]:
+                        - generic [ref=f12e82]: 要求日期
+                        - generic [ref=f12e83]: Jul 15, 2026
+                      - generic [ref=f12e84]:
+                        - generic [ref=f12e85]: 承诺日期
+                        - generic [ref=f12e86]: 未设置
+                  - generic [ref=f12e87]:
+                    - generic [ref=f12e88]:
+                      - generic [ref=f12e89]: 单价
+                      - generic [ref=f12e90]: $8.00
+                    - generic [ref=f12e91]:
+                      - generic [ref=f12e92]: 税费
+                      - generic [ref=f12e93]: $0.00
+                    - generic [ref=f12e94]:
+                      - generic [ref=f12e95]: 运费
+                      - generic [ref=f12e96]: $0.00
+                    - generic [ref=f12e97]:
+                      - generic [ref=f12e98]: 小计
+                      - generic [ref=f12e99]: $160.00
+                - generic [ref=f12e100]:
+                  - generic [ref=f12e106]:
+                    - generic [ref=f12e107]:
+                      - heading "ASM-LEAF-002" [level=2] [ref=f12e108]
+                      - generic [ref=f12e109]: Part
+                    - paragraph [ref=f12e110]: 传动齿轮
+                    - generic [ref=f12e111]:
+                      - generic [ref=f12e112]:
+                        - generic [ref=f12e113]: 订购数量
+                        - generic [ref=f12e114]: 20 EA
+                      - generic [ref=f12e115]:
+                        - generic [ref=f12e116]: 已送货
+                        - generic [ref=f12e117]: "0"
+                      - generic [ref=f12e118]:
+                        - generic [ref=f12e119]: 已收货
+                        - generic [ref=f12e120]: "20"
+                      - generic [ref=f12e121]:
+                        - generic [ref=f12e122]: 未完成
+                        - generic [ref=f12e123]: 0 EA
+                      - generic [ref=f12e124]:
+                        - generic [ref=f12e125]: 要求日期
+                        - generic [ref=f12e126]: Jul 15, 2026
+                      - generic [ref=f12e127]:
+                        - generic [ref=f12e128]: 承诺日期
+                        - generic [ref=f12e129]: 未设置
+                  - generic [ref=f12e130]:
+                    - generic [ref=f12e131]:
+                      - generic [ref=f12e132]: 单价
+                      - generic [ref=f12e133]: $15.00
+                    - generic [ref=f12e134]:
+                      - generic [ref=f12e135]: 税费
+                      - generic [ref=f12e136]: $0.00
+                    - generic [ref=f12e137]:
+                      - generic [ref=f12e138]: 运费
+                      - generic [ref=f12e139]: $0.00
+                    - generic [ref=f12e140]:
+                      - generic [ref=f12e141]: 小计
+                      - generic [ref=f12e142]: $300.00
+                - generic [ref=f12e143]:
+                  - generic [ref=f12e149]:
+                    - generic [ref=f12e150]:
+                      - heading "ASM-LEAF-003" [level=2] [ref=f12e151]
+                      - generic [ref=f12e152]: Part
+                    - paragraph [ref=f12e153]: 箱体铸件
+                    - generic [ref=f12e154]:
+                      - generic [ref=f12e155]:
+                        - generic [ref=f12e156]: 订购数量
+                        - generic [ref=f12e157]: 20 EA
+                      - generic [ref=f12e158]:
+                        - generic [ref=f12e159]: 已送货
+                        - generic [ref=f12e160]: "0"
+                      - generic [ref=f12e161]:
+                        - generic [ref=f12e162]: 已收货
+                        - generic [ref=f12e163]: "20"
+                      - generic [ref=f12e164]:
+                        - generic [ref=f12e165]: 未完成
+                        - generic [ref=f12e166]: 0 EA
+                      - generic [ref=f12e167]:
+                        - generic [ref=f12e168]: 要求日期
+                        - generic [ref=f12e169]: Jul 15, 2026
+                      - generic [ref=f12e170]:
+                        - generic [ref=f12e171]: 承诺日期
+                        - generic [ref=f12e172]: 未设置
+                  - generic [ref=f12e173]:
+                    - generic [ref=f12e174]:
+                      - generic [ref=f12e175]: 单价
+                      - generic [ref=f12e176]: $150.00
+                    - generic [ref=f12e177]:
+                      - generic [ref=f12e178]: 税费
+                      - generic [ref=f12e179]: $0.00
+                    - generic [ref=f12e180]:
+                      - generic [ref=f12e181]: 运费
+                      - generic [ref=f12e182]: $0.00
+                    - generic [ref=f12e183]:
+                      - generic [ref=f12e184]: 小计
+                      - generic [ref=f12e185]: $3,000.00
+            - generic [ref=f12e186]:
+              - generic [ref=f12e187]:
+                - heading "订单摘要" [level=3] [ref=f12e189]
+                - generic [ref=f12e190]:
+                  - generic [ref=f12e191]:
+                    - generic [ref=f12e192]: 商品小计
+                    - generic [ref=f12e193]: $3,460.00
+                  - generic [ref=f12e194]:
+                    - generic [ref=f12e195]: 税费
+                    - generic [ref=f12e196]: $0.00
+                  - generic [ref=f12e197]:
+                    - generic [ref=f12e198]: 运费
+                    - generic [ref=f12e199]: $0.00
+                  - generic [ref=f12e200]:
+                    - generic [ref=f12e201]: 总额
+                    - generic [ref=f12e202]: $3,460.00
+              - generic [ref=f12e203]:
+                - heading "供应商工作" [level=3] [ref=f12e205]
+                - generic [ref=f12e206]:
+                  - paragraph [ref=f12e207]: 根据本采购订单选择本次实际送货的部分行和数量，提交后生成草稿送货单。
+                  - link "创建送货单" [ref=f12e208] [cursor=pointer]:
+                    - /url: /supplier/orders/po_HmD9LUJ88fLN3MeAzTTX8a/deliveries/new
+  - region "Notifications alt+T"

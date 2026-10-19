@@ -1823,6 +1823,31 @@ export async function upsertPurchaseOrderPayment(
     .single();
 }
 
+type SupplierDuplicatePhoneError = {
+  message: string;
+  details: string;
+  hint: string;
+  code: string;
+};
+
+function supplierDuplicatePhoneError(): SupplierDuplicatePhoneError {
+  return {
+    message: "手机已经注册，请更换号码",
+    details: "手机已经注册，请更换号码",
+    hint: "手机已经注册，请更换号码",
+    code: "23505"
+  };
+}
+
+function isSupplierPhoneUniqueViolation(
+  error: { code?: string; message?: string } | null
+) {
+  return (
+    error?.code === "23505" &&
+    (error.message?.includes("supplier_companyId_phone_unique") ?? false)
+  );
+}
+
 export async function upsertSupplier(
   client: SupabaseClient<Database>,
   supplier:
@@ -1837,22 +1862,77 @@ export async function upsertSupplier(
         customFields?: Json;
       })
 ) {
-  if ("createdBy" in supplier) {
-    return client
+  const phone = supplier.phone?.trim();
+  const existingSupplier =
+    "createdBy" in supplier
+      ? null
+      : await client
+          .from("supplier")
+          .select("companyId")
+          .eq("id", supplier.id)
+          .single();
+
+  if (existingSupplier?.error) {
+    return { data: null, error: existingSupplier.error };
+  }
+
+  const companyId =
+    "createdBy" in supplier
+      ? supplier.companyId
+      : existingSupplier?.data?.companyId;
+
+  if (phone && companyId) {
+    let duplicatePhoneQuery = client
       .from("supplier")
-      .insert([supplier])
+      .select("id")
+      .eq("companyId", companyId)
+      .eq("phone", phone)
+      .limit(1);
+
+    if (!("createdBy" in supplier)) {
+      duplicatePhoneQuery = duplicatePhoneQuery.neq("id", supplier.id);
+    }
+
+    const duplicatePhone = await duplicatePhoneQuery.maybeSingle();
+
+    if (duplicatePhone.error) {
+      return { data: null, error: duplicatePhone.error };
+    }
+
+    if (duplicatePhone.data) {
+      return { data: null, error: supplierDuplicatePhoneError() };
+    }
+  }
+
+  if ("createdBy" in supplier) {
+    const insert = await client
+      .from("supplier")
+      .insert([{ ...supplier, phone }])
       .select("id, name")
       .single();
+
+    if (isSupplierPhoneUniqueViolation(insert.error)) {
+      return { data: null, error: supplierDuplicatePhoneError() };
+    }
+
+    return insert;
   }
-  return client
+
+  const update = await client
     .from("supplier")
     .update({
-      ...sanitize(supplier),
+      ...sanitize({ ...supplier, phone }),
       updatedAt: today(getLocalTimeZone()).toString()
     })
     .eq("id", supplier.id)
     .select("id")
     .single();
+
+  if (isSupplierPhoneUniqueViolation(update.error)) {
+    return { data: null, error: supplierDuplicatePhoneError() };
+  }
+
+  return update;
 }
 
 export async function upsertSupplierProcess(

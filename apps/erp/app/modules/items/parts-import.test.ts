@@ -5,8 +5,10 @@ import {
   buildWholeBomFailures,
   expectedWholeBomDrawingRows,
   matchWholeBomDrawingFileNames,
+  parseKaimidiBomWorkbook,
   parsePartsWorkbook,
-  parseWholeBomWorkbook
+  parseWholeBomWorkbook,
+  wholeBomDrawingFileBaseName
 } from "./parts-import";
 import { u8MethodOperationId } from "./parts-import-identity.server";
 
@@ -88,6 +90,281 @@ describe("parsePartsWorkbook", () => {
   });
 });
 
+describe("parseKaimidiBomWorkbook", () => {
+  it("parses Kaimidi levels, fields, revisions, and direct BOM edges", () => {
+    const plan = parseKaimidiBomWorkbook(
+      workbookBuffer([
+        [
+          "序号",
+          "级号",
+          "Code",
+          "Ver",
+          "KMACODE",
+          "名称",
+          "Matl",
+          "本级数",
+          "总数",
+          "WT",
+          "Category-process"
+        ],
+        [
+          1,
+          "1",
+          " ROOT ",
+          " Ver01 ",
+          "KMA-ROOT",
+          "整机",
+          "Assembly",
+          1,
+          1,
+          "10.5",
+          "自制Made"
+        ],
+        [
+          2,
+          "1.1",
+          "ASM-1",
+          "Ver01",
+          "KMA-ASM",
+          "一级组件",
+          "Assembly",
+          2,
+          2,
+          "3.2",
+          "自制Made"
+        ],
+        [
+          3,
+          "1.1.1",
+          "PART-1",
+          "Ver02",
+          "KMA-PART",
+          "零件",
+          "1.4301(304)",
+          4,
+          8,
+          "0.8",
+          "外购Purch"
+        ]
+      ])
+    );
+
+    expect(plan.rootCode).toBe("ROOT");
+    expect(plan.rootCodes).toEqual(["ROOT"]);
+    expect(
+      plan.items.map((item) => [
+        item.code,
+        item.revision,
+        item.kmaCode,
+        item.matl,
+        item.wt
+      ])
+    ).toEqual([
+      ["ROOT", "0", "KMA-ROOT", "Assembly", "10.5"],
+      ["ASM-1", "0", "KMA-ASM", "Assembly", "3.2"],
+      ["PART-1", "0", "KMA-PART", "1.4301(304)", "0.8"]
+    ]);
+    expect(
+      plan.edges.map((edge) => [edge.parentCode, edge.childCode, edge.quantity])
+    ).toEqual([
+      ["ROOT", "ASM-1", 2],
+      ["ASM-1", "PART-1", 4]
+    ]);
+    expect(plan.items.find((item) => item.code === "ROOT")?.methodType).toBe(
+      "Make to Order"
+    );
+    expect(plan.items.find((item) => item.code === "PART-1")?.methodType).toBe(
+      "Purchase to Order"
+    );
+  });
+
+  it("supports Kaimidi workbooks with multiple top-level BOM sections", () => {
+    const plan = parseKaimidiBomWorkbook(
+      workbookBuffer([
+        [
+          "序号",
+          "级号",
+          "Code",
+          "Ver",
+          "KMACODE",
+          "名称",
+          "Matl",
+          "本级数",
+          "总数",
+          "WT",
+          "Category-process"
+        ],
+        [
+          1,
+          "1",
+          "ROOT-A",
+          "Ver01",
+          "KMA-A",
+          "整机A",
+          "Assembly",
+          1,
+          1,
+          "10",
+          "自制Made"
+        ],
+        [
+          2,
+          "1.1",
+          "CHILD-A",
+          "Ver01",
+          "KMA-A1",
+          "子件A",
+          "Assembly",
+          2,
+          2,
+          "3",
+          "自制Made"
+        ],
+        [
+          3,
+          "2",
+          "ROOT-B",
+          "Ver01",
+          "KMA-B",
+          "阀组",
+          "Assembly",
+          1,
+          1,
+          "5",
+          "自制Made"
+        ],
+        [
+          4,
+          "2.1",
+          "CHILD-B",
+          "Ver01",
+          "KMA-B1",
+          "子件B",
+          "1.4301(304)",
+          4,
+          4,
+          "1",
+          "外购Purch"
+        ],
+        [
+          5,
+          "3",
+          "ROOT-C",
+          "Ver01",
+          "KMA-C",
+          "装拆工具",
+          "Assembly",
+          1,
+          1,
+          "2",
+          "自制Made"
+        ]
+      ])
+    );
+
+    expect(plan.rootCode).toBe("ROOT-A");
+    expect(plan.rootCodes).toEqual(["ROOT-A", "ROOT-B", "ROOT-C"]);
+    expect(plan.items.map((item) => [item.code, item.rootCode])).toEqual([
+      ["ROOT-A", "ROOT-A"],
+      ["CHILD-A", "ROOT-A"],
+      ["ROOT-B", "ROOT-B"],
+      ["CHILD-B", "ROOT-B"],
+      ["ROOT-C", "ROOT-C"]
+    ]);
+    expect(
+      plan.edges.map((edge) => [edge.parentCode, edge.childCode, edge.quantity])
+    ).toEqual([
+      ["ROOT-A", "CHILD-A", 2],
+      ["ROOT-B", "CHILD-B", 4]
+    ]);
+  });
+  it("skips standard rows by Code while keeping imported BOM hierarchy", () => {
+    const plan = parseKaimidiBomWorkbook(
+      workbookBuffer([
+        [
+          "序号",
+          "级号",
+          "Code",
+          "Ver",
+          "KMACODE",
+          "名称",
+          "Matl",
+          "本级数",
+          "总数",
+          "WT",
+          "Category-process"
+        ],
+        [
+          1,
+          "1",
+          "ROOT",
+          "Ver01",
+          "KMA-ROOT",
+          "整机",
+          "Assembly",
+          1,
+          1,
+          "10",
+          "自制Made"
+        ],
+        [
+          2,
+          "1.1",
+          "GB／T3452.1",
+          "",
+          "",
+          "O型圈",
+          "NBR",
+          2,
+          2,
+          "0.1",
+          "外购Purch"
+        ],
+        [
+          3,
+          "1.2",
+          "GB/T5783-2000",
+          "",
+          "",
+          "螺栓",
+          "A2",
+          4,
+          4,
+          "0.1",
+          "外购Purch"
+        ],
+        [4, "1.3", "DIN11851", "", "", "螺母", "A2", 1, 1, "0.1", "外购Purch"],
+        [5, "1.4", "ISO4014", "", "", "螺栓", "A2", 1, 1, "0.1", "外购Purch"],
+        [6, "1.5", "FM", "", "", "锁紧螺母", "A2", 1, 1, "0.1", "外购Purch"],
+        [
+          7,
+          "1.6",
+          "KEEP-1",
+          "Ver01",
+          "KMA-KEEP",
+          "保留件",
+          "Assembly",
+          3,
+          3,
+          "1",
+          "自制Made"
+        ]
+      ])
+    );
+
+    expect(plan.items.map((item) => item.code)).toEqual(["ROOT", "KEEP-1"]);
+    expect(plan.skippedRows.map((row) => row.code)).toEqual([
+      "GB／T3452.1",
+      "GB/T5783-2000",
+      "DIN11851",
+      "ISO4014",
+      "FM"
+    ]);
+    expect(
+      plan.edges.map((edge) => [edge.parentCode, edge.childCode, edge.quantity])
+    ).toEqual([["ROOT", "KEEP-1", 3]]);
+  });
+});
 describe("parseWholeBomWorkbook", () => {
   it("parses the multi-level whole-machine BOM into unique items and direct child edges", () => {
     const plan = parseWholeBomWorkbook(
@@ -220,6 +497,34 @@ describe("parseWholeBomWorkbook", () => {
       ],
       unmatched: ["OTHER-MODEL.pdf"]
     });
+  });
+  it("does not match longer numeric PDF names to a shorter numeric BOM code", () => {
+    const plan = parseWholeBomWorkbook(
+      wholeBomWorkbookBuffer([
+        ["层级", "图号/ERP编码", "名称", "部件内数量", "图纸类别", "合并图页"],
+        ["整机", "1930010001", "Root Machine", 1, "总装图", 1]
+      ])
+    );
+
+    expect(
+      matchWholeBomDrawingFileNames(plan, [
+        "pdfdest01/1930010001.pdf",
+        "pdfdest01/19300100010012.pdf"
+      ])
+    ).toEqual({
+      matched: [{ code: "1930010001", fileName: "pdfdest01/1930010001.pdf" }],
+      missingExpected: [],
+      unmatched: ["pdfdest01/19300100010012.pdf"]
+    });
+  });
+  it("normalizes drawing file names selected from a folder to the PDF basename", () => {
+    expect(wholeBomDrawingFileBaseName("pdfdest01/1930010001.pdf")).toBe(
+      "1930010001.pdf"
+    );
+    expect(wholeBomDrawingFileBaseName("pdfdest01\\子目录\\连接板.PDF")).toBe(
+      "连接板.PDF"
+    );
+    expect(wholeBomDrawingFileBaseName("pdfdest01")).toBeNull();
   });
   it("matches PDF drawings selected from a folder by basename, part code, or part name", () => {
     const plan = parseWholeBomWorkbook(

@@ -12,8 +12,10 @@ import { useEffect, useRef } from "react";
 import { useFetcher, useRevalidator } from "react-router";
 import { path } from "~/utils/path";
 
+type PartsImportMode = "parts" | "wholeBom" | "kaimidiBom";
+
 type PartsImportModalProps = {
-  mode?: "parts" | "wholeBom";
+  mode?: PartsImportMode;
   onClose: () => void;
 };
 
@@ -23,6 +25,7 @@ type PartsImportResponse = {
     enriched?: number;
     existing?: number;
     bomLinks?: number;
+    skipped?: number;
     missingU8?: string[];
     drawings?: {
       uploaded: string[];
@@ -62,6 +65,12 @@ function downloadBase64File(fileName: string, base64: string) {
   URL.revokeObjectURL(url);
 }
 
+function operationForMode(mode: PartsImportMode) {
+  if (mode === "kaimidiBom") return "kaimidiBomImport";
+  if (mode === "wholeBom") return "wholeBomImport";
+  return "excelImport";
+}
+
 export function PartsImportModal({
   mode = "parts",
   onClose
@@ -70,6 +79,8 @@ export function PartsImportModal({
   const revalidator = useRevalidator();
   const submitted = useRef(false);
   const isWholeBom = mode === "wholeBom";
+  const isKaimidiBom = mode === "kaimidiBom";
+  const isBomImport = isWholeBom || isKaimidiBom;
   const pdfDirectoryInputProps = isWholeBom
     ? ({ webkitdirectory: "", directory: "" } as Record<string, string>)
     : {};
@@ -86,7 +97,19 @@ export function PartsImportModal({
     const result = fetcher.data.data;
     if (!result) return;
 
-    if (isWholeBom) {
+    if (isKaimidiBom) {
+      toast.success(
+        "Imported " +
+          (result.imported ?? 0) +
+          " new part(s), skipped " +
+          (result.existing ?? 0) +
+          " existing part(s), wrote " +
+          (result.bomLinks ?? 0) +
+          " BOM link(s), and ignored " +
+          (result.skipped ?? 0) +
+          " standard row(s)."
+      );
+    } else if (isWholeBom) {
       if (result.annotatedWorkbook) {
         downloadBase64File(
           result.annotatedWorkbook.fileName,
@@ -137,7 +160,14 @@ export function PartsImportModal({
 
     revalidator.revalidate();
     onClose();
-  }, [fetcher.data, fetcher.state, isWholeBom, onClose, revalidator]);
+  }, [
+    fetcher.data,
+    fetcher.state,
+    isKaimidiBom,
+    isWholeBom,
+    onClose,
+    revalidator
+  ]);
 
   return (
     <Modal
@@ -149,7 +179,11 @@ export function PartsImportModal({
       <ModalContent onInteractOutside={(event) => event.preventDefault()}>
         <ModalHeader>
           <ModalTitle>
-            {isWholeBom ? "整机 BOM 导入" : "Import parts from Excel"}
+            {isKaimidiBom
+              ? "凯迈迪BOM导入"
+              : isWholeBom
+                ? "整机 BOM 导入"
+                : "Import parts from Excel"}
           </ModalTitle>
         </ModalHeader>
         <fetcher.Form
@@ -158,7 +192,7 @@ export function PartsImportModal({
           encType="multipart/form-data"
           onSubmit={() => {
             submitted.current = true;
-            toast.info(isWholeBom ? "Importing BOM..." : "Importing parts...");
+            toast.info(isBomImport ? "Importing BOM..." : "Importing parts...");
           }}
         >
           <ModalBody>
@@ -166,10 +200,10 @@ export function PartsImportModal({
               <input
                 type="hidden"
                 name="operation"
-                value={isWholeBom ? "wholeBomImport" : "excelImport"}
+                value={operationForMode(mode)}
               />
               <label className="flex flex-col gap-2 text-sm font-medium">
-                {isWholeBom ? "BOM Excel file" : "Excel file"}
+                {isBomImport ? "BOM Excel file" : "Excel file"}
                 <input
                   className="rounded-md border border-input bg-background px-3 py-2 text-sm"
                   type="file"
@@ -190,16 +224,18 @@ export function PartsImportModal({
                     multiple
                   />
                 </label>
-              ) : (
+              ) : isKaimidiBom ? null : (
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="u8Enrich" />
                   <span>U8 information completion</span>
                 </label>
               )}
               <p className="text-sm text-muted-foreground">
-                {isWholeBom
-                  ? "The BOM workbook must contain 层级, 图号/ERP编码, 名称 and 部件内数量 columns. Select the folder that contains PDF drawings; PDF names are matched to BOM 图号/ERP编码 or 名称."
-                  : "The workbook must contain the 物料 and 说明 columns."}
+                {isKaimidiBom
+                  ? "The workbook must contain 级号, Code, Ver, KMACODE, 名称, Matl, 本级数, 总数, WT and Category-process columns."
+                  : isWholeBom
+                    ? "The BOM workbook must contain 层级, 图号/ERP编码, 名称 and 部件内数量 columns. Select the folder that contains PDF drawings; PDF names are matched to BOM 图号/ERP编码 or 名称."
+                    : "The workbook must contain the 物料 and 说明 columns."}
               </p>
             </div>
           </ModalBody>

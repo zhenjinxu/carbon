@@ -1,0 +1,32 @@
+- generic [active] [ref=f15e1]:
+  - generic [ref=f15e2]:
+    - banner [ref=f15e3]:
+      - generic [ref=f15e4]:
+        - generic [ref=f15e5]:
+          - generic [ref=f15e6]: 上海金山精密五金制品有限公司
+          - generic [ref=f15e7]: 供应商门户
+        - button "退出登录" [ref=f15e9] [cursor=pointer]
+    - generic [ref=f15e10]:
+      - complementary [ref=f15e11]:
+        - navigation [ref=f15e12]:
+          - link "供应商信息" [ref=f15e13] [cursor=pointer]:
+            - /url: /supplier/profile
+          - link "送货单" [ref=f15e14] [cursor=pointer]:
+            - /url: /supplier/deliveries
+          - link "采购订单" [ref=f15e15] [cursor=pointer]:
+            - /url: /supplier/orders
+      - main [ref=f15e16]:
+        - generic [ref=f15e209]:
+          - generic [ref=f15e211]:
+            - link "Back to purchase order" [ref=f15e212] [cursor=pointer]:
+              - /url: /supplier/orders/po_HmD9LUJ88fLN3MeAzTTX8a
+            - generic [ref=f15e213]:
+              - heading "Create Delivery Note" [level=1] [ref=f15e214]
+              - generic [ref=f15e215]: PO000001
+            - paragraph [ref=f15e216]: Enter this shipment's quantity for each item you are delivering now.
+          - generic [ref=f15e217]:
+            - generic [ref=f15e218]:
+              - heading "Items to Deliver" [level=3] [ref=f15e219]
+              - paragraph [ref=f15e220]: Quantities are entered in the purchase unit shown on each line.
+            - generic [ref=f15e221]: No open purchase order lines are available for delivery.
+  - region "Notifications alt+T"

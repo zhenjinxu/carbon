@@ -6,6 +6,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { redirect, useLoaderData } from "react-router";
 import {
   customerPaymentValidator,
+  ensureCustomerDetailRows,
   getCustomerPayment,
   updateCustomerPayment
 } from "~/modules/sales";
@@ -13,12 +14,23 @@ import { CustomerPaymentForm } from "~/modules/sales/ui/Customer";
 import { path } from "~/utils/path";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
-  const { client } = await requirePermissions(request, {
+  const { client, companyId } = await requirePermissions(request, {
     view: "sales"
   });
 
   const { customerId } = params;
   if (!customerId) throw new Error("Could not find customerId");
+
+  const setup = await ensureCustomerDetailRows(client, customerId, companyId);
+  if (setup.error) {
+    throw redirect(
+      path.to.customer(customerId),
+      await flash(
+        request,
+        error(setup.error, "Failed to load customer payment terms")
+      )
+    );
+  }
 
   const customerPayment = await getCustomerPayment(client, customerId);
 

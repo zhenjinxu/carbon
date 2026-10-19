@@ -17,6 +17,7 @@ import { useUser } from "~/hooks";
 import { insertEmployeeJob } from "~/modules/people";
 import { upsertLocation } from "~/modules/resources";
 import {
+  ensureCompanySetupRows,
   insertCompany,
   SubsidiaryCompanyForm,
   seedCompany,
@@ -76,6 +77,16 @@ export async function action({ request }: ActionFunctionArgs) {
     );
   }
 
+  const setupRows = await ensureCompanySetupRows(client, companyId);
+  if (setupRows.error) {
+    throw redirect(
+      path.to.companies,
+      await flash(
+        request,
+        error(setupRows.error, "Failed to ensure company setup rows")
+      )
+    );
+  }
   const locationInsert = await upsertLocation(client, {
     ...locationData,
     name: "Headquarters",

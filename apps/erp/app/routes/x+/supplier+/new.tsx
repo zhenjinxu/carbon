@@ -8,6 +8,7 @@ import { data, redirect } from "react-router";
 import { useSupplierApprovalRequired, useUser } from "~/hooks";
 import { supplierValidator, upsertSupplier } from "~/modules/purchasing";
 import SupplierForm from "~/modules/purchasing/ui/Supplier/SupplierForm";
+import { ensureSupplierPortalAccountForPhone } from "~/modules/users/users.server";
 import { setCustomFields } from "~/utils/form";
 import type { Handle } from "~/utils/handle";
 import { path } from "~/utils/path";
@@ -61,6 +62,33 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   const supplierId = createSupplier.data?.id;
+  if (!supplierId) {
+    return modal
+      ? createSupplier
+      : redirect(
+          path.to.suppliers,
+          await flash(request, error(null, "Failed to create supplier"))
+        );
+  }
+
+  const portalAccount = await ensureSupplierPortalAccountForPhone({
+    supplierId,
+    supplierName: d.name,
+    phone: d.phone,
+    companyId
+  });
+
+  if (!portalAccount.success) {
+    return modal
+      ? data(
+          { data: null, error: { message: portalAccount.message } },
+          await flash(request, error(null, portalAccount.message))
+        )
+      : redirect(
+          path.to.supplier(supplierId),
+          await flash(request, error(null, portalAccount.message))
+        );
+  }
 
   return modal ? createSupplier : redirect(path.to.supplier(supplierId));
 }

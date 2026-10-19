@@ -1,6 +1,6 @@
 {
-  "generated": "2026-09-22T05:27:21.012Z",
-  "totalTools": 1206,
+  "generated": "2026-10-19T00:56:26.436Z",
+  "totalTools": 1210,
   "modules": 15,
   "tools": [
     {
@@ -3876,6 +3876,97 @@
       }
     },
     {
+      "name": "inventory_getSupplierDeliveryNotes",
+      "module": "inventory",
+      "classification": "READ",
+      "description": "get supplier delivery notes",
+      "paramCount": 3,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "args": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "default": 100
+              },
+              "offset": {
+                "type": "integer",
+                "default": 0
+              },
+              "search": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "inventory_getSupplierDeliveryNote",
+      "module": "inventory",
+      "classification": "READ",
+      "description": "get supplier delivery note",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "deliveryNoteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deliveryNoteId"
+        ]
+      }
+    },
+    {
+      "name": "inventory_createReceiptFromSupplierDeliveryNote",
+      "module": "inventory",
+      "classification": "WRITE",
+      "description": "create receipt from supplier delivery note",
+      "paramCount": 1,
+      "serviceParams": [
+        "db",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId",
+        "createdBy",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "deliveryNoteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deliveryNoteId"
+        ]
+      }
+    },
+    {
       "name": "inventory_getReceiptTracking",
       "module": "inventory",
       "classification": "READ",
@@ -6479,7 +6570,7 @@
           "locationId": {
             "type": "string"
           },
-          "lines: Array<{\r\n      itemId: string;\r\n      fromStorageUnitId": {},
+          "lines: Array<{\n      itemId: string;\n      fromStorageUnitId": {},
           "stockTransferId": {
             "type": "string"
           },
@@ -18027,7 +18118,7 @@
       "paramCount": 1,
       "serviceParams": [
         "client",
-        "{\r\n    sourcePurchaseOrderId,\r\n    companyId,\r\n    companyGroupId,\r\n    userId\r\n  }"
+        "{\n    sourcePurchaseOrderId,\n    companyId,\n    companyGroupId,\n    userId\n  }"
       ],
       "injectAuth": [
         "companyId",
@@ -19435,7 +19526,7 @@
           "name": {
             "type": "string"
           },
-          "address: {\r\n      addressLine1": {},
+          "address: {\n      addressLine1": {},
           "customFields": {}
         },
         "required": [
@@ -19695,7 +19786,7 @@
           "name": {
             "type": "string"
           },
-          "address: {\r\n      addressLine1": {},
+          "address: {\n      addressLine1": {},
           "customFields": {}
         },
         "required": [
@@ -34048,6 +34139,24 @@
       }
     },
     {
+      "name": "settings_ensureCompanySetupRows",
+      "module": "settings",
+      "classification": "WRITE",
+      "description": "ensure company setup rows",
+      "paramCount": 0,
+      "serviceParams": [
+        "client",
+        "companyId"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
       "name": "settings_updateCompanyPlan",
       "module": "settings",
       "classification": "WRITE",
@@ -34158,18 +34267,18 @@
       "schema": {
         "type": "object",
         "properties": {
-          "/** undefined disables expiry badges company-wide. */\r\n    nearExpiryWarningDays": {},
-          "/** Seed for the \"Shelf-life (days)\" input on new items. */\r\n    defaultShelfLifeDays": {
+          "/** undefined disables expiry badges company-wide. */\n    nearExpiryWarningDays": {},
+          "/** Seed for the \"Shelf-life (days)\" input on new items. */\n    defaultShelfLifeDays": {
             "type": "number"
           },
-          "/** MIN expiry scope for Calculated-mode finished products. */\r\n    calculatedInputScope": {
+          "/** MIN expiry scope for Calculated-mode finished products. */\n    calculatedInputScope": {
             "type": "string",
             "enum": [
               "AllInputs",
               "ManagedInputsOnly"
             ]
           },
-          "/** Policy enforced when an operator consumes an expired entity. */\r\n    expiredEntityPolicy": {
+          "/** Policy enforced when an operator consumes an expired entity. */\n    expiredEntityPolicy": {
             "type": "string",
             "enum": [
               "Warn",
@@ -34179,10 +34288,10 @@
           }
         },
         "required": [
-          "/** undefined disables expiry badges company-wide. */\r\n    nearExpiryWarningDays",
-          "/** Seed for the \"Shelf-life (days)\" input on new items. */\r\n    defaultShelfLifeDays",
-          "/** MIN expiry scope for Calculated-mode finished products. */\r\n    calculatedInputScope",
-          "/** Policy enforced when an operator consumes an expired entity. */\r\n    expiredEntityPolicy"
+          "/** undefined disables expiry badges company-wide. */\n    nearExpiryWarningDays",
+          "/** Seed for the \"Shelf-life (days)\" input on new items. */\n    defaultShelfLifeDays",
+          "/** MIN expiry scope for Calculated-mode finished products. */\n    calculatedInputScope",
+          "/** Policy enforced when an operator consumes an expired entity. */\n    expiredEntityPolicy"
         ]
       }
     },

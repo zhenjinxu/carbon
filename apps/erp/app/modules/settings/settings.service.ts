@@ -373,10 +373,7 @@ export async function getIntegrations(
   // instead of using the "integrations" VIEW.
   const [defs, configs] = await Promise.all([
     client.from("integration").select("*"),
-    client
-      .from("companyIntegration")
-      .select("*")
-      .eq("companyId", companyId)
+    client.from("companyIntegration").select("*").eq("companyId", companyId)
   ]);
 
   if (defs.error) return defs;
@@ -385,7 +382,12 @@ export async function getIntegrations(
 
   const merged = (defs.data ?? []).map((def) => {
     const ci = configMap.get(def.id);
-    return { ...def, companyId, metadata: ci?.metadata ?? {}, active: ci?.active ?? false };
+    return {
+      ...def,
+      companyId,
+      metadata: ci?.metadata ?? {},
+      active: ci?.active ?? false
+    };
   });
 
   return { data: merged, error: null, count: merged.length };
@@ -773,6 +775,28 @@ export async function seedCompany(
   });
 }
 
+export async function ensureCompanySetupRows(
+  client: SupabaseClient<Database>,
+  companyId: string
+) {
+  const terms = await client
+    .from("terms")
+    .upsert({ id: companyId }, { onConflict: "id" });
+
+  if (terms.error) {
+    return { data: null, error: terms.error };
+  }
+
+  const companySettings = await client
+    .from("companySettings")
+    .upsert({ id: companyId }, { onConflict: "id" });
+
+  if (companySettings.error) {
+    return { data: null, error: companySettings.error };
+  }
+
+  return { data: null, error: null };
+}
 export async function updateCompanyPlan(
   client: SupabaseClient<Database>,
   data: {

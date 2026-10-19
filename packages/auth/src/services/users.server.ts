@@ -17,6 +17,19 @@ export async function getUserByEmail(email: string) {
     .eq("email", email.toLowerCase())
     .single();
 }
+export async function getUserCompanyRoles(userId: string) {
+  const roles = await getCarbonServiceRole()
+    .from("userToCompany")
+    .select("role")
+    .eq("userId", userId);
+
+  if (roles.error) return roles;
+
+  return {
+    data: [...new Set((roles.data ?? []).map((row) => row.role))],
+    error: null
+  };
+}
 
 export async function getUserClaims(userId: string, companyId: string) {
   let claims: {

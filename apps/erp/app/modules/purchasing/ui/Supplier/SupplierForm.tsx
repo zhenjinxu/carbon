@@ -23,6 +23,7 @@ import {
   Employee,
   Hidden,
   Input,
+  PhoneInput,
   SequenceOrCustomId,
   Submit,
   SupplierContact,
@@ -166,6 +167,7 @@ const SupplierForm = ({
                     </>
                   )}
                   <Currency name="currencyCode" label={t`Currency`} />
+                  <PhoneInput name="phone" label={t`Mobile Phone`} />
                   <Input name="website" label={t`Website`} />
 
                   {/* <EmailRecipients name="defaultCc" label={t`Default CC`} /> */}

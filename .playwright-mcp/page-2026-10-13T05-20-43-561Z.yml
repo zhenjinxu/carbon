@@ -1,0 +1,34 @@
+- generic [ref=f10e1]:
+  - generic [ref=f10e3]:
+    - generic [ref=f10e4]:
+      - button [ref=f10e6] [cursor=pointer]
+      - button "搜索" [ref=f10e14] [cursor=pointer]
+      - generic [ref=f10e20]:
+        - button "创建" [ref=f10e21] [cursor=pointer]
+        - button [ref=f10e25] [cursor=pointer]
+        - button "Dx" [ref=f10e29] [cursor=pointer]
+    - main [ref=f10e33]:
+      - generic [ref=f10e35]:
+        - generic [ref=f10e37]:
+          - link [ref=f10e38] [cursor=pointer]:
+            - /url: /x/consumable/item-paint-ral7035/details
+            - heading "CON-PNT-001" [level=2] [ref=f10e39]
+          - button "Copy" [ref=f10e40] [cursor=pointer]
+          - button "更多选项" [ref=f10e44] [cursor=pointer]
+        - generic [ref=f10e50]:
+          - button [ref=f10e51] [cursor=pointer]:
+            - link "详情" [ref=f10e52]:
+              - /url: /x/consumable/item-paint-ral7035/details
+          - button [ref=f10e57] [cursor=pointer]:
+            - link "采购" [ref=f10e58]:
+              - /url: /x/consumable/item-paint-ral7035/purchasing
+          - button [ref=f10e64] [cursor=pointer]:
+            - link "会计" [ref=f10e65]:
+              - /url: /x/consumable/item-paint-ral7035/costing
+          - button [ref=f10e71] [cursor=pointer]:
+            - link "规划" [ref=f10e72]:
+              - /url: /x/consumable/item-paint-ral7035/planning
+          - button [ref=f10e77] [cursor=pointer]:
+            - link "库存" [ref=f10e78]:
+              - /url: /x/consumable/item-paint-ral7035/inventory
+  - region "Notifications alt+T"

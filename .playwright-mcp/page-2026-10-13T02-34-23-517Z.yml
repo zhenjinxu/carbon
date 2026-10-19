@@ -1,0 +1,103 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e3]:
+    - generic [ref=f4e4]:
+      - generic [ref=f4e6]:
+        - link [ref=f4e7] [cursor=pointer]:
+          - /url: /
+        - navigation "面包屑" [ref=f4e10]:
+          - list [ref=f4e11]:
+            - listitem [ref=f4e12]:
+              - button "上海沃迪智能装备股份有限公司" [ref=f4e13] [cursor=pointer]
+            - listitem [ref=f4e17]:
+              - generic [ref=f4e18]: /
+              - link "送货单" [ref=f4e395] [cursor=pointer]:
+                - /url: /x/inventory/delivery-notes
+      - button "搜索 Ctrl+k" [ref=f4e25] [cursor=pointer]:
+        - generic [ref=f4e29]:
+          - generic [ref=f4e30]: 搜索
+          - generic [ref=f4e31]: Ctrl+k
+      - generic [ref=f4e32]:
+        - button "建议" [ref=f4e34] [cursor=pointer]
+        - button "创建" [ref=f4e35] [cursor=pointer]
+        - button [ref=f4e39] [cursor=pointer]
+        - button "Dx" [ref=f4e43] [cursor=pointer]
+    - generic [ref=f4e46]:
+      - navigation [ref=f4e48]:
+        - generic [ref=f4e49]:
+          - generic [ref=f4e50]:
+            - button "采购" [ref=f4e51] [cursor=pointer]
+            - button "车间" [ref=f4e57] [cursor=pointer]
+            - button "会计" [ref=f4e62] [cursor=pointer]
+            - button "库存" [ref=f4e66] [cursor=pointer]
+            - button "人员" [ref=f4e71] [cursor=pointer]
+            - button "生产" [ref=f4e78] [cursor=pointer]
+            - button "文档" [ref=f4e82] [cursor=pointer]
+            - button "物品" [ref=f4e88] [cursor=pointer]
+            - button "资源" [ref=f4e94] [cursor=pointer]
+            - button "质量" [ref=f4e98] [cursor=pointer]
+            - button "销售" [ref=f4e103] [cursor=pointer]
+            - button "用户" [ref=f4e107] [cursor=pointer]
+          - generic [ref=f4e111]:
+            - button "设置" [ref=f4e112] [cursor=pointer]
+            - button "Customize" [ref=f4e117] [cursor=pointer]
+      - main [ref=f4e122]:
+        - generic [ref=f4e396]:
+          - generic [ref=f4e397]:
+            - generic [ref=f4e398]:
+              - link "返回送货单" [ref=f4e399] [cursor=pointer]:
+                - /url: /x/inventory/delivery-notes
+              - generic [ref=f4e400]:
+                - heading "RE000025" [level=1] [ref=f4e401]
+                - generic [ref=f4e402]: 待处理
+              - generic [ref=f4e405]: "采购订单: PO000001"
+            - button "生成收据" [ref=f4e407] [cursor=pointer]
+          - generic [ref=f4e408]:
+            - heading "送货信息" [level=3] [ref=f4e410]
+            - generic [ref=f4e412]:
+              - generic [ref=f4e413]:
+                - text: 供应商
+                - generic [ref=f4e415]:
+                  - generic [ref=f4e416]: 上
+                  - generic [ref=f4e418]: 上海金山精密五金制品有限公司
+              - generic [ref=f4e419]:
+                - text: 收货地点
+                - generic [ref=f4e420]: 沃迪生产车间
+              - generic [ref=f4e421]:
+                - text: 创建时间
+                - generic [ref=f4e422]: 2026年10月13日
+              - generic [ref=f4e423]:
+                - text: 供应商送货单号
+                - generic [ref=f4e424]: S0000001
+              - generic [ref=f4e425]:
+                - text: 来源采购订单
+                - generic [ref=f4e426]: PO000001
+          - generic [ref=f4e427]:
+            - heading "行项目" [level=3] [ref=f4e429]
+            - table [ref=f4e433]:
+              - rowgroup [ref=f4e434]:
+                - row [ref=f4e435]:
+                  - columnheader "物料编码" [ref=f4e436]
+                  - columnheader "名称" [ref=f4e437]
+                  - columnheader "申报数量" [ref=f4e438]
+                  - columnheader "单位" [ref=f4e439]
+                  - columnheader "库位" [ref=f4e440]
+              - rowgroup [ref=f4e441]:
+                - row [ref=f4e442]:
+                  - cell "ASM-LEAF-002" [ref=f4e443]
+                  - cell "传动齿轮" [ref=f4e444]
+                  - cell "10" [ref=f4e445]
+                  - cell "EA" [ref=f4e446]
+                  - cell "-" [ref=f4e447]
+                - row [ref=f4e448]:
+                  - cell "ASM-LEAF-003" [ref=f4e449]
+                  - cell "箱体铸件" [ref=f4e450]
+                  - cell "20" [ref=f4e451]
+                  - cell "EA" [ref=f4e452]
+                  - cell "-" [ref=f4e453]
+                - row [ref=f4e454]:
+                  - cell "ASM-LEAF-001" [ref=f4e455]
+                  - cell "深沟球轴承" [ref=f4e456]
+                  - cell "15" [ref=f4e457]
+                  - cell "EA" [ref=f4e458]
+                  - cell "-" [ref=f4e459]
+  - region "Notifications alt+T"

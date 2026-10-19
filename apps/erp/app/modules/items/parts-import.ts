@@ -41,6 +41,48 @@ export type WholeBomImportPlan = {
   edges: WholeBomEdge[];
 };
 
+export type KaimidiBomItem = {
+  rowNumber: number;
+  level: number;
+  rootCode: string;
+  code: string;
+  revision: string;
+  kmaCode: string | null;
+  name: string;
+  matl: string | null;
+  wt: string | null;
+  quantity: number;
+  totalQuantity: number | null;
+  categoryProcess: string | null;
+  methodType: "Make to Order" | "Purchase to Order";
+  replenishmentSystem: "Make" | "Buy";
+  attributes: Record<string, unknown>;
+};
+
+export type KaimidiBomEdge = {
+  rowNumber: number;
+  parentCode: string;
+  childCode: string;
+  quantity: number;
+  order: number;
+};
+
+export type KaimidiBomSkippedRow = {
+  rowNumber: number;
+  code: string;
+  reason: string;
+};
+
+export type KaimidiBomImportPlan = {
+  sheetName: string;
+  headerRowNumber: number;
+  rootCode: string;
+  rootCodes: string[];
+  items: KaimidiBomItem[];
+  rows: KaimidiBomItem[];
+  edges: KaimidiBomEdge[];
+  skippedRows: KaimidiBomSkippedRow[];
+};
 export type WholeBomFailure = {
   code: string;
   rowNumber: number;
@@ -63,6 +105,19 @@ export type WholeBomDrawingMatch = {
 
 const PART_CODE_HEADER = "物料";
 const PART_DESCRIPTION_HEADER = "说明";
+
+const KAIMIDI_BOM_HEADERS = {
+  level: "级号",
+  code: "Code",
+  revision: "Ver",
+  kmaCode: "KMACODE",
+  name: "名称",
+  matl: "Matl",
+  quantity: "本级数",
+  totalQuantity: "总数",
+  wt: "WT",
+  categoryProcess: "Category-process"
+} as const;
 const WHOLE_BOM_HEADERS = {
   level: "层级",
   code: "图号/ERP编码",
@@ -123,10 +178,15 @@ function isBlankDrawingPage(value: string | null) {
   return !value || /^[-—–]+$/.test(value);
 }
 
-function drawingFileStem(fileName: string) {
+export function wholeBomDrawingFileBaseName(fileName: string) {
   const trimmed = fileName.trim();
   if (!/\.pdf$/i.test(trimmed)) return null;
-  const baseName = trimmed.split(/[\\/]/).filter(Boolean).pop() ?? trimmed;
+  return trimmed.split(/[\\/]/).filter(Boolean).pop() ?? trimmed;
+}
+
+function drawingFileStem(fileName: string) {
+  const baseName = wholeBomDrawingFileBaseName(fileName);
+  if (!baseName) return null;
   return baseName.replace(/\.pdf$/i, "").trim();
 }
 
@@ -154,7 +214,11 @@ function findWholeBomDrawingMatch(
       score = 1000;
     } else if (stemKey === nameKey) {
       score = 900;
-    } else if (codeKey.length >= 4 && stemKey.includes(codeKey)) {
+    } else if (
+      codeKey.length >= 4 &&
+      !/^\d+$/.test(codeKey) &&
+      stemKey.includes(codeKey)
+    ) {
       score = 800 + codeKey.length;
     } else if (nameKey.length >= 2 && stemKey.includes(nameKey)) {
       score = 700 + nameKey.length;
@@ -193,6 +257,193 @@ function findWholeBomSheet(workbook: XLSX.WorkBook) {
   );
 }
 
+function parseKaimidiLevel(value: unknown, rowNumber: number) {
+  const text = asText(value);
+  if (!/^\d+(?:\.\d+)*$/.test(text)) {
+    throw new Error(`第 ${rowNumber} 行级号无效`);
+  }
+  return text.split(".").length - 1;
+}
+
+function isSkippedKaimidiCode(code: string) {
+  const normalized = code.trim().toUpperCase().replace(/／/g, "/");
+  return (
+    normalized.startsWith("GB/") ||
+    normalized === "FM" ||
+    normalized.startsWith("DIN") ||
+    normalized.startsWith("ISO")
+  );
+}
+
+function kaimidiMethodTypeForRow(row: {
+  matl: string | null;
+  categoryProcess: string | null;
+}) {
+  const category = `${row.categoryProcess ?? ""} ${row.matl ?? ""}`;
+  if (/外购|Purch/i.test(category)) return "Purchase to Order";
+  if (/自制|Made|Assembly|Welding/i.test(category)) return "Make to Order";
+  return "Purchase to Order";
+}
+
+function findKaimidiBomSheet(workbook: XLSX.WorkBook) {
+  for (const sheetName of workbook.SheetNames) {
+    const sheet = workbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+      header: 1,
+      raw: true,
+      defval: ""
+    });
+    const headerRowIndex = rows.findIndex((row) => {
+      const headers = row.map(normalizeHeader);
+      return (
+        headers.includes(KAIMIDI_BOM_HEADERS.level) &&
+        headers.includes(KAIMIDI_BOM_HEADERS.code) &&
+        headers.includes(KAIMIDI_BOM_HEADERS.name)
+      );
+    });
+    if (headerRowIndex >= 0) {
+      return { sheetName, rows, headerRowIndex };
+    }
+  }
+  throw new Error(
+    "Excel must contain a Kaimidi BOM sheet with 级号、Code and 名称 columns"
+  );
+}
+
+export function parseKaimidiBomWorkbook(
+  input: ArrayBuffer | Uint8Array
+): KaimidiBomImportPlan {
+  const workbook = XLSX.read(input, { type: "array", cellDates: false });
+  const { sheetName, rows, headerRowIndex } = findKaimidiBomSheet(workbook);
+  const headers = (rows[headerRowIndex] ?? []).map(asText);
+  const indexes = {
+    level: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.level),
+    code: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.code),
+    revision: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.revision),
+    kmaCode: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.kmaCode),
+    name: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.name),
+    matl: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.matl),
+    quantity: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.quantity),
+    totalQuantity: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.totalQuantity),
+    wt: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.wt),
+    categoryProcess: getHeaderIndex(
+      headers,
+      KAIMIDI_BOM_HEADERS.categoryProcess
+    )
+  };
+  if (indexes.level < 0 || indexes.code < 0 || indexes.name < 0) {
+    throw new Error("Excel must contain 级号、Code and 名称 columns");
+  }
+
+  const stack: Array<KaimidiBomItem | null> = [];
+  const rowsByCode = new Map<string, KaimidiBomItem>();
+  const parsedRows: KaimidiBomItem[] = [];
+  const edges: KaimidiBomEdge[] = [];
+  const skippedRows: KaimidiBomSkippedRow[] = [];
+  const childCountsByParent = new Map<string, number>();
+
+  for (let rowIndex = headerRowIndex + 1; rowIndex < rows.length; rowIndex++) {
+    const row = rows[rowIndex] ?? [];
+    const rowNumber = rowIndex + 1;
+    const code = asText(row[indexes.code]);
+    const name = asText(row[indexes.name]);
+    const levelText = asText(row[indexes.level]);
+    if (!code && !name && !levelText) continue;
+    if (!code) throw new Error(`第 ${rowNumber} 行缺少 Code`);
+    if (!name) throw new Error(`第 ${rowNumber} 行缺少名称`);
+    const level = parseKaimidiLevel(row[indexes.level], rowNumber);
+
+    if (isSkippedKaimidiCode(code)) {
+      skippedRows.push({ rowNumber, code, reason: "标准件编码规则跳过" });
+      stack[level] = null;
+      stack.length = level + 1;
+      continue;
+    }
+
+    const rootCode = level === 0 ? code : stack[0]?.code;
+    if (!rootCode) {
+      throw new Error(`第 ${rowNumber} 行级号缺少可导入的根节点`);
+    }
+
+    const matl = indexes.matl >= 0 ? asNullableText(row[indexes.matl]) : null;
+    const categoryProcess =
+      indexes.categoryProcess >= 0
+        ? asNullableText(row[indexes.categoryProcess])
+        : null;
+    const methodType = kaimidiMethodTypeForRow({ matl, categoryProcess });
+    const item: KaimidiBomItem = {
+      rowNumber,
+      level,
+      rootCode,
+      code,
+      revision: "0",
+      kmaCode:
+        indexes.kmaCode >= 0 ? asNullableText(row[indexes.kmaCode]) : null,
+      name,
+      matl,
+      wt: indexes.wt >= 0 ? asNullableText(row[indexes.wt]) : null,
+      quantity:
+        indexes.quantity >= 0 ? (asNumber(row[indexes.quantity], 1) ?? 1) : 1,
+      totalQuantity:
+        indexes.totalQuantity >= 0
+          ? asNumber(row[indexes.totalQuantity])
+          : null,
+      categoryProcess,
+      methodType,
+      replenishmentSystem: methodType === "Purchase to Order" ? "Buy" : "Make",
+      attributes: Object.fromEntries(
+        headers
+          .map((header, index) => [header, row[index] ?? null] as const)
+          .filter(([header]) => header.length > 0)
+      )
+    };
+
+    const existing = rowsByCode.get(code);
+    if (existing && existing.revision !== item.revision) {
+      throw new Error(`Code ${code} 在第 ${rowNumber} 行版本不一致`);
+    }
+    if (existing && existing.name !== item.name) {
+      throw new Error(`Code ${code} 在第 ${rowNumber} 行名称不一致`);
+    }
+    if (!existing) rowsByCode.set(code, item);
+
+    if (level > 0) {
+      const parent = stack[level - 1];
+      if (!parent) {
+        throw new Error(`第 ${rowNumber} 行级号缺少可导入的上级节点`);
+      }
+      const order = (childCountsByParent.get(parent.code) ?? 0) + 1;
+      childCountsByParent.set(parent.code, order);
+      edges.push({
+        rowNumber,
+        parentCode: parent.code,
+        childCode: code,
+        quantity: item.quantity,
+        order
+      });
+    }
+
+    stack[level] = item;
+    stack.length = level + 1;
+    parsedRows.push(item);
+  }
+
+  if (parsedRows.length === 0)
+    throw new Error("Excel contains no Kaimidi BOM rows");
+  const roots = parsedRows.filter((row) => row.level === 0);
+  if (roots.length === 0) throw new Error("凯迈迪 BOM 必须至少有一个根节点");
+
+  return {
+    sheetName,
+    headerRowNumber: headerRowIndex + 1,
+    rootCode: roots[0]!.code,
+    rootCodes: roots.map((root) => root.code),
+    items: [...rowsByCode.values()],
+    rows: parsedRows,
+    edges,
+    skippedRows
+  };
+}
 export function parsePartsWorkbook(
   input: ArrayBuffer | Uint8Array
 ): PartImportRow[] {

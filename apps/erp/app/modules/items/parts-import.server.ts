@@ -10,9 +10,11 @@ import { getDatabaseClient } from "~/services/database.server";
 import { stripSpecialCharacters } from "~/utils/string";
 import {
   buildWholeBomFailures,
+  type KaimidiBomImportPlan,
   type PartImportRow,
   type WholeBomFailure,
-  type WholeBomImportPlan
+  type WholeBomImportPlan,
+  wholeBomDrawingFileBaseName
 } from "./parts-import";
 import { u8MethodOperationId } from "./parts-import-identity.server";
 
@@ -828,6 +830,130 @@ function jsonObject(value: unknown): Record<string, unknown> {
     : {};
 }
 
+type WholeBomItemRow = {
+  id: string;
+  readableId: string;
+};
+
+async function ensureWholeBomItemRelatedRecords({
+  tx,
+  itemRows,
+  companyId,
+  userId
+}: {
+  tx: Kysely<KyselyDatabase>;
+  itemRows: WholeBomItemRow[];
+  companyId: string;
+  userId: string;
+}) {
+  const itemIds = [...new Set(itemRows.map((row) => row.id))];
+  if (itemIds.length === 0) return;
+
+  const company = await tx
+    .selectFrom("company")
+    .select("baseCurrencyCode")
+    .where("id", "=", companyId)
+    .executeTakeFirst();
+  const locations = await tx
+    .selectFrom("location")
+    .select("id")
+    .where("companyId", "=", companyId)
+    .execute();
+  const costs = await tx
+    .selectFrom("itemCost")
+    .select("itemId")
+    .where("itemId", "in", itemIds)
+    .execute();
+  const replenishments = await tx
+    .selectFrom("itemReplenishment")
+    .select("itemId")
+    .where("itemId", "in", itemIds)
+    .execute();
+  const salePrices = await tx
+    .selectFrom("itemUnitSalePrice")
+    .select("itemId")
+    .where("itemId", "in", itemIds)
+    .execute();
+  const planning = await tx
+    .selectFrom("itemPlanning")
+    .select(["itemId", "locationId"])
+    .where("itemId", "in", itemIds)
+    .execute();
+
+  const costItemIds = new Set(costs.map((row) => row.itemId));
+  const missingCostIds = itemIds.filter((id) => !costItemIds.has(id));
+  if (missingCostIds.length > 0) {
+    await tx
+      .insertInto("itemCost")
+      .values(
+        missingCostIds.map((itemId) => ({
+          itemId,
+          costingMethod: "FIFO",
+          companyId,
+          createdBy: userId
+        })) as never
+      )
+      .execute();
+  }
+
+  const replenishmentItemIds = new Set(replenishments.map((row) => row.itemId));
+  const missingReplenishmentIds = itemIds.filter(
+    (id) => !replenishmentItemIds.has(id)
+  );
+  if (missingReplenishmentIds.length > 0) {
+    await tx
+      .insertInto("itemReplenishment")
+      .values(
+        missingReplenishmentIds.map((itemId) => ({
+          itemId,
+          companyId,
+          createdBy: userId
+        })) as never
+      )
+      .execute();
+  }
+
+  const salePriceItemIds = new Set(salePrices.map((row) => row.itemId));
+  const missingSalePriceIds = itemIds.filter((id) => !salePriceItemIds.has(id));
+  if (missingSalePriceIds.length > 0) {
+    await tx
+      .insertInto("itemUnitSalePrice")
+      .values(
+        missingSalePriceIds.map((itemId) => ({
+          itemId,
+          currencyCode: company?.baseCurrencyCode ?? "USD",
+          companyId,
+          createdBy: userId
+        })) as never
+      )
+      .execute();
+  }
+
+  const planningKeys = new Set(
+    planning.map((row) => `${row.itemId}\u0000${row.locationId}`)
+  );
+  const planningRows = itemIds.flatMap((itemId) =>
+    locations.flatMap((location) => {
+      const key = `${itemId}\u0000${location.id}`;
+      if (planningKeys.has(key)) return [];
+      return [{ itemId, locationId: location.id }];
+    })
+  );
+  if (planningRows.length > 0) {
+    await tx
+      .insertInto("itemPlanning")
+      .values(
+        planningRows.map((row) => ({
+          itemId: row.itemId,
+          locationId: row.locationId,
+          companyId,
+          createdBy: userId
+        })) as never
+      )
+      .execute();
+  }
+}
+
 export async function importWholeBomFromPlan({
   plan,
   companyId,
@@ -852,7 +978,9 @@ export async function importWholeBomFromPlan({
       .where("revision", "=", "0")
       .where("readableId", "in", codes)
       .execute();
-    const existingCodes = new Set(existingRows.map((row) => row.readableId));
+    const existingCodes = new Set<string>(
+      existingRows.map((row) => row.readableId)
+    );
     const failures = buildWholeBomFailures(plan, existingCodes);
     const newItems = plan.items.filter((item) => !existingCodes.has(item.code));
 
@@ -949,37 +1077,46 @@ export async function importWholeBomFromPlan({
       throw new Error("Carbon unit of measure EA is required for BOM import");
     }
 
-    const parentCodes = [...new Set(plan.edges.map((edge) => edge.parentCode))];
-    const parentItemIds = parentCodes.flatMap((code) => {
-      const itemId = itemIdByCode.get(code);
-      return itemId ? [itemId] : [];
+    await ensureWholeBomItemRelatedRecords({
+      tx,
+      itemRows,
+      companyId,
+      userId
     });
-    const existingMethods = parentItemIds.length
+
+    const existingMethods = itemRows.length
       ? await tx
           .selectFrom("makeMethod")
           .selectAll()
           .where("companyId", "=", companyId)
-          .where("itemId", "in", parentItemIds)
+          .where(
+            "itemId",
+            "in",
+            itemRows.map((row) => row.id)
+          )
           .execute()
       : [];
     const methodByItemId = new Map<string, (typeof existingMethods)[number]>();
     for (const method of existingMethods) {
+      if (!method.itemId) continue;
       const current = methodByItemId.get(method.itemId);
       if (
         !current ||
-        (current.status !== "Active" && method.status === "Active")
+        (current.status !== "Active" && method.status === "Active") ||
+        (current.status === method.status &&
+          Number(method.version) > Number(current.version))
       ) {
         methodByItemId.set(method.itemId, method);
       }
     }
 
-    const methodIdByParentCode = new Map<string, string>();
-    for (const parentCode of parentCodes) {
-      const itemId = itemIdByCode.get(parentCode);
+    const methodIdByCode = new Map<string, string>();
+    for (const item of plan.items) {
+      const itemId = itemIdByCode.get(item.code);
       if (!itemId) continue;
       let method = methodByItemId.get(itemId);
       if (!method) {
-        const id = stableId("bombom", companyId, parentCode);
+        const id = stableId("bombom", companyId, item.code);
         await tx
           .insertInto("makeMethod")
           .values({
@@ -994,7 +1131,7 @@ export async function importWholeBomFromPlan({
               bomImport: {
                 source: "whole-machine-bom",
                 rootCode: plan.rootCode,
-                parentCode
+                itemCode: item.code
               }
             }
           } as never)
@@ -1007,7 +1144,7 @@ export async function importWholeBomFromPlan({
           .executeTakeFirst();
       }
       if (!method) continue;
-      methodIdByParentCode.set(parentCode, method.id);
+      methodIdByCode.set(item.code, method.id);
       await tx
         .updateTable("makeMethod")
         .set({
@@ -1017,7 +1154,7 @@ export async function importWholeBomFromPlan({
               ...jsonObject(jsonObject(method.customFields).bomImport),
               source: "whole-machine-bom",
               rootCode: plan.rootCode,
-              parentCode,
+              itemCode: item.code,
               importedAt: new Date().toISOString()
             }
           },
@@ -1027,15 +1164,16 @@ export async function importWholeBomFromPlan({
         .where("id", "=", method.id)
         .execute();
     }
-
     const itemByCode = new Map(plan.items.map((item) => [item.code, item]));
     for (const edge of plan.edges) {
-      const makeMethodId = methodIdByParentCode.get(edge.parentCode);
+      const makeMethodId = methodIdByCode.get(edge.parentCode);
       const childItemId = itemIdByCode.get(edge.childCode);
       const childItem = itemByCode.get(edge.childCode);
       if (!makeMethodId || !childItemId || !childItem) continue;
       const materialMakeMethodId =
-        methodIdByParentCode.get(edge.childCode) ?? null;
+        childItem.methodType === "Make to Order"
+          ? (methodIdByCode.get(edge.childCode) ?? null)
+          : null;
       await tx
         .insertInto("methodMaterial")
         .values({
@@ -1099,6 +1237,321 @@ export async function importWholeBomFromPlan({
   });
 }
 
+type KaimidiBomImportResult = {
+  imported: number;
+  existing: number;
+  bomLinks: number;
+  skipped: number;
+  rootCode: string;
+  rootCodes: string[];
+  itemIdByCode: Record<string, string>;
+};
+
+export async function importKaimidiBomFromPlan({
+  plan,
+  companyId,
+  userId
+}: {
+  plan: KaimidiBomImportPlan;
+  companyId: string;
+  userId: string;
+}): Promise<KaimidiBomImportResult> {
+  if (plan.items.length > MAX_ROWS) {
+    throw new Error(`Excel may contain at most ${MAX_ROWS} BOM items`);
+  }
+
+  const db = getDatabaseClient();
+  return db.transaction().execute(async (tx) => {
+    const keys = plan.items.map((item) => `${item.code}\u0000${item.revision}`);
+    const codes = [...new Set(plan.items.map((item) => item.code))];
+    const existingRows = await tx
+      .selectFrom("item")
+      .select(["id", "readableId", "revision"])
+      .where("companyId", "=", companyId)
+      .where("type", "=", "Part")
+      .where("readableId", "in", codes)
+      .execute();
+    const existingKeys = new Set(
+      existingRows.map((row) => `${row.readableId}\u0000${row.revision ?? "0"}`)
+    );
+    const newItems = plan.items.filter(
+      (item) => !existingKeys.has(`${item.code}\u0000${item.revision}`)
+    );
+
+    if (newItems.length > 0) {
+      await tx
+        .insertInto("item")
+        .values(
+          newItems.map((item) => ({
+            readableId: item.code,
+            revision: item.revision,
+            name: item.name,
+            description: item.matl ?? item.name,
+            type: "Part" as const,
+            replenishmentSystem: item.replenishmentSystem,
+            defaultMethodType: item.methodType,
+            itemTrackingType: "Inventory" as const,
+            unitOfMeasureCode: "EA",
+            active: true,
+            companyId,
+            createdBy: userId,
+            updatedBy: userId,
+            notes: {
+              bomImport: {
+                source: "kaimidi-bom",
+                rootCode: item.rootCode,
+                rowNumber: item.rowNumber,
+                attributes: item.attributes
+              }
+            }
+          })) as never
+        )
+        .onConflict((conflict) =>
+          conflict.constraint("item_unique").doNothing()
+        )
+        .execute();
+    }
+
+    const itemRows = await tx
+      .selectFrom("item")
+      .select(["id", "readableId", "revision"])
+      .where("companyId", "=", companyId)
+      .where("type", "=", "Part")
+      .where("readableId", "in", codes)
+      .execute();
+    const itemIdByKey = new Map(
+      itemRows.map((row) => [
+        `${row.readableId}\u0000${row.revision ?? "0"}`,
+        row.id
+      ])
+    );
+    const itemIdByCode = new Map<string, string>();
+    for (const item of plan.items) {
+      const itemId = itemIdByKey.get(`${item.code}\u0000${item.revision}`);
+      if (itemId) itemIdByCode.set(item.code, itemId);
+    }
+
+    const partRows = plan.items.flatMap((item) => {
+      const itemId = itemIdByCode.get(item.code);
+      if (!itemId) return [];
+      return [
+        {
+          id: item.code,
+          companyId,
+          createdBy: userId,
+          updatedBy: userId,
+          kmaCode: item.kmaCode,
+          wt: item.wt,
+          matl: item.matl,
+          customFields: {
+            bomImport: {
+              source: "kaimidi-bom",
+              itemId,
+              rootCode: item.rootCode,
+              rowNumber: item.rowNumber,
+              totalQuantity: item.totalQuantity,
+              categoryProcess: item.categoryProcess,
+              attributes: item.attributes
+            }
+          }
+        }
+      ];
+    });
+    if (partRows.length > 0) {
+      await tx
+        .insertInto("part")
+        .values(partRows as never)
+        .onConflict((conflict) =>
+          conflict.columns(["id", "companyId"]).doUpdateSet({
+            kmaCode: sql`excluded."kmaCode"`,
+            wt: sql`excluded."wt"`,
+            matl: sql`excluded."matl"`,
+            customFields: sql`coalesce("part"."customFields", '{}'::jsonb) || excluded."customFields"`,
+            updatedBy: userId,
+            updatedAt: new Date().toISOString()
+          } as never)
+        )
+        .execute();
+    }
+
+    const unitCode = await tx
+      .selectFrom("unitOfMeasure")
+      .select("code")
+      .where("companyId", "=", companyId)
+      .where("code", "=", "EA")
+      .executeTakeFirst();
+    if (!unitCode) {
+      throw new Error("Carbon unit of measure EA is required for BOM import");
+    }
+
+    await ensureWholeBomItemRelatedRecords({
+      tx,
+      itemRows: itemRows.map((row) => ({
+        id: row.id,
+        readableId: row.readableId
+      })),
+      companyId,
+      userId
+    });
+
+    const existingMethods = itemRows.length
+      ? await tx
+          .selectFrom("makeMethod")
+          .selectAll()
+          .where("companyId", "=", companyId)
+          .where(
+            "itemId",
+            "in",
+            itemRows.map((row) => row.id)
+          )
+          .execute()
+      : [];
+    const methodByItemId = new Map<string, (typeof existingMethods)[number]>();
+    for (const method of existingMethods) {
+      if (!method.itemId) continue;
+      const current = methodByItemId.get(method.itemId);
+      if (
+        !current ||
+        (current.status !== "Active" && method.status === "Active") ||
+        (current.status === method.status &&
+          Number(method.version) > Number(current.version))
+      ) {
+        methodByItemId.set(method.itemId, method);
+      }
+    }
+
+    const methodIdByCode = new Map<string, string>();
+    for (const item of plan.items) {
+      const itemId = itemIdByCode.get(item.code);
+      if (!itemId) continue;
+      let method = methodByItemId.get(itemId);
+      if (!method) {
+        const id = stableId("kmabom", companyId, item.code, item.revision);
+        await tx
+          .insertInto("makeMethod")
+          .values({
+            id,
+            itemId,
+            companyId,
+            createdBy: userId,
+            updatedBy: userId,
+            version: 1,
+            status: "Draft",
+            customFields: {
+              bomImport: {
+                source: "kaimidi-bom",
+                rootCode: item.rootCode,
+                itemCode: item.code,
+                revision: item.revision
+              }
+            }
+          } as never)
+          .onConflict((conflict) => conflict.column("id").doNothing())
+          .execute();
+        method = await tx
+          .selectFrom("makeMethod")
+          .selectAll()
+          .where("id", "=", id)
+          .executeTakeFirst();
+      }
+      if (!method) continue;
+      methodIdByCode.set(item.code, method.id);
+      await tx
+        .updateTable("makeMethod")
+        .set({
+          customFields: {
+            ...jsonObject(method.customFields),
+            bomImport: {
+              ...jsonObject(jsonObject(method.customFields).bomImport),
+              source: "kaimidi-bom",
+              rootCode: item.rootCode,
+              itemCode: item.code,
+              revision: item.revision,
+              importedAt: new Date().toISOString()
+            }
+          },
+          updatedBy: userId,
+          updatedAt: new Date().toISOString()
+        } as never)
+        .where("id", "=", method.id)
+        .execute();
+    }
+
+    const itemByCode = new Map(plan.items.map((item) => [item.code, item]));
+    for (const edge of plan.edges) {
+      const edgeRootCode =
+        itemByCode.get(edge.parentCode)?.rootCode ?? plan.rootCode;
+      const makeMethodId = methodIdByCode.get(edge.parentCode);
+      const childItemId = itemIdByCode.get(edge.childCode);
+      const childItem = itemByCode.get(edge.childCode);
+      if (!makeMethodId || !childItemId || !childItem) continue;
+      // Kaimidi BOM files can reuse the same assembly under multiple parents. Keep
+      // direct BOM rows but avoid recursive method links that can make the details
+      // BOM tree repeat or cycle.
+      const materialMakeMethodId = null;
+      await tx
+        .insertInto("methodMaterial")
+        .values({
+          id: stableId(
+            "kmabommat",
+            companyId,
+            edgeRootCode,
+            edge.parentCode,
+            edge.childCode,
+            String(edge.rowNumber)
+          ),
+          makeMethodId,
+          methodOperationId: null,
+          materialMakeMethodId,
+          itemId: childItemId,
+          itemType: "Part",
+          methodType: childItem.methodType,
+          sourcingType: "Specified",
+          quantity: edge.quantity,
+          unitOfMeasureCode: unitCode.code,
+          order: edge.order,
+          companyId,
+          createdBy: userId,
+          updatedBy: userId,
+          customFields: {
+            bomImport: {
+              source: "kaimidi-bom",
+              rootCode: edgeRootCode,
+              parentCode: edge.parentCode,
+              childCode: edge.childCode,
+              rowNumber: edge.rowNumber,
+              attributes: childItem.attributes
+            }
+          },
+          storageUnitIds: {},
+          kit: false
+        } as never)
+        .onConflict((conflict) =>
+          conflict.column("id").doUpdateSet({
+            makeMethodId,
+            itemId: childItemId,
+            materialMakeMethodId,
+            quantity: edge.quantity,
+            order: edge.order,
+            methodType: childItem.methodType,
+            updatedBy: userId,
+            updatedAt: new Date().toISOString()
+          } as never)
+        )
+        .execute();
+    }
+
+    return {
+      imported: newItems.length,
+      existing: keys.length - newItems.length,
+      bomLinks: plan.edges.length,
+      skipped: plan.skippedRows.length,
+      rootCode: plan.rootCode,
+      rootCodes: plan.rootCodes,
+      itemIdByCode: Object.fromEntries(itemIdByCode.entries())
+    };
+  });
+}
 export async function uploadWholeBomDrawingFiles({
   files,
   itemIdByCode,
@@ -1118,12 +1571,23 @@ export async function uploadWholeBomDrawingFiles({
   const failed: { fileName: string; message: string }[] = [];
 
   for (const file of files) {
-    const fileName = String(file.name ?? "");
-    if (extname(fileName).toLowerCase() !== ".pdf") {
-      failed.push({ fileName, message: "Only PDF drawings are supported" });
+    const submittedFileName = String(file.name ?? "");
+    const fileName = wholeBomDrawingFileBaseName(submittedFileName);
+    if (!fileName || extname(fileName).toLowerCase() !== ".pdf") {
+      failed.push({
+        fileName: submittedFileName,
+        message: "Only PDF drawings are supported"
+      });
       continue;
     }
-    const code = codeByFileName[fileName] ?? fileName.replace(/\.pdf$/i, "");
+    if (file.size <= 0) {
+      failed.push({ fileName: submittedFileName, message: "PDF is empty" });
+      continue;
+    }
+    const code =
+      codeByFileName[submittedFileName] ??
+      codeByFileName[fileName] ??
+      fileName.replace(/\.pdf$/i, "");
     const itemId = itemIdByCode[code];
     if (!itemId) {
       missing.push(fileName);

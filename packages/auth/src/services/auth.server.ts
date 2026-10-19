@@ -358,6 +358,14 @@ export async function requirePermissions(
     if (myClaims.role === null) {
       throw redirect("/", await destroyAuthSession(request));
     }
+
+    if (
+      process.env.CARBON_PORTAL_MODE === "supplier" &&
+      requiredPermissions.role === "supplier"
+    ) {
+      throw await destroyAuthSession(request);
+    }
+
     throw redirect(
       path.to.authenticatedRoot,
       await flash(

@@ -4,11 +4,13 @@ import {
   CLOUDFLARE_TURNSTILE_SECRET_KEY,
   CLOUDFLARE_TURNSTILE_SITE_KEY,
   CONTROLLED_ENVIRONMENT,
+  canUseLoginPortal,
   carbonClient,
   error,
   isAuthProviderEnabled,
   magicLinkValidator,
-  RATE_LIMIT
+  RATE_LIMIT,
+  safeRedirect
 } from "@carbon/auth";
 import {
   sendMagicLink,
@@ -21,7 +23,7 @@ import {
   getAuthSession,
   setAuthSession
 } from "@carbon/auth/session.server";
-import { getUserByEmail } from "@carbon/auth/users.server";
+import { getUserByEmail, getUserCompanyRoles } from "@carbon/auth/users.server";
 import { sendVerificationCode } from "@carbon/auth/verification.server";
 import { Hidden, Input, Submit, ValidatedForm, validator } from "@carbon/form";
 import { Ratelimit, redis } from "@carbon/kv";
@@ -67,7 +69,21 @@ const isTurnstileEnabled =
   CarbonEdition === Edition.Cloud &&
   Boolean(CLOUDFLARE_TURNSTILE_SITE_KEY) &&
   CLOUDFLARE_TURNSTILE_SITE_KEY !== TURNSTILE_TEST_SITE_KEY;
+function getLoginPortalMode() {
+  return process.env.CARBON_PORTAL_MODE === "supplier" ? "supplier" : "erp";
+}
 
+function getAuthenticatedRedirectFallback() {
+  return getLoginPortalMode() === "supplier"
+    ? path.to.supplierPortalRoot
+    : path.to.authenticatedRoot;
+}
+
+function getPortalMismatchMessage() {
+  return getLoginPortalMode() === "supplier"
+    ? "请使用供应商联系人账号登录供应商门户"
+    : "请使用 Carbon ERP 用户账号登录，供应商联系人请从供应商门户登录";
+}
 export const meta: MetaFunction = () => {
   return [{ title: "Carbon | Login" }];
 };
@@ -80,7 +96,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   if (authSession) {
     if (await verifyAuthSession(authSession)) {
-      throw redirect(path.to.authenticatedRoot);
+      const url = new URL(request.url);
+      throw redirect(
+        safeRedirect(
+          url.searchParams.get("redirectTo"),
+          getAuthenticatedRedirectFallback()
+        )
+      );
     }
     const cookieHeaders = await clearAuthCookies(request);
     return data(
@@ -121,7 +143,7 @@ export async function action({ request }: ActionFunctionArgs) {
     return error(validation.error, "Invalid email address");
   }
 
-  const { email, turnstileToken } = validation.data;
+  const { email, redirectTo, turnstileToken } = validation.data;
 
   if (
     CarbonEdition === Edition.Cloud &&
@@ -156,6 +178,21 @@ export async function action({ request }: ActionFunctionArgs) {
 
   const user = await getUserByEmail(email);
 
+  if (user.data?.active) {
+    const roles = await getUserCompanyRoles(user.data.id);
+
+    if (
+      roles.error ||
+      !canUseLoginPortal(roles.data ?? [], getLoginPortalMode())
+    ) {
+      const message = getPortalMismatchMessage();
+      return data(
+        { success: false, message },
+        await flash(request, error(roles.error, message))
+      );
+    }
+  }
+
   const devBypassEmail = process.env.DEV_BYPASS_EMAIL;
   if (
     devBypassEmail &&
@@ -165,9 +202,12 @@ export async function action({ request }: ActionFunctionArgs) {
     const authSession = await signInWithBypassEmail(email);
     if (authSession) {
       const sessionCookie = await setAuthSession(request, { authSession });
-      return redirect(path.to.authenticatedRoot, {
-        headers: [["Set-Cookie", sessionCookie]]
-      });
+      return redirect(
+        safeRedirect(redirectTo, getAuthenticatedRedirectFallback()),
+        {
+          headers: [["Set-Cookie", sessionCookie]]
+        }
+      );
     }
   }
 
@@ -189,9 +229,16 @@ export async function action({ request }: ActionFunctionArgs) {
       );
     }
     return { success: true, mode: "login" };
-  } else if (CarbonEdition === Edition.Enterprise) {
+  } else if (
+    CarbonEdition === Edition.Enterprise ||
+    getLoginPortalMode() === "supplier"
+  ) {
+    const message =
+      getLoginPortalMode() === "supplier"
+        ? "供应商联系人账号不存在或未启用"
+        : "User record not found";
     return data(
-      { success: false, message: "User record not found" },
+      { success: false, message },
       await flash(request, error(null, "Failed to sign in"))
     );
   } else {

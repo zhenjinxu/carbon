@@ -21,11 +21,13 @@ import {
 import {
   annotateWholeBomWorkbook,
   matchWholeBomDrawingFileNames,
+  parseKaimidiBomWorkbook,
   parsePartsWorkbook,
   parseWholeBomWorkbook
 } from "~/modules/items/parts-import";
 import {
   enrichPartsFromU8,
+  importKaimidiBomFromPlan,
   importPartsFromRows,
   importWholeBomFromPlan,
   uploadWholeBomDrawingFiles
@@ -79,13 +81,19 @@ export async function action({ request }: ActionFunctionArgs) {
 
   const { operation, u8Enrich, items } = validation.data;
   const permission =
-    operation === "excelImport" || operation === "wholeBomImport"
+    operation === "excelImport" ||
+    operation === "wholeBomImport" ||
+    operation === "kaimidiBomImport"
       ? { create: "parts" as const }
       : { update: "parts" as const };
   const { companyId, userId } = await requirePermissions(request, permission);
 
   try {
-    if (operation === "excelImport" || operation === "wholeBomImport") {
+    if (
+      operation === "excelImport" ||
+      operation === "wholeBomImport" ||
+      operation === "kaimidiBomImport"
+    ) {
       const file = formData.get("file");
       if (
         !file ||
@@ -123,6 +131,15 @@ export async function action({ request }: ActionFunctionArgs) {
         return { data: result, error: null };
       }
 
+      if (operation === "kaimidiBomImport") {
+        const plan = parseKaimidiBomWorkbook(excelBytes);
+        const result = await importKaimidiBomFromPlan({
+          plan,
+          companyId,
+          userId
+        });
+        return { data: result, error: null };
+      }
       const plan = parseWholeBomWorkbook(excelBytes);
       const importResult = await importWholeBomFromPlan({
         plan,

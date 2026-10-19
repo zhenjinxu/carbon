@@ -1,5 +1,6 @@
 import useInventorySubmodules from "./useInventorySubmodules";
 
+export * from "./DeliveryNotes";
 export * from "./Inventory";
 export * from "./Kanbans";
 export * from "./PickingLists";

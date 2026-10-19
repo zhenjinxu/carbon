@@ -5,6 +5,7 @@ const x = "/x"; // from ~/routes/x+ folder
 const api = "/api"; // from ~/routes/api+ folder
 const file = "/file"; // from ~/routes/file+ folder
 const share = "/share"; // from ~/routes/shared+ folder
+const supplierPortal = "/supplier"; // from ~/routes/supplier+ folder
 const onboarding = "/onboarding"; // from ~/routes/onboarding+ folder
 const selectCompany = "/select-company"; // from ~/routes/select-company+ folder
 export const MES_URL = getMESUrl();
@@ -449,6 +450,23 @@ export const path = {
       user: `${onboarding}/user`
     },
     authenticatedRoot: x,
+    supplierPortalRoot: supplierPortal,
+    supplierPortalProfile: `${supplierPortal}/profile`,
+    supplierPortalOrders: `${supplierPortal}/orders`,
+    supplierPortalDeliveries: `${supplierPortal}/deliveries`,
+    supplierPortalNewDeliveryFromOrders: `${supplierPortal}/deliveries/new`,
+    supplierPortalOrder: (id: string) =>
+      generatePath(`${supplierPortal}/orders/${id}`),
+    supplierPortalNewDelivery: (purchaseOrderId: string) =>
+      generatePath(
+        `${supplierPortal}/orders/${purchaseOrderId}/deliveries/new`
+      ),
+    supplierPortalDelivery: (receiptId: string) =>
+      generatePath(`${supplierPortal}/deliveries/${receiptId}`),
+    supplierPortalDeliveryNotify: (receiptId: string) =>
+      generatePath(`${supplierPortal}/deliveries/${receiptId}/notify`),
+    supplierPortalDeliveryPrint: (receiptId: string) =>
+      generatePath(`${supplierPortal}/deliveries/${receiptId}/print`),
     selectCompany,
     acknowledge: `${x}/acknowledge`,
     approvalRules: `${x}/settings/approval-rules`,
@@ -1569,6 +1587,10 @@ export const path = {
     receiptLines: (id: string) => generatePath(`${x}/receipt/${id}/lines`),
     receiptLinesTracking: (id: string) =>
       generatePath(`${x}/receipt/lines/tracking`),
+    deliveryNote: (id: string) => generatePath(`${x}/delivery-note/${id}`),
+    deliveryNoteCreateReceipt: (id: string) =>
+      generatePath(`${x}/delivery-note/${id}/create-receipt`),
+    deliveryNotes: `${x}/inventory/delivery-notes`,
     receipts: `${x}/inventory/receipts`,
     receiptPost: (id: string) => generatePath(`${x}/receipt/${id}/post`),
     receiptRoot: `${x}/receipt`,

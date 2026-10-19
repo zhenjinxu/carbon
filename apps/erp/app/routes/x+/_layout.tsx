@@ -5,8 +5,8 @@ import {
   getCarbon,
   getMESUrl
 } from "@carbon/auth";
-import { getCompanyId, setCompanyId } from "@carbon/auth/company.server";
 import { getCarbonServiceRole } from "@carbon/auth/client.server";
+import { getCompanyId, setCompanyId } from "@carbon/auth/company.server";
 import {
   destroyAuthSession,
   requireAuthSession,
@@ -83,6 +83,10 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
+  if (process.env.CARBON_PORTAL_MODE === "supplier") {
+    throw redirect(path.to.supplierPortalRoot);
+  }
+
   const authSession = await requireAuthSession(request, { verify: true });
   const { accessToken, companyId, expiresAt, expiresIn, userId } = authSession;
 

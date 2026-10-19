@@ -1,4 +1,4 @@
-﻿# Lessons
+# Lessons
 
 Patterns learned from corrections. Review at the start of each session.
 
@@ -36,6 +36,7 @@ Patterns learned from corrections. Review at the start of each session.
 ## Flat-route parent must render `<Outlet/>`
 
 - In the dot-style flat routes (`apps/*/app/routes/x+/`), a file like `picking.tsx` becomes the **parent layout** of `picking.$pickingListId.tsx`. If `picking.tsx` renders page content (a dashboard) with **no `<Outlet/>`**, the child route silently never renders — navigating to `/x/picking/<id>` shows the parent's content instead. Fix: make `picking.tsx` a pure layout (`<Outlet/>`) and move the index content to `picking._index.tsx`. (Hit this on the MES picking execution route.)
+- 2026-10-12 verified the same pattern on the supplier portal: supplier+/deliveries.tsx rendered the delivery-note list without <Outlet/>, so /supplier/deliveries/new changed the URL but kept showing the list. Fix was the same: move the list to deliveries._index.tsx and make deliveries.tsx a pure Outlet layout.
 
 ## `issue` edge function: "Set Quantity" reverses consumption cleanly
 
@@ -952,3 +953,62 @@ Patterns learned from corrections. Review at the start of each session.
 - Evidence: On 2026-09-16, U8 client `FC03094` / 转移报工查询 `0000001067` failed with `参数名:index` because `fc_MoRoutingBilldetail.MoRoutingShiftId=0` while the loaded routing shift collection had zero rows.
 - Rule: For FC92 rows without routing shifts, keep `MoRoutingShiftId`, `WorkShiftId`, `EmployCode`, `EQId`, and `dutyclasscode` as `NULL`; do not convert missing `DutyClassCode` to `""`, because `BFMoRoutingBillSave.SaveMoRoutingBill` treats that as shift data and may backfill `MoRoutingShiftId=0`.
 - Guardrail: After FC92 DLL writes, verify client-load safety separately from business completion: read back those five nullable fields and run the DLL load diagnostic to prove `IsPropertyNull("MoRoutingShiftId")=true` and no UI getter would throw. Evidence: `.codex/work/u8-fc92-transfer-report-J260900117-0001-23992114020302-preflight.result.json` and `.codex/work/u8-fc92-client-load-diagnostic-0000001067.json`.
+## Diagnose before running data repair SQL
+
+- Evidence: On 2026-09-27, the local ERP `/x` 500 was caused by a code path expecting company setup rows while a restored/abnormally-created company lacked `companySettings` and `terms`; idempotent SQL was appropriate only after logs and read-only database checks proved that specific data invariant violation.
+- Rule: Do not treat one proven data repair as a generic response to Application Error, 500s, deployment failures, permission-cache issues, or stale containers. First identify whether the root cause is code, build/deploy, environment, cache, permissions, migration, or data.
+- Guardrail: Run database repair SQL only when diagnostics prove missing schema/history/derived base rows or a required backfill, and keep before/after read-only evidence. Otherwise fix the relevant code, deployment, cache, or service problem without touching data.
+
+## Carbon 测试服 magic-link 必须使用外部可访问 URL
+
+- Evidence: 2026-09-28 同步到 `192.168.1.117` 后，用户从 Inbucket 点击 magic-link 被带到 `http://localhost:3000/magic-link?...`，浏览器报 `ERR_CONNECTION_REFUSED`。测试服 `.env.local` 仍设置 `DOMAIN=localhost`、`ERP_URL=http://localhost:3000`、`MES_URL=http://localhost:3001`、`SUPABASE_URL=http://127.0.0.1:54322`；GoTrue 从 `ERP_URL` 得到 `GOTRUE_SITE_URL`，magic-link 模板使用 `{{ .SiteURL }}`。
+- Rule: 面向局域网用户的自托管 Carbon 测试环境，`.env.local` 中 `DOMAIN`、`ERP_URL`、`MES_URL`、`SUPABASE_URL` 必须使用用户浏览器能访问的主机/IP，不能用容器或服务器本机视角的 `localhost/127.0.0.1`。
+- Guardrail: 如果服务器文件、历史记录、截图或用户纠正互相冲突，先复核当前服务器地址、远端目录和运行时容器环境，再改配置。Compose 操作必须同时带 `.env` 和 `.env.local`，并只重建受影响服务；日志和记录中不得输出密码、apikey 或 magic-link token。
+
+## `seed-company` must tolerate existing `userToCompany` membership
+
+- Evidence: On 2026-09-28, creating a company on the `192.168.1.117` test system inserted the company and an employee membership, then `seed-company` failed with `duplicate key value violates unique constraint "userToCompany_pkey"`. The UI showed an Application Error, but the company appeared in the picker. Logging into it then failed because the ERP action stopped before `terms`, `companySettings`, `employeeJob`, and location-address update completed.
+- Rule: company creation/seed paths must be idempotent around membership rows. Existing `userToCompany(userId, companyId)` should not abort seeding; use `ON CONFLICT DO NOTHING` or an equivalent upsert for membership creation.
+- Guardrail: When a create action reports failure but the record appears, treat it as a partial-creation case. Audit all required derived rows (`terms`, `companySettings`, `employee`, `employeeJob`, location, permissions/cache) before telling the user to retry or delete/recreate.
+
+## Code changes with new DB columns must apply migrations before UI testing
+
+- Evidence: On 2026-09-30, Kaimidi BOM import failed with `column "kmaCode" of relation "part" does not exist` after the UI/code changes were present but migration `20260930153200_kaimidi_bom_part_fields.sql` had not been applied to the local database.
+- Rule: When a feature adds database columns or rebuilds PostgREST-facing views, do not validate only by build/tests. Apply the migration to the target database, register it in `supabase_migrations.schema_migrations`, refresh PostgREST schema cache, and verify both base table and view columns before retrying the UI.
+## Kaimidi BOM import must not create recursive make-method links for reused assemblies
+
+- Evidence: On 2026-09-30, after importing `0-BOM MLS 50B-PG-0930.XLSX`, opening parent parts such as `1-0401-00000-001` and `1-0401-10000-001` failed with `TypeError: Failed to fetch` on the part details route. A recursive database walk over Kaimidi-imported `makeMethod`/`methodMaterial.materialMakeMethodId` rows found cycles, including a self-reference through `kmabom_d8ade7a51f54d96c1bd0a719` that was reachable from those parent assemblies.
+- Rule: For Kaimidi BOM imports, preserve direct parent-child `methodMaterial` rows but do not set `materialMakeMethodId` from child Make methods unless the BOM tree renderer and SQL shape are path-aware and proven safe for repeated subassemblies. Reused assemblies can otherwise create duplicate or cyclic material nodes during `get_method_tree` expansion.
+- Guardrail: When only some imported parent parts fail to open while leaf/detail rows work, check the recursive method graph before treating it as a route or network problem. Repair existing imported data by clearing Kaimidi `methodMaterial.materialMakeMethodId` links, then verify cycle count is zero and affected root methods return finite tree rows.
+## Supplier portal mode must block ERP `/x/*` layouts
+
+- Evidence: On 2026-10-09, the standalone supplier portal service on `localhost:3002` had `CARBON_PORTAL_MODE=supplier` and `/` redirected to `/supplier`, but visiting `/x` still rendered the full ERP workspace because the authenticated `x+/_layout` loader did not check portal mode.
+- Rule: When creating a dedicated portal from the ERP app bundle, guard both the root route and the top-level authenticated ERP layout. In supplier portal mode, `/x/*` should server-redirect to `/supplier` before auth/session/company layout data is loaded.
+- Guardrail: Verify portal separation by checking `curl -I http://127.0.0.1:<portal-port>/x` returns `302 Location: /supplier`, and separately check the normal ERP port still follows normal `/x` auth behavior.
+
+## Supplier portal auth failures must not redirect into ERP `/x`
+
+- Evidence: On 2026-10-09, `localhost:3002/supplier` produced `ERR_TOO_MANY_REDIRECTS` in a browser that still had an employee ERP Cookie. The supplier portal service redirected `/x` to `/supplier`, while `requirePermissions(role: "supplier")` redirected a non-supplier authenticated session to `/x`, creating a loop.
+- Rule: In dedicated supplier portal mode, supplier-role authorization failures must clear the wrong session and return to `/login`; they must not use the generic ERP Access Denied redirect to `/x`.
+- Guardrail: Verify both anonymous and existing-employee-cookie paths. Anonymous `/supplier` should end at `/login?redirectTo=%2Fsupplier%2Fdeliveries`; an employee dev-bypass Cookie hitting `/supplier/deliveries` should clear `carbon`/`companyId` cookies and end at `/login` within a small finite number of redirects.
+
+## Supplier phone portal login requires the full account binding chain
+
+- Evidence: On 2026-10-09, suppliers already had required unique phone numbers, but `18602109511@carbon.local` and `13810013800@carbon.local` could not be treated as isolated portal identities until auth users, public users, `userToCompany(role=supplier)`, `supplierAccount`, and supplier-scoped `userPermission` rows were provisioned together.
+- Rule: A supplier mobile phone is the portal login source, not the portal account by itself. Creating or editing a supplier with a valid mobile phone must idempotently derive `<digits>@carbon.local`, create/reuse the auth/public user, bind it to exactly one supplier account in the company, and grant only supplier-scoped permissions.
+- Guardrail: Verify supplier portal isolation with both database evidence and runtime `localhost:3002` login evidence: each phone email must load `/supplier/profile` with only its own supplier name, and duplicate phone-email ownership must return `手机已经注册，请更换号码` instead of reassigning an account across suppliers.
+
+## Carbon ERP and supplier portal login entry points must validate role before sending magic links
+
+- Evidence: On 2026-10-10, Carbon needed employees to log in through ERP port 3000 while supplier contacts logged in through supplier portal port 3002. Fixing only the magic-link URL was not enough: active users could still request a link from the wrong entry point and only fail after callback/authorization.
+- Rule: Multi-portal Carbon login routes must validate the active user's `userToCompany.role` before sending magic links or applying dev bypass. ERP login requires `employee`; supplier portal login requires `supplier`.
+- Guardrail: Dedicated supplier portals must not fall back to self-signup for unknown emails. Supplier contact identities should be provisioned from supplier contact/phone data, then verified with both role checks and callback redirect behavior.
+## Delivery-note pages need their own table/view and compiled labels
+
+- Evidence: On 2026-10-13, the ERP supplier-delivery-note list reused the `receipt` saved-view namespace and showed a receipt saved view name plus random column IDs such as `HYpDX4`, `V7wywz`, and `9RsWqZ`. The new delivery-note detail route also displayed Lingui short IDs until its messages were extracted and compiled.
+- Rule: Do not attach new pseudo-document lists to an existing table saved-view namespace unless the columns are intentionally identical. New UI text must be extracted and compiled into the active Lingui catalog before browser handoff, especially for SSR routes.
+- Guardrail: Verify new ERP document pages with a browser snapshot after a clean container restart; search for known short-ID patterns and raw internal IDs before declaring UI display fixed.
+## 2026-10-13 - Item Used In routes must declare Lingui hook
+
+- Evidence: Material and consumable detail parent routes built Used In trees with `t` labels but did not call `useLingui()`, causing `/x/material/:itemId/details` and `/x/consumable/:itemId/details` to throw `ReferenceError: t is not defined` while parts/tools worked.
+- Rule: Any route/component that constructs translated JSX data arrays with `t\`...\`` must import `useLingui` from `@lingui/react/macro` and declare `const { t } = useLingui()` in that component, even if sibling routes already do so.

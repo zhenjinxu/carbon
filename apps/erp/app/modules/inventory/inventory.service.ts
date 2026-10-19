@@ -1,13 +1,16 @@
 import type { Database, Json } from "@carbon/database";
 import { fetchAllFromTable } from "@carbon/database";
+import type { Kysely, KyselyDatabase } from "@carbon/database/client";
 import { getLocalTimeZone, now, today } from "@internationalized/date";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
+import type { Transaction } from "kysely";
 import { nanoid } from "nanoid";
 import type { z } from "zod";
 import { getNextSequence } from "~/modules/settings";
 import type { StorageItem } from "~/types";
 import type { GenericQueryFilters } from "~/utils/query";
 import { setGenericQueryFilters } from "~/utils/query";
+import { interpolateSequenceDate } from "~/utils/string";
 import { sanitize } from "~/utils/supabase";
 import { getItemStorageUnitQuantities } from "../items/items.service";
 import type {
@@ -419,7 +422,8 @@ export async function getReceipts(
       count: "exact"
     })
     .eq("companyId", companyId)
-    .neq("sourceDocumentId", "");
+    .neq("sourceDocumentId", "")
+    .not("customFields", "cs", JSON.stringify({ origin: "supplier_portal" }));
 
   if (args.search) {
     query = query.or(
@@ -445,6 +449,218 @@ export async function getReceiptLines(
   receiptId: string
 ) {
   return client.from("receiptLines").select("*").eq("receiptId", receiptId);
+}
+
+export async function getSupplierDeliveryNotes(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  args: GenericQueryFilters & {
+    search: string | null;
+  }
+) {
+  let query = client
+    .from("receipt")
+    .select("*", {
+      count: "exact"
+    })
+    .eq("companyId", companyId)
+    .eq("sourceDocument", "Purchase Order")
+    .contains("customFields", { origin: "supplier_portal" });
+
+  if (args.search) {
+    query = query.or(
+      `receiptId.ilike.%${args.search}%,sourceDocumentReadableId.ilike.%${args.search}%,externalDocumentId.ilike.%${args.search}%`
+    );
+  }
+
+  query = setGenericQueryFilters(query, args, [
+    { column: "createdAt", ascending: false }
+  ]);
+  return query;
+}
+
+export async function getSupplierDeliveryNote(
+  client: SupabaseClient<Database>,
+  args: { deliveryNoteId: string; companyId: string }
+) {
+  return client
+    .from("receipt")
+    .select("*")
+    .eq("id", args.deliveryNoteId)
+    .eq("companyId", args.companyId)
+    .eq("sourceDocument", "Purchase Order")
+    .contains("customFields", { origin: "supplier_portal" })
+    .single();
+}
+
+export async function createReceiptFromSupplierDeliveryNote(
+  db: Kysely<KyselyDatabase>,
+  args: { deliveryNoteId: string; companyId: string; userId: string }
+) {
+  return db.transaction().execute(async (trx) => {
+    const deliveryNote = await trx
+      .selectFrom("receipt")
+      .selectAll()
+      .where("id", "=", args.deliveryNoteId)
+      .where("companyId", "=", args.companyId)
+      .where("sourceDocument", "=", "Purchase Order")
+      .executeTakeFirst();
+
+    if (!deliveryNote?.id) {
+      throw new Error("Delivery note not found");
+    }
+
+    const customFields =
+      deliveryNote.customFields && typeof deliveryNote.customFields === "object"
+        ? (deliveryNote.customFields as Record<string, unknown>)
+        : {};
+
+    if (customFields.origin !== "supplier_portal") {
+      throw new Error("Only supplier delivery notes can be converted");
+    }
+
+    if (customFields.generatedReceiptId) {
+      throw new Error("This delivery note already generated a receipt");
+    }
+
+    if (deliveryNote.status !== "Pending") {
+      throw new Error("Only notified delivery notes can generate receipts");
+    }
+
+    const deliveryLines = await trx
+      .selectFrom("receiptLine")
+      .select([
+        "lineId",
+        "companyId",
+        "itemId",
+        "orderQuantity",
+        "outstandingQuantity",
+        "receivedQuantity",
+        "expectedQuantity",
+        "conversionFactor",
+        "requiresSerialTracking",
+        "requiresBatchTracking",
+        "unitPrice",
+        "unitOfMeasure",
+        "locationId",
+        "storageUnitId"
+      ])
+      .where("receiptId", "=", deliveryNote.id)
+      .where("companyId", "=", args.companyId)
+      .execute();
+
+    if (deliveryLines.length === 0) {
+      throw new Error("Delivery note has no lines");
+    }
+
+    const receiptId = await getNextReceiptSequence(
+      trx,
+      args.companyId,
+      args.userId
+    );
+
+    const receipt = await trx
+      .insertInto("receipt")
+      .values({
+        receiptId,
+        sourceDocument: deliveryNote.sourceDocument,
+        sourceDocumentId: deliveryNote.sourceDocumentId,
+        sourceDocumentReadableId: deliveryNote.sourceDocumentReadableId,
+        externalDocumentId: deliveryNote.receiptId,
+        supplierId: deliveryNote.supplierId,
+        supplierInteractionId: deliveryNote.supplierInteractionId,
+        companyId: args.companyId,
+        locationId: deliveryNote.locationId,
+        contractNumber: deliveryNote.contractNumber,
+        receivingDepartment: deliveryNote.receivingDepartment,
+        receiverContactName: deliveryNote.receiverContactName,
+        receiverContactPhone: deliveryNote.receiverContactPhone,
+        senderContactName: deliveryNote.senderContactName,
+        senderContactPhone: deliveryNote.senderContactPhone,
+        shippingMethodId: deliveryNote.shippingMethodId,
+        qualityInspectionResult: deliveryNote.qualityInspectionResult,
+        qualityInspectionNotes: deliveryNote.qualityInspectionNotes,
+        packagingCondition: deliveryNote.packagingCondition,
+        packagingNotes: deliveryNote.packagingNotes,
+        acceptanceConclusion: deliveryNote.acceptanceConclusion,
+        acceptanceNotes: deliveryNote.acceptanceNotes,
+        status: "Draft",
+        createdBy: args.userId,
+        customFields: {
+          origin: "supplier_delivery_note",
+          sourceDeliveryNoteId: deliveryNote.id,
+          sourceDeliveryNoteReadableId: deliveryNote.receiptId
+        }
+      })
+      .returning(["id", "receiptId"])
+      .executeTakeFirstOrThrow();
+
+    await trx
+      .insertInto("receiptLine")
+      .values(
+        deliveryLines.map((line) => ({
+          ...line,
+          receiptId: receipt.id,
+          locationId: deliveryNote.locationId ?? line.locationId,
+          createdBy: args.userId
+        }))
+      )
+      .execute();
+
+    await trx
+      .updateTable("receipt")
+      .set({
+        customFields: {
+          ...customFields,
+          generatedReceiptId: receipt.id,
+          generatedReceiptReadableId: receipt.receiptId,
+          generatedReceiptAt: new Date().toISOString(),
+          generatedReceiptBy: args.userId
+        },
+        updatedBy: args.userId,
+        updatedAt: new Date().toISOString()
+      })
+      .where("id", "=", deliveryNote.id)
+      .where("companyId", "=", args.companyId)
+      .executeTakeFirstOrThrow();
+
+    return receipt;
+  });
+}
+
+async function getNextReceiptSequence(
+  trx: Transaction<KyselyDatabase>,
+  companyId: string,
+  userId: string
+) {
+  const sequence = await trx
+    .selectFrom("sequence")
+    .selectAll()
+    .where("table", "=", "receipt")
+    .where("companyId", "=", companyId)
+    .executeTakeFirstOrThrow();
+
+  const { prefix, suffix, next, size, step } = sequence;
+  if (!Number.isInteger(next)) throw new Error("Next is not an integer");
+  if (!Number.isInteger(step)) throw new Error("Step is not an integer");
+  if (!Number.isInteger(size)) throw new Error("Size is not an integer");
+
+  const nextValue = next + step;
+  const nextSequence = nextValue.toString().padStart(size, "0");
+
+  await trx
+    .updateTable("sequence")
+    .set({
+      next: nextValue,
+      updatedBy: userId
+    })
+    .where("table", "=", "receipt")
+    .where("companyId", "=", companyId)
+    .execute();
+
+  return `${interpolateSequenceDate(prefix)}${nextSequence}${interpolateSequenceDate(
+    suffix
+  )}`;
 }
 
 export async function getReceiptTracking(

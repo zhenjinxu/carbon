@@ -1,4 +1,4 @@
-﻿import {
+import {
   Badge,
   Button,
   Checkbox,
@@ -112,7 +112,9 @@ const PartsTable = memo(({ data, tags, count }: PartsTableProps) => {
   const deleteItemModal = useDisclosure();
   const bulkDeleteModal = useDisclosure();
   const importModal = useDisclosure();
-  const [importMode, setImportMode] = useState<"parts" | "wholeBom">("parts");
+  const [importMode, setImportMode] = useState<
+    "parts" | "wholeBom" | "kaimidiBom"
+  >("parts");
   const revalidator = useRevalidator();
   const u8Fetcher = useFetcher<{
     data?: { enriched?: number; missingU8?: string[] } | null;
@@ -237,6 +239,50 @@ const PartsTable = memo(({ data, tags, count }: PartsTableProps) => {
         }
       },
 
+      {
+        accessorKey: "name",
+        header: t`Name`,
+        cell: (item) => (
+          <div className="max-w-[240px] truncate">
+            {item.getValue<string>()}
+          </div>
+        ),
+        meta: {
+          icon: <LuAlignJustify />
+        }
+      },
+      {
+        accessorKey: "kmaCode",
+        header: "KMACODE",
+        cell: (item) => (
+          <div className="max-w-[160px] truncate">
+            {item.getValue<string | null>()}
+          </div>
+        ),
+        meta: {
+          icon: <LuBookMarked />
+        }
+      },
+      {
+        accessorKey: "wt",
+        header: "WT",
+        cell: (item) => item.getValue<string | null>(),
+        meta: {
+          icon: <LuAlignJustify />
+        }
+      },
+      {
+        accessorKey: "matl",
+        header: "Matl",
+        cell: (item) => (
+          <div className="max-w-[160px] truncate">
+            {item.getValue<string | null>()}
+          </div>
+        ),
+        meta: {
+          icon: <LuAlignJustify />
+        }
+      },
       {
         accessorKey: "replenishmentSystem",
         header: t`Replenishment`,
@@ -734,6 +780,16 @@ const PartsTable = memo(({ data, tags, count }: PartsTableProps) => {
                     }}
                   >
                     整机 BOM 导入
+                  </Button>{" "}
+                  <Button
+                    variant="secondary"
+                    leftIcon={<LuFileSpreadsheet />}
+                    onClick={() => {
+                      setImportMode("kaimidiBom");
+                      importModal.onOpen();
+                    }}
+                  >
+                    凯迈迪BOM导入
                   </Button>
                   <Button variant="secondary" leftIcon={<LuGroup />} asChild>
                     <Link to={path.to.itemPostingGroups}>

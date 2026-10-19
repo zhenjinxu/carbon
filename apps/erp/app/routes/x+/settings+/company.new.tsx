@@ -10,6 +10,7 @@ import { redirect } from "react-router";
 import { insertEmployeeJob } from "~/modules/people";
 import {
   companyValidator,
+  ensureCompanySetupRows,
   insertCompany,
   seedCompany
 } from "~/modules/settings";
@@ -46,6 +47,11 @@ export async function action({ request }: ActionFunctionArgs) {
     throw new Error("Fatal: failed to seed company");
   }
 
+  const setupRows = await ensureCompanySetupRows(client, companyId);
+  if (setupRows.error) {
+    console.error(setupRows.error);
+    throw new Error("Fatal: failed to ensure company setup rows");
+  }
   // Get the default location created by seedCompany
   const { data: defaultLocation, error: locationError } = await client
     .from("location")

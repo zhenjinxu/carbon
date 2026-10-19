@@ -10487,6 +10487,12 @@ msgstr "作业指导继承自工艺规程。"
 msgid "供应商"
 msgstr "供应商"
 
+msgid "供应商送货单号"
+msgstr "供应商送货单号"
+
+msgid "供应商门户推送"
+msgstr "供应商门户推送"
+
 msgid "值"
 msgstr "值"
 
@@ -10510,6 +10516,18 @@ msgstr "准备时间"
 
 msgid "列表选项"
 msgstr "列表选项"
+
+msgid "创建于"
+msgstr "创建于"
+
+msgid "创建人"
+msgstr "创建人"
+
+msgid "创建时间"
+msgstr "创建时间"
+
+msgid "单位"
+msgstr "单位"
 
 msgid "单位成本"
 msgstr "单位成本"
@@ -10559,6 +10577,9 @@ msgstr "工艺路线"
 msgid "已配置"
 msgstr "已配置"
 
+msgid "库位"
+msgstr "库位"
+
 msgid "我的工作台"
 msgstr "我的工作台"
 
@@ -10570,6 +10591,9 @@ msgstr "拖拽手柄"
 
 msgid "描述"
 msgstr "描述"
+
+msgid "收货地点"
+msgstr "收货地点"
 
 msgid "收起人工"
 msgstr "收起人工"
@@ -10592,11 +10616,35 @@ msgstr "无法向未保存的工序添加工具"
 msgid "无法向未保存的工序添加步骤"
 msgstr "无法向未保存的工序添加步骤"
 
+msgid "来源采购订单"
+msgstr "来源采购订单"
+
+msgid "查看已生成收据"
+msgstr "查看已生成收据"
+
+msgid "查看送货单"
+msgstr "查看送货单"
+
 msgid "添加工序"
 msgstr "添加工序"
 
+msgid "物料编码"
+msgstr "物料编码"
+
+msgid "状态"
+msgstr "状态"
+
+msgid "生成收据"
+msgstr "生成收据"
+
+msgid "申报数量"
+msgstr "申报数量"
+
 msgid "类型"
 msgstr "类型"
+
+msgid "行项目"
+msgstr "行项目"
 
 msgid "计量单位"
 msgstr "计量单位"
@@ -10622,8 +10670,23 @@ msgstr "请先保存工序后再添加工具。"
 msgid "请先保存工序后再添加步骤。"
 msgstr "请先保存工序后再添加步骤。"
 
+msgid "返回送货单"
+msgstr "返回送货单"
+
+msgid "送货信息"
+msgstr "送货信息"
+
+msgid "送货单"
+msgstr "送货单"
+
+msgid "送货单号"
+msgstr "送货单号"
+
 msgid "配置"
 msgstr "配置"
+
+msgid "采购订单"
+msgstr "采购订单"
 
 msgid "键"
 msgstr "键"

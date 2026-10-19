@@ -40,6 +40,7 @@ import { useCustomColumns } from "~/hooks/useCustomColumns";
 import { usePeople } from "~/stores";
 import { path } from "~/utils/path";
 import type { Customer, CustomerStatus } from "../../types";
+import { getCustomerListDisplay } from "./customer-list-display";
 
 type CustomersTableProps = {
   data: Customer[];
@@ -89,13 +90,20 @@ const CustomersTable = memo(
         {
           accessorKey: "name",
           header: t`Name`,
-          cell: ({ row }) => (
-            <div className="max-w-[320px] truncate">
-              <Hyperlink to={path.to.customerDetails(row.original.id!)}>
-                <CustomerAvatar customerId={row.original.id!} />
-              </Hyperlink>
-            </div>
-          ),
+          cell: ({ row }) => {
+            const display = getCustomerListDisplay(row.original);
+            return (
+              <div className="max-w-[320px] truncate">
+                <Hyperlink to={path.to.customerDetails(row.original.id!)}>
+                  <CustomerAvatar
+                    customerId={row.original.id!}
+                    className="hidden"
+                  />
+                  {display.name}
+                </Hyperlink>
+              </div>
+            );
+          },
           meta: {
             icon: <LuBookMarked />
           }
@@ -103,9 +111,12 @@ const CustomersTable = memo(
         {
           accessorKey: "status",
           header: t`Status`,
-          cell: (item) => (
-            <Enumerable value={translateStatus(item.getValue<string>())} />
-          ),
+          cell: ({ row }) => {
+            const display = getCustomerListDisplay(row.original);
+            return display.status ? (
+              <Enumerable value={translateStatus(display.status)} />
+            ) : null;
+          },
           meta: {
             filter: {
               type: "static",
@@ -121,12 +132,14 @@ const CustomersTable = memo(
         {
           accessorKey: "customerTypeId",
           header: t`Type`,
-          cell: (item) => {
-            if (!item.getValue<string>()) return null;
-            const customerType = customerTypes?.find(
-              (type) => type.value === item.getValue<string>()
-            )?.label;
-            return <Enumerable value={customerType ?? ""} />;
+          cell: ({ row }) => {
+            const display = getCustomerListDisplay(row.original);
+            const customerType =
+              display.type ||
+              customerTypes?.find(
+                (type) => type.value === row.original.customerTypeId
+              )?.label;
+            return customerType ? <Enumerable value={customerType} /> : null;
           },
           meta: {
             icon: <LuShapes />,

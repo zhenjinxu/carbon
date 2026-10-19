@@ -7,6 +7,7 @@ import type { LoaderFunctionArgs } from "react-router";
 import { Outlet, redirect } from "react-router";
 import { usePermissions } from "~/hooks";
 import {
+  ensureCustomerDetailRows,
   getCustomer,
   getCustomerContacts,
   getCustomerLocations,
@@ -29,6 +30,17 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   const { customerId } = params;
   if (!customerId) throw new Error("Could not find customerId");
+
+  const setup = await ensureCustomerDetailRows(client, customerId, companyId);
+  if (setup.error) {
+    throw redirect(
+      path.to.customers,
+      await flash(
+        request,
+        error(setup.error, "Failed to prepare customer detail records")
+      )
+    );
+  }
 
   const [customer, contacts, locations, tags, customerTax] = await Promise.all([
     getCustomer(client, customerId),

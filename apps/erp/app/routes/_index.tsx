@@ -5,7 +5,10 @@ import { path } from "~/utils/path";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   await requireAuthSession(request);
-  throw redirect(path.to.authenticatedRoot);
+  const isSupplierPortal = process.env.CARBON_PORTAL_MODE === "supplier";
+  throw redirect(
+    isSupplierPortal ? path.to.supplierPortalRoot : path.to.authenticatedRoot
+  );
 }
 
 export default function IndexRoute() {

@@ -1,0 +1,95 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - generic [ref=e6]: 上海金山精密五金制品有限公司
+          - generic [ref=e7]: 供应商门户
+        - button "退出登录" [ref=e9] [cursor=pointer]
+    - generic [ref=e10]:
+      - complementary [ref=e11]:
+        - navigation [ref=e12]:
+          - link "供应商信息" [ref=e13] [cursor=pointer]:
+            - /url: /supplier/profile
+          - link "送货单" [ref=e14] [cursor=pointer]:
+            - /url: /supplier/deliveries
+          - link "采购订单" [ref=e15] [cursor=pointer]:
+            - /url: /supplier/orders
+      - main [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e19]:
+            - link "返回采购订单" [ref=e20] [cursor=pointer]:
+              - /url: /supplier/orders/po_HmD9LUJ88fLN3MeAzTTX8a
+            - generic [ref=e21]:
+              - heading "创建送货单" [level=1] [ref=e22]
+              - generic [ref=e23]: PO000001
+            - paragraph [ref=e24]: 按采购订单行填写本次送货数量，默认值为订购数量减已送数量。
+          - generic [ref=e25]:
+            - generic [ref=e26]:
+              - heading "送货单行项目" [level=3] [ref=e27]
+              - paragraph [ref=e28]: 订购数量和已送数量不可编辑；本次送货数量可调整，但不能超过剩余可送数量。
+            - generic [ref=e30]:
+              - generic [ref=e31]:
+                - generic [ref=e32]:
+                  - generic [ref=e33]: 送货单号
+                  - textbox "送货单号" [ref=e34]:
+                    - /placeholder: 供应商送货单号或外部参考
+                - generic [ref=e35]:
+                  - generic [ref=e36]: 合同号
+                  - textbox "合同号" [ref=e37]:
+                    - /placeholder: 可选
+                - generic [ref=e38]:
+                  - generic [ref=e39]: 收货部门
+                  - textbox "收货部门" [ref=e40]:
+                    - /placeholder: 可选
+                - generic [ref=e41]:
+                  - generic [ref=e42]: 收货联系人
+                  - textbox "收货联系人" [ref=e43]:
+                    - /placeholder: 可选
+                - generic [ref=e44]:
+                  - generic [ref=e45]: 收货电话
+                  - textbox "收货电话" [ref=e46]:
+                    - /placeholder: 可选
+                - generic [ref=e47]:
+                  - generic [ref=e48]: 发货联系人
+                  - textbox "发货联系人" [ref=e49]:
+                    - /placeholder: 可选
+                - generic [ref=e50]:
+                  - generic [ref=e51]: 发货电话
+                  - textbox "发货电话" [ref=e52]:
+                    - /placeholder: 可选
+              - table [ref=e54]:
+                - rowgroup [ref=e55]:
+                  - row [ref=e56]:
+                    - columnheader "零件" [ref=e57]
+                    - columnheader "描述" [ref=e58]
+                    - columnheader "订购数量" [ref=e59]
+                    - columnheader "已送数量" [ref=e60]
+                    - columnheader "本次送货数量" [ref=e61]
+                - rowgroup [ref=e62]:
+                  - row [ref=e63]:
+                    - cell "ASM-LEAF-001" [ref=e64]
+                    - cell "深沟球轴承" [ref=e65]
+                    - cell "20 EA" [ref=e66]
+                    - cell "0 EA" [ref=e67]
+                    - cell [ref=e68]:
+                      - spinbutton "本次送货数��量 ASM-LEAF-001" [ref=e69]: "20"
+                  - row [ref=e70]:
+                    - cell "ASM-LEAF-002" [ref=e71]
+                    - cell "传动齿轮" [ref=e72]
+                    - cell "20 EA" [ref=e73]
+                    - cell "0 EA" [ref=e74]
+                    - cell [ref=e75]:
+                      - spinbutton "本次送货数量 ASM-LEAF-002" [ref=e76]: "20"
+                  - row [ref=e77]:
+                    - cell "ASM-LEAF-003" [ref=e78]
+                    - cell "箱体铸件" [ref=e79]
+                    - cell "20 EA" [ref=e80]
+                    - cell "0 EA" [ref=e81]
+                    - cell [ref=e82]:
+                      - spinbutton "本次送货数量 ASM-LEAF-003" [ref=e83]: "20"
+              - generic [ref=e84]:
+                - link "取消" [ref=e85] [cursor=pointer]:
+                  - /url: /supplier/orders/po_HmD9LUJ88fLN3MeAzTTX8a
+                - button "创建送货单" [ref=e86] [cursor=pointer]
+  - region "Notifications alt+T"

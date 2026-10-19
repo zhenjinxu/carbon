@@ -13,6 +13,7 @@ import type {
   getShippingMethods,
   getStockTransferLines,
   getStockTransfers,
+  getSupplierDeliveryNotes,
   getTrackedEntities,
   getWarehouseTransferLines,
   getWarehouseTransfers
@@ -81,6 +82,10 @@ export type StockTransfer = NonNullable<
 
 export type StockTransferLine = NonNullable<
   Awaited<ReturnType<typeof getStockTransferLines>>["data"]
+>[number];
+
+export type SupplierDeliveryNote = NonNullable<
+  Awaited<ReturnType<typeof getSupplierDeliveryNotes>>["data"]
 >[number];
 
 export type TrackedEntity = NonNullable<

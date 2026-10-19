@@ -126,6 +126,7 @@ serve(async (req: Request) => {
       await trx
         .insertInto("userToCompany")
         .values([{ userId, companyId, role: "employee" }])
+        .onConflict((oc) => oc.columns(["userId", "companyId"]).doNothing())
         .execute();
 
       // high-order groups

@@ -319,17 +319,20 @@ const BoMExplorer = ({
                       onClick={() => {
                         selectNode(node.id, false);
 
-                        const nodePath = node.data.isRoot
-                          ? getRootLink(itemType, itemId, methodId)
-                          : getMaterialLink(
-                              itemType,
-                              itemId,
-                              methodId,
-                              node.data.replenishmentSystem !== "Buy"
-                                ? node.data.materialMakeMethodId
-                                : node.data.makeMethodId,
-                              node
-                            );
+                        const targetMakeMethodId =
+                          node.data.replenishmentSystem !== "Buy"
+                            ? node.data.materialMakeMethodId
+                            : node.data.makeMethodId;
+                        const nodePath =
+                          node.data.isRoot || !targetMakeMethodId
+                            ? getRootLink(itemType, itemId, methodId)
+                            : getMaterialLink(
+                                itemType,
+                                itemId,
+                                methodId,
+                                targetMakeMethodId,
+                                node
+                              );
 
                         const separator = nodePath.includes("?") ? "&" : "?";
                         const fullPath = `${nodePath}${separator}materialId=${node.data.methodMaterialId}`;

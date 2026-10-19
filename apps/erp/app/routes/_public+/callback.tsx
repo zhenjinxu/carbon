@@ -42,6 +42,11 @@ import { acceptPendingEmployeeInviteForLogin } from "~/modules/users/pending-inv
 import { acceptInvite } from "~/modules/users/users.server";
 import { path } from "~/utils/path";
 
+function getAuthenticatedRedirectFallback() {
+  return process.env.CARBON_PORTAL_MODE === "supplier"
+    ? path.to.supplierPortalRoot
+    : path.to.authenticatedRoot;
+}
 export async function loader({ request }: LoaderFunctionArgs) {
   const authSession = await getAuthSession(request);
 
@@ -136,9 +141,12 @@ export async function action({ request }: ActionFunctionArgs) {
       headers.push(["Set-Cookie", setCompanyId(authSession.companyId)]);
     }
 
-    return redirect(safeRedirect(redirectTo, path.to.authenticatedRoot), {
-      headers
-    });
+    return redirect(
+      safeRedirect(redirectTo, getAuthenticatedRedirectFallback()),
+      {
+        headers
+      }
+    );
   } else {
     return redirect(
       path.to.root,

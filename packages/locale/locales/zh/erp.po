@@ -10484,6 +10484,12 @@ msgstr ""
 msgid "供应商"
 msgstr ""
 
+msgid "供应商送货单号"
+msgstr ""
+
+msgid "供应商门户推送"
+msgstr ""
+
 msgid "值"
 msgstr ""
 
@@ -10506,6 +10512,18 @@ msgid "准备时间"
 msgstr ""
 
 msgid "列表选项"
+msgstr ""
+
+msgid "创建于"
+msgstr ""
+
+msgid "创建人"
+msgstr ""
+
+msgid "创建时间"
+msgstr ""
+
+msgid "单位"
 msgstr ""
 
 msgid "单位成本"
@@ -10556,6 +10574,9 @@ msgstr ""
 msgid "已配置"
 msgstr ""
 
+msgid "库位"
+msgstr ""
+
 msgid "我的工作台"
 msgstr "我的工作台"
 
@@ -10566,6 +10587,9 @@ msgid "拖拽手柄"
 msgstr ""
 
 msgid "描述"
+msgstr ""
+
+msgid "收货地点"
 msgstr ""
 
 msgid "收起人工"
@@ -10589,10 +10613,34 @@ msgstr ""
 msgid "无法向未保存的工序添加步骤"
 msgstr ""
 
+msgid "来源采购订单"
+msgstr ""
+
+msgid "查看已生成收据"
+msgstr ""
+
+msgid "查看送货单"
+msgstr ""
+
 msgid "添加工序"
 msgstr ""
 
+msgid "物料编码"
+msgstr ""
+
+msgid "状态"
+msgstr ""
+
+msgid "生成收据"
+msgstr ""
+
+msgid "申报数量"
+msgstr ""
+
 msgid "类型"
+msgstr ""
+
+msgid "行项目"
 msgstr ""
 
 msgid "计量单位"
@@ -10619,7 +10667,22 @@ msgstr ""
 msgid "请先保存工序后再添加步骤。"
 msgstr ""
 
+msgid "返回送货单"
+msgstr ""
+
+msgid "送货信息"
+msgstr ""
+
+msgid "送货单"
+msgstr ""
+
+msgid "送货单号"
+msgstr ""
+
 msgid "配置"
+msgstr ""
+
+msgid "采购订单"
 msgstr ""
 
 msgid "键"

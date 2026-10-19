@@ -34,6 +34,11 @@ export default function useInventorySubmodules() {
           icon: <LuClipboardList />
         },
         {
+          name: t`送货单`,
+          to: path.to.deliveryNotes,
+          icon: <LuClipboardList />
+        },
+        {
           name: t`Receipts`,
           to: path.to.receipts,
           icon: <LuHandCoins />,

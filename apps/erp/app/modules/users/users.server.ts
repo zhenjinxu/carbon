@@ -27,6 +27,7 @@ import { getPermissionsByEmployeeType } from "~/modules/users";
 import type { Result } from "~/types";
 import { path } from "~/utils/path";
 import { insertEmployeeJob } from "../people/people.service";
+import { getSupplierPortalEmailFromPhone } from "./supplier-portal-account";
 
 export async function acceptInvite(
   serviceRole: SupabaseClient<Database>,
@@ -590,6 +591,148 @@ async function createUser(
   return { data, error };
 }
 
+export async function ensureSupplierPortalAccountForPhone({
+  supplierId,
+  supplierName,
+  phone,
+  companyId
+}: {
+  supplierId: string;
+  supplierName: string;
+  phone: string;
+  companyId: string;
+}): Promise<
+  | { success: false; message: string }
+  | { success: true; email: string; userId: string }
+> {
+  const email = getSupplierPortalEmailFromPhone(phone);
+  if (!email) {
+    return {
+      success: false,
+      message: "供应商联系电话必须是以 1 开头的 11 位手机号码"
+    };
+  }
+
+  const serviceRole = getCarbonServiceRole();
+  const permissions = makeSupplierPermissions(companyId);
+  const user = await getUserByEmail(email);
+  let userId = "";
+  let isNewUser = false;
+
+  if (user.data) {
+    userId = user.data.id;
+  } else {
+    isNewUser = true;
+    const createAuthUser = await serviceRole.auth.admin.createUser({
+      email,
+      password: crypto.randomUUID(),
+      email_confirm: true
+    });
+
+    if (createAuthUser.error || !createAuthUser.data.user?.id) {
+      return {
+        success: false,
+        message: createAuthUser.error?.message ?? "Failed to create auth user"
+      };
+    }
+
+    userId = createAuthUser.data.user.id;
+    const createCarbonUser = await createUser(serviceRole, {
+      id: userId,
+      email,
+      firstName: supplierName,
+      lastName: "",
+      avatarUrl: null
+    });
+
+    if (createCarbonUser.error) {
+      await deleteAuthAccount(serviceRole, userId);
+      return { success: false, message: createCarbonUser.error.message };
+    }
+  }
+
+  const existingMembership = await serviceRole
+    .from("userToCompany")
+    .select("role")
+    .eq("userId", userId)
+    .eq("companyId", companyId)
+    .maybeSingle();
+
+  if (existingMembership.error) {
+    if (isNewUser) await deleteAuthAccount(serviceRole, userId);
+    return { success: false, message: existingMembership.error.message };
+  }
+
+  if (
+    existingMembership.data?.role &&
+    existingMembership.data.role !== "supplier"
+  ) {
+    return {
+      success: false,
+      message: "手机已经注册，请更换号码"
+    };
+  }
+
+  const existingSupplierAccount = await serviceRole
+    .from("supplierAccount")
+    .select("supplierId")
+    .eq("id", userId)
+    .eq("companyId", companyId)
+    .maybeSingle();
+
+  if (existingSupplierAccount.error) {
+    if (isNewUser) await deleteAuthAccount(serviceRole, userId);
+    return { success: false, message: existingSupplierAccount.error.message };
+  }
+
+  if (
+    existingSupplierAccount.data?.supplierId &&
+    existingSupplierAccount.data.supplierId !== supplierId
+  ) {
+    return {
+      success: false,
+      message: "手机已经注册，请更换号码"
+    };
+  }
+
+  const [membership, account, permission] = await Promise.all([
+    serviceRole.from("userToCompany").upsert(
+      {
+        userId,
+        companyId,
+        role: "supplier"
+      },
+      { onConflict: "userId,companyId" }
+    ),
+    serviceRole.from("supplierAccount").upsert(
+      {
+        id: userId,
+        supplierId,
+        companyId,
+        active: true
+      },
+      { onConflict: "id,companyId" }
+    ),
+    setUserPermissions(serviceRole, userId, permissions)
+  ]);
+
+  if (membership.error) {
+    if (isNewUser) await deleteAuthAccount(serviceRole, userId);
+    return { success: false, message: membership.error.message };
+  }
+
+  if (account.error) {
+    if (isNewUser) await deleteAuthAccount(serviceRole, userId);
+    return { success: false, message: account.error.message };
+  }
+
+  if (permission.error) {
+    if (isNewUser) await deleteAuthAccount(serviceRole, userId);
+    return { success: false, message: permission.error.message };
+  }
+
+  return { success: true, email, userId };
+}
 export async function getClaims(
   client: SupabaseClient<Database>,
   uid: string,
@@ -668,7 +811,8 @@ export async function getUserClaims(userId: string, companyId: string) {
 
       // convert rawClaims to permissions
       // Supabase RPC returns { data: { get_claims: {...} } } so we need to unwrap
-      const claimsData = (rawClaims.data as { get_claims?: Json })?.get_claims ?? rawClaims.data;
+      const claimsData =
+        (rawClaims.data as { get_claims?: Json })?.get_claims ?? rawClaims.data;
       claims = makePermissionsFromClaims(claimsData as Json[]);
 
       // store claims in redis
@@ -1346,7 +1490,9 @@ async function setUserPermissions(
 
   Object.entries(permissions).forEach(([key, value]) => {
     if (key in newPermissions) {
-      newPermissions[key] = [...newPermissions[key], ...value];
+      newPermissions[key] = Array.from(
+        new Set([...(newPermissions[key] ?? []), ...value])
+      );
     } else {
       newPermissions[key] = value;
     }

@@ -642,7 +642,12 @@ export const partValidator = applyStorageAndShelfLifeRefines(
 );
 
 export const partsImportValidator = z.object({
-  operation: z.enum(["excelImport", "u8Enrich", "wholeBomImport"]),
+  operation: z.enum([
+    "excelImport",
+    "u8Enrich",
+    "wholeBomImport",
+    "kaimidiBomImport"
+  ]),
   u8Enrich: zfd.checkbox().optional(),
   items: zfd.repeatableOfType(z.string().min(1)).optional()
 });

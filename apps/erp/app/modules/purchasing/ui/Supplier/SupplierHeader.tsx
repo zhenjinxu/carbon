@@ -260,6 +260,14 @@ const SupplierHeader = () => {
               </CardAttribute>
               <CardAttribute>
                 <CardAttributeLabel>
+                  <Trans>Mobile Phone</Trans>
+                </CardAttributeLabel>
+                <CardAttributeValue>
+                  {routeData?.supplier?.phone || "-"}
+                </CardAttributeValue>
+              </CardAttribute>
+              <CardAttribute>
+                <CardAttributeLabel>
                   <Trans>Account Manager</Trans>
                 </CardAttributeLabel>
                 <CardAttributeValue>
