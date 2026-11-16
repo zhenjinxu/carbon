@@ -1,0 +1,25 @@
+{
+  "defaultVault": "AI_Project_Vault",
+
+  "vaults": {
+    "AI_Project_Vault": {
+      "read": true,
+      "write": true,
+      "writePaths": []
+    },
+    "工作知识库": {
+      "read": true,
+      "write": false,
+      "writePaths": []
+    },
+    "AI_Machinery": {
+      "read": true,
+      "write": false,
+      "writePaths": []
+    }
+  },
+
+  "allowPermanentDelete": false,
+  "allowDebug": true,
+  "allowArbitrary": false
+}

@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/obsidianmd/obsidian-skills",
+  "commit": "398127736bd4ba42d767b1419fee1a927508370b",
+  "installedAt": "2026-11-16",
+  "installed": ["obsidian-markdown", "obsidian-bases", "json-canvas"],
+  "excluded": {
+    "obsidian-cli": "name collision with the local guarded skill; upstream drives raw CLI incl. eval/plugin:reload",
+    "obsidian-headless": "requires Obsidian Headless app plus account",
+    "defuddle": "requires the defuddle CLI",
+    "knap": "requires the knap CLI"
+  },
+  "files": {
+    "json-canvas/references/EXAMPLES.md": "F5CE15A4B74643122396265E8C37C828874A4005794DE2AEE7030662968768EB",
+    "json-canvas/SKILL.md": "4DB4E69EEA910B598C249E41BCDDA85A70856348ADAF11C35371198E258D50A6",
+    "obsidian-bases/references/FUNCTIONS_REFERENCE.md": "208FD63AEAD9BCA1975626FEA52605E6AB9434DC0529D923FEB36B18B8877D3B",
+    "obsidian-bases/SKILL.md": "7A1659E2C00E7B74C8767002213DD977967DDD30DD15A7F33B693E783A4546E9",
+    "obsidian-markdown/references/CALLOUTS.md": "9912EC2E3F8711F65B8CEB82CC19CBFFC5E6F8CCF2AB627E18926C522C383D8B",
+    "obsidian-markdown/references/EMBEDS.md": "63B6205507E28FB58CF200BC348A2B139E50AE739743E2E6316732148973CB7A",
+    "obsidian-markdown/references/PROPERTIES.md": "F2D01B096A1C981A675E86B6A8C46BAB271B278497646D465467B8120043B87C",
+    "obsidian-markdown/SKILL.md": "F1C4FF5257D3F9743AF797D755CABEEF129F553704D5FF67EBF1239F9569F081"
+  }
+}

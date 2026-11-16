@@ -12,3 +12,7 @@ packages/dev/docker/edge-main/** text eol=lf
 
 # Docker entrypoints
 packages/dev/docker/** text eol=lf
+
+# Vendored agent skills: force LF so the content hashes in
+# .agents/skills/obsidian/skills.lock.json stay valid on every checkout.
+.agents/skills/** text eol=lf
