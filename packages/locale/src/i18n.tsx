@@ -1,4 +1,5 @@
 import { setupI18n } from "@lingui/core";
+import { compileMessage } from "@lingui/message-utils/compileMessage";
 import { I18nProvider as LinguiProvider } from "@lingui/react";
 import { type ReactNode, useMemo } from "react";
 import { resolveLanguage } from "./config";
@@ -18,6 +19,10 @@ export function LocaleProvider({
 
   const i18n = useMemo(() => {
     const runtime = setupI18n();
+    // `lingui compile` emits string/array catalogs; without a compiler every
+    // lookup falls back to "Uncompiled message detected!" and ICU arguments are
+    // dropped. Registering the compiler once keeps both behaviours correct.
+    runtime.setMessagesCompiler(compileMessage);
     runtime.load(language, catalog ?? {});
     runtime.activate(language);
     return runtime;

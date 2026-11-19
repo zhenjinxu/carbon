@@ -250,11 +250,17 @@ msgstr "खाता प्रकार"
 msgid "Accounting"
 msgstr "लेखांकन"
 
+msgid "Accounting Cutover"
+msgstr ""
+
 msgid "Accounting is disabled"
 msgstr "लेखांकन अक्षम है"
 
 msgid "Accounting is enabled"
 msgstr "लेखांकन सक्षम है"
+
+msgid "Accounting Periods"
+msgstr ""
 
 msgid "Accounts"
 msgstr "खाते"
@@ -520,6 +526,12 @@ msgstr "उन्नत"
 msgid "After"
 msgstr "के बाद"
 
+msgid "Age (days)"
+msgstr ""
+
+msgid "Aging"
+msgstr ""
+
 msgid "AI drawing extraction has been queued. Refresh this panel to see the processing status."
 msgstr ""
 
@@ -578,6 +590,9 @@ msgid "All Work Centers"
 msgstr "सभी कार्य केंद्र"
 
 msgid "All work orders"
+msgstr ""
+
+msgid "Allocated"
 msgstr ""
 
 msgid "Allows acknowledge & continue"
@@ -1092,6 +1107,9 @@ msgstr "संपत्ति वर्ग"
 msgid "Asset Cost on Disposal"
 msgstr ""
 
+msgid "Asset for revenue recognized before it is billed"
+msgstr ""
+
 msgid "Asset ID"
 msgstr ""
 
@@ -1293,6 +1311,9 @@ msgstr "प्रक्रिया का विधेयक"
 msgid "Bill To"
 msgstr "बिल प्राप्तकर्ता"
 
+msgid "Billed to Date"
+msgstr ""
+
 msgid "Billing"
 msgstr "बिलिंग"
 
@@ -1489,9 +1510,6 @@ msgstr "कार्बन कॉलम"
 msgid "Carbon Logo"
 msgstr "कार्बन लोगो"
 
-msgid "Carbon MRP"
-msgstr ""
-
 msgid "Carbon Value"
 msgstr "कार्बन मान"
 
@@ -1564,6 +1582,9 @@ msgstr "एक बैच नंबर चुनें"
 msgid "Choose a company"
 msgstr "कंपनी चुनें"
 
+msgid "Choose a method per project/job before revenue is recognized. Lock the method when the first recognition is posted; later changes require an approved accounting change."
+msgstr ""
+
 msgid "Choose a serial number"
 msgstr "एक सीरियल नंबर चुनें"
 
@@ -1622,6 +1643,12 @@ msgstr "बंद करें"
 msgid "Close Date"
 msgstr "बंद करने की तारीख"
 
+msgid "Close Purchase Order"
+msgstr ""
+
+msgid "Close this purchase order. Open MRP allocations will be released."
+msgstr ""
+
 msgid "Closed Date"
 msgstr "बंद तारीख"
 
@@ -1633,6 +1660,9 @@ msgstr "क्लाउड-होस्टेड"
 
 msgid "Code"
 msgstr "कोड"
+
+msgid "COGS"
+msgstr ""
 
 msgid "Collapse all"
 msgstr "सभी को संक्षिप्त करें"
@@ -1724,6 +1754,9 @@ msgstr "पूर्ण"
 msgid "Completed At"
 msgstr "पूर्ण किया गया"
 
+msgid "Completed Contract: project is complete"
+msgstr ""
+
 msgid "Completed Date"
 msgstr "पूर्ण तारीख"
 
@@ -1753,6 +1786,9 @@ msgstr "कॉन्फ़िगर करें"
 
 msgid "Configure {label}"
 msgstr "{label} को कॉन्फ़िगर करें"
+
+msgid "Configure Contract Asset and Customer Prepayments / Contract Liability default accounts before posting."
+msgstr ""
 
 msgid "Configure default accounts for cash and bank transactions"
 msgstr ""
@@ -1890,7 +1926,13 @@ msgstr ""
 msgid "Contra-revenue account for discounts given on sales"
 msgstr ""
 
+msgid "Contract Asset"
+msgstr ""
+
 msgid "Contract Number"
+msgstr ""
+
+msgid "Contract Value"
 msgstr ""
 
 msgid "Contractor"
@@ -1898,6 +1940,15 @@ msgstr "ठेकेदार"
 
 msgid "Contractors"
 msgstr "ठेकेदार"
+
+msgid "Contracts & Retention"
+msgstr ""
+
+msgid "Control"
+msgstr ""
+
+msgid "Control Reconciliation"
+msgstr ""
 
 msgid "Convention"
 msgstr ""
@@ -2143,6 +2194,9 @@ msgstr "एक खाता बनाएं"
 msgid "Create audit trail entries"
 msgstr "ऑडिट ट्रेल प्रविष्टियां बनाएं"
 
+msgid "Create Current Period"
+msgstr ""
+
 msgid "Create draft method version"
 msgstr ""
 
@@ -2158,8 +2212,26 @@ msgstr "नौकरियां बनाएं"
 msgid "Create Kanban"
 msgstr "कनबन बनाएं"
 
+msgid "Create Missing Purchase Requirements"
+msgstr ""
+
 msgid "Create new rule"
 msgstr "नया नियम बनाएं"
+
+msgid "Create Opening Balance Journal"
+msgstr ""
+
+msgid "Create Purchase Order"
+msgstr ""
+
+msgid "Create Purchase Requirement"
+msgstr ""
+
+msgid "Create Purchase Requirements"
+msgstr ""
+
+msgid "Create purchase requirements for the purchase-to-order lines on this sales order."
+msgstr ""
 
 msgid "Create Quote Revision"
 msgstr "उद्धरण संशोधन बनाएं"
@@ -2326,6 +2398,9 @@ msgstr "CSV कॉलम"
 msgid "CSV file must have at least 2 rows."
 msgstr "CSV फ़ाइल में कम से कम 2 पंक्तियाँ होनी चाहिए।"
 
+msgid "Cumulative Actual Cost"
+msgstr ""
+
 msgid "Currency"
 msgstr "मुद्रा"
 
@@ -2420,6 +2495,9 @@ msgstr "ग्राहक पोर्टल"
 msgid "Customer Portals"
 msgstr "ग्राहक पोर्टल"
 
+msgid "Customer Prepayments / Contract Liability"
+msgstr ""
+
 msgid "Customer ranking"
 msgstr ""
 
@@ -2513,6 +2591,9 @@ msgstr "डिस्पैच जेनरेट करने के लिए �
 msgid "Days Off"
 msgstr "दिन बंद"
 
+msgid "Days Overdue"
+msgstr ""
+
 msgid "Days Remaining"
 msgstr "शेष दिन"
 
@@ -2584,6 +2665,9 @@ msgstr ""
 msgid "Default accounts for long-term assets and depreciation"
 msgstr ""
 
+msgid "Default accounts for project billing, advances and retention"
+msgstr ""
+
 msgid "Default accounts for sales and income"
 msgstr ""
 
@@ -2622,6 +2706,9 @@ msgstr "डिफ़ॉल्ट स्रोत"
 
 msgid "Default Storage Unit"
 msgstr "डिफ़ॉल्ट स्टोरेज यूनिट"
+
+msgid "Default Supplier"
+msgstr ""
 
 msgid "Default Unit"
 msgstr "डिफ़ॉल्ट यूनिट"
@@ -3674,6 +3761,9 @@ msgstr "अनुमानित अवधि (मिनट)"
 msgid "Estimated Scrap Quantity"
 msgstr "अनुमानित स्क्रैप मात्रा"
 
+msgid "Estimated Total Cost"
+msgstr ""
+
 msgid "Estimates vs Actual"
 msgstr "अनुमान बनाम वास्तविक"
 
@@ -3767,6 +3857,9 @@ msgid "Expense account for equipment and facility maintenance"
 msgstr ""
 
 msgid "Expense account for non-inventory purchases (services, supplies)"
+msgstr ""
+
+msgid "Expense account for scrapped material and rework"
 msgstr ""
 
 msgid "Expense account for the cost of items sold"
@@ -4560,10 +4653,16 @@ msgstr "गेज"
 msgid "General Ledger"
 msgstr "सामान्य खाता बही"
 
+msgid "General ledger control accounts compared with their subledgers. A non-zero variance needs investigation before period close."
+msgstr ""
+
 msgid "Generate a new 4-digit PIN. Share it with the operator so they can pin in at MES terminals."
 msgstr "एक नया 4-अंकीय PIN जेनरेट करें। इसे ऑपरेटर के साथ साझा करें ताकि वे MES टर्मिनल पर पिन इन कर सकें।"
 
 msgid "Generate draft"
+msgstr ""
+
+msgid "Generate from Planning"
 msgstr ""
 
 msgid "Generate material IDs and descriptions based on the properties of the material."
@@ -4597,6 +4696,9 @@ msgstr "विधि प्राप्त करें"
 msgid "GL Account"
 msgstr "जीएल खाता"
 
+msgid "GL Balance"
+msgstr ""
+
 #. placeholder {0}: user.firstName
 msgid "Good afternoon, {0}"
 msgstr "शुभ दोपहर, {0}"
@@ -4620,6 +4722,12 @@ msgstr "ग्रेड"
 
 msgid "Grades"
 msgstr "ग्रेड"
+
+msgid "GRNI"
+msgstr ""
+
+msgid "Gross Margin"
+msgstr ""
 
 msgid "Group"
 msgstr "समूह"
@@ -5089,6 +5197,9 @@ msgstr "इस विंडो के अंदर आइटम को एक �
 msgid "Job"
 msgstr "Job"
 
+msgid "Job History"
+msgstr ""
+
 msgid "Job ID"
 msgstr "जॉब आईडी"
 
@@ -5103,6 +5214,9 @@ msgstr "जॉब ऑपरेशन"
 
 msgid "Job Operations"
 msgstr "कार्य संचालन"
+
+msgid "Job Profitability"
+msgstr ""
 
 msgid "Jobs"
 msgstr "नौकरियां"
@@ -5190,6 +5304,9 @@ msgstr "श्रम इकाई"
 msgid "Language"
 msgstr "भाषा"
 
+msgid "Last Activity"
+msgstr ""
+
 msgid "Last Calibration"
 msgstr "अंतिम अंशांकन"
 
@@ -5266,6 +5383,9 @@ msgstr ""
 msgid "Liability account for tax paid on purchases"
 msgstr ""
 
+msgid "Liability for customer advances and billing before revenue is earned"
+msgstr ""
+
 msgid "Light"
 msgstr "हल्का"
 
@@ -5325,6 +5445,9 @@ msgstr ""
 msgid "Live reloading"
 msgstr "लाइव रीलोडिंग"
 
+msgid "Load"
+msgstr ""
+
 msgid "Load Templates"
 msgstr "टेम्पलेट लोड करें"
 
@@ -5354,6 +5477,12 @@ msgstr "स्थान"
 
 msgid "Lock"
 msgstr "लॉक करें"
+
+msgid "Lock Method"
+msgstr ""
+
+msgid "Locked"
+msgstr ""
 
 msgid "Log In"
 msgstr "लॉग इन करें"
@@ -5820,8 +5949,17 @@ msgstr "{0} को {1} बकेट में स्थानांतरित 
 msgid "Moved account"
 msgstr ""
 
+msgid "MRP check"
+msgstr ""
+
 msgid "MRP runs automatically every 3 hours, but you can run it manually here."
 msgstr "MRP हर 3 घंटे में स्वचालित रूप से चलता है, लेकिन आप इसे यहां मैन्युअल रूप से चला सकते हैं।"
+
+msgid "MRP 追溯"
+msgstr ""
+
+msgid "MRP追溯"
+msgstr ""
 
 msgid "Must be in the same location"
 msgstr "एक ही स्थान में होना चाहिए"
@@ -6145,6 +6283,9 @@ msgstr "कोई क्षमता जोड़ी नहीं गई"
 msgid "No Access"
 msgstr "कोई एक्सेस नहीं"
 
+msgid "No accounting periods found."
+msgstr ""
+
 msgid "No action needed"
 msgstr "कोई कार्रवाई की आवश्यकता नहीं है"
 
@@ -6335,6 +6476,9 @@ msgstr "कोई प्रिंटर कॉन्फ़िगर नहीं
 msgid "No process specified"
 msgstr ""
 
+msgid "No purchase requirements match the current filters."
+msgstr ""
+
 msgid "No Quote"
 msgstr "कोई उद्धरण नहीं"
 
@@ -6343,6 +6487,9 @@ msgstr "कोई उद्धरण कारण नहीं"
 
 msgid "No Quote Reasons"
 msgstr "कोई उद्धरण कारण नहीं"
+
+msgid "No recognition runs yet."
+msgstr ""
 
 msgid "No remaining entities to inspect."
 msgstr "निरीक्षण के लिए कोई शेष इकाई नहीं है।"
@@ -6358,6 +6505,9 @@ msgstr ""
 
 msgid "No rules assigned"
 msgstr "कोई नियम असाइन नहीं किया गया"
+
+msgid "No sales-order jobs found."
+msgstr ""
 
 msgid "No samples inspected yet."
 msgstr "अभी तक कोई नमूना निरीक्षण नहीं किया गया है।"
@@ -6382,6 +6532,9 @@ msgstr "कोई मान उपलब्ध नहीं"
 
 msgid "No warehouse stock is on record for this item. You can still pick it — on-hand will go negative until the count is reconciled."
 msgstr "इस आइटम के लिए कोई गोदाम स्टॉक रिकॉर्ड पर नहीं है। आप इसे अभी भी चुन सकते हैं — गणना के समाधान तक हाथ पर नकारात्मक हो जाएगा।"
+
+msgid "No WIP balances found."
+msgstr ""
 
 msgid "No work center assigned"
 msgstr ""
@@ -6539,11 +6692,17 @@ msgstr "खुले क्रय चालान"
 msgid "Open Purchase Orders"
 msgstr "खुले क्रय आदेश"
 
+msgid "Open Quantity"
+msgstr ""
+
 msgid "Open Quotes"
 msgstr "खुली उद्धरणें"
 
 msgid "Open Reactive"
 msgstr "खुली प्रतिक्रियाशील"
+
+msgid "Open Recognition Run"
+msgstr ""
 
 msgid "Open RFQs"
 msgstr "खुले RFQ"
@@ -6616,9 +6775,6 @@ msgstr "ऑर्डर तारीख"
 
 msgid "Order Multiple"
 msgstr "ऑर्डर मल्टीपल"
-
-msgid "Order Parts"
-msgstr "पार्ट्स ऑर्डर करें"
 
 msgid "Order Qty"
 msgstr "ऑर्डर मात्रा"
@@ -6857,6 +7013,9 @@ msgstr "कम लागत मूल्यांकन के लिए बि�
 msgid "Period"
 msgstr "अवधि"
 
+msgid "Period Close"
+msgstr ""
+
 msgid "Period End"
 msgstr ""
 
@@ -6871,6 +7030,9 @@ msgstr ""
 
 msgid "Permissions"
 msgstr "अनुमतियाँ"
+
+msgid "Phase 1 records the calculation here. Post the revenue and COGS journal in Journal Entries, reconcile contract assets/liabilities, then lock the method above."
+msgstr ""
 
 msgid "Phone"
 msgstr "फोन"
@@ -7037,6 +7199,9 @@ msgstr ""
 msgid "Posted By"
 msgstr "द्वारा पोस्ट किया गया"
 
+msgid "Posted journals before this date are rejected. Leave blank to disable the cutover guard."
+msgstr ""
+
 msgid "Posting Date"
 msgstr "पोस्टिंग तारीख"
 
@@ -7174,8 +7339,14 @@ msgstr "प्रक्रिया प्रकार"
 msgid "Processes"
 msgstr "प्रक्रियाएं"
 
+msgid "Produce"
+msgstr ""
+
 msgid "Production"
 msgstr "उत्पादन"
+
+msgid "Production / Sales Order"
+msgstr ""
 
 msgid "Production Dashboard"
 msgstr ""
@@ -7185,6 +7356,9 @@ msgstr "उत्पादन घटना"
 
 msgid "Production Events"
 msgstr "उत्पादन घटनाएं"
+
+msgid "Production Order"
+msgstr ""
 
 msgid "Production order numbers"
 msgstr ""
@@ -7284,6 +7458,21 @@ msgstr ""
 
 msgid "Purchase Qty"
 msgstr "खरीद मात्रा"
+
+msgid "Purchase Requirement"
+msgstr ""
+
+msgid "Purchase requirement already created:"
+msgstr ""
+
+msgid "Purchase Requirements"
+msgstr ""
+
+msgid "Purchase requirements created:"
+msgstr ""
+
+msgid "Purchase requirements link these purchase-to-order lines to purchasing."
+msgstr ""
 
 msgid "Purchase Tax Payable"
 msgstr ""
@@ -7512,6 +7701,9 @@ msgstr "प्राप्ति अनुरोधित तारीख"
 msgid "Receipts"
 msgstr "रसीदें"
 
+msgid "Receivable for customer retention withheld until acceptance"
+msgstr ""
+
 msgid "Receivables"
 msgstr ""
 
@@ -7557,6 +7749,18 @@ msgstr ""
 
 msgid "Recently Created"
 msgstr "हाल ही में बनाया गया"
+
+msgid "Recognition Date"
+msgstr ""
+
+msgid "Recognition History"
+msgstr ""
+
+msgid "Recognition Inputs"
+msgstr ""
+
+msgid "Reconciliation"
+msgstr ""
 
 msgid "Record"
 msgstr "रिकॉर्ड करें"
@@ -7661,6 +7865,9 @@ msgstr "ऑर्डर हटाएं"
 msgid "Remove pair"
 msgstr "जोड़ी हटाएं"
 
+msgid "Remove Production"
+msgstr ""
+
 msgid "Remove sort by column"
 msgstr "कॉलम द्वारा सॉर्ट हटाएं"
 
@@ -7760,6 +7967,9 @@ msgstr "आवश्यक कार्य"
 msgid "Required Date"
 msgstr "आवश्यक तारीख"
 
+msgid "Requirement"
+msgstr ""
+
 msgid "Requires Action"
 msgstr "कार्रवाई आवश्यक है"
 
@@ -7819,6 +8029,9 @@ msgstr "प्रति पृष्ठ परिणाम"
 msgid "Retained Earnings"
 msgstr ""
 
+msgid "Retention Receivable"
+msgstr ""
+
 msgid "Retrieval evidence"
 msgstr ""
 
@@ -7832,6 +8045,12 @@ msgid "Rev {revision}"
 msgstr "Rev {revision}"
 
 msgid "Revenue"
+msgstr ""
+
+msgid "Revenue Recognition"
+msgstr ""
+
+msgid "Revenue Recognition Run"
 msgstr ""
 
 msgid "Reverse all inventory adjustments"
@@ -8031,6 +8250,12 @@ msgstr "बिक्रय आदेश संख्या"
 msgid "Sales order numbers"
 msgstr ""
 
+msgid "Sales Order Value"
+msgstr ""
+
+msgid "Sales order value less WIP debits; revenue recognition is tracked separately."
+msgstr ""
+
 msgid "Sales Orders"
 msgstr "बिक्रय आदेश"
 
@@ -8075,6 +8300,12 @@ msgid "Save and Overwrite"
 msgstr "सहेजें और अधिलेखित करें"
 
 msgid "Save as learning sample"
+msgstr ""
+
+msgid "Save Cutover Date"
+msgstr ""
+
+msgid "Save Draft"
 msgstr ""
 
 msgid "Save Method"
@@ -8136,6 +8367,9 @@ msgstr "दायरा"
 
 msgid "Scopes"
 msgstr "स्कोप"
+
+msgid "Scrap & Rework"
+msgstr ""
 
 msgid "Scrap Percent"
 msgstr "स्क्रैप प्रतिशत"
@@ -8309,10 +8543,16 @@ msgstr "आइटम चुनें"
 msgid "Select Printer"
 msgstr "प्रिंटर चुनें"
 
+msgid "Select Project and Period"
+msgstr ""
+
 msgid "Select Quantities"
 msgstr "मात्रा चुनें"
 
 msgid "Select Reason"
+msgstr ""
+
+msgid "Select requirements, enter a quantity, and choose a supplier. A requirement can be split across suppliers and purchase orders."
 msgstr ""
 
 msgid "Select Row"
@@ -8320,6 +8560,9 @@ msgstr "पंक्ति चुनें"
 
 msgid "Select scope"
 msgstr "स्कोप चुनें"
+
+msgid "Select supplier"
+msgstr ""
 
 msgid "Select Supplier Status"
 msgstr "आपूर्तिकर्ता स्थिति चुनें"
@@ -8341,6 +8584,9 @@ msgstr "मान चुनें"
 
 msgid "Selected"
 msgstr "चयनित"
+
+msgid "Selected Allocation Lines"
+msgstr ""
 
 msgid "Selected Operation"
 msgstr "चयनित ऑपरेशन"
@@ -8602,6 +8848,9 @@ msgstr "अवधि दिखाएं"
 msgid "Show in {parentCurrency}"
 msgstr ""
 
+msgid "Show ordered / history"
+msgstr ""
+
 msgid "Show parent items"
 msgstr "माता-पिता की वस्तुओं को दिखाएं"
 
@@ -8743,6 +8992,9 @@ msgstr "लाइन को विभाजित करें"
 
 msgid "Split off quantity"
 msgstr "विभाजित करने के लिए मात्रा"
+
+msgid "Split quantities exceed the open requirement quantity."
+msgstr ""
 
 msgid "Split receipt line"
 msgstr "रसीद लाइन को विभाजित करें"
@@ -8892,6 +9144,9 @@ msgid "Subassembly"
 msgstr "उप-विधानसभा"
 
 msgid "Subcontracting Variance"
+msgstr ""
+
+msgid "Subledger Balance"
 msgstr ""
 
 msgid "Submit anonymously"
@@ -9336,6 +9591,9 @@ msgstr "यह जानकारी दस्तावेज़ शीर्ष
 msgid "This information will be visible to all users, so be careful what you share."
 msgstr "यह जानकारी सभी उपयोगकर्ताओं को दिखाई देगी, इसलिए सावधान रहें कि आप क्या साझा करते हैं।"
 
+msgid "This is a purchase-to-order line. Create a purchase requirement, then select a supplier in Purchasing."
+msgstr ""
+
 msgid "This is a unique identifier for the webhook"
 msgstr "यह वेबहुक के लिए एक अद्वितीय पहचानकर्ता है"
 
@@ -9518,6 +9776,9 @@ msgstr "कुल मूल्य"
 
 msgid "Total Quantity"
 msgstr "कुल मात्रा"
+
+msgid "Total WIP"
+msgstr ""
 
 msgid "Total work orders"
 msgstr ""
@@ -9989,6 +10250,9 @@ msgstr "सतह द्वारा मान स्रोत"
 msgid "Values"
 msgstr ""
 
+msgid "Variance"
+msgstr ""
+
 msgid "Variance between actual and standard BOM component consumption"
 msgstr ""
 
@@ -10117,6 +10381,9 @@ msgstr "उत्पादन घटनाएं देखें"
 
 msgid "View Purchase Invoice"
 msgstr "खरीद चालान देखें"
+
+msgid "View Purchase Requirements"
+msgstr ""
 
 msgid "View Reactive"
 msgstr "प्रतिक्रियाशील देखें"
@@ -10320,6 +10587,12 @@ msgstr "यह क्यों शामिल है?"
 msgid "WIP"
 msgstr "WIP"
 
+msgid "WIP Aging"
+msgstr ""
+
+msgid "WIP Balance"
+msgstr ""
+
 msgid "Won"
 msgstr "जीता"
 
@@ -10354,9 +10627,6 @@ msgid "Work Order Import"
 msgstr ""
 
 msgid "Work Order Overview"
-msgstr ""
-
-msgid "Work Order Source"
 msgstr ""
 
 msgid "Work Orders"
@@ -10484,9 +10754,6 @@ msgid "供应商"
 msgstr ""
 
 msgid "供应商送货单号"
-msgstr ""
-
-msgid "供应商门户推送"
 msgstr ""
 
 msgid "值"
@@ -10631,6 +10898,9 @@ msgid "状态"
 msgstr ""
 
 msgid "生成收据"
+msgstr ""
+
+msgid "用料"
 msgstr ""
 
 msgid "申报数量"

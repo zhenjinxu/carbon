@@ -43,8 +43,10 @@ import { RealtimeDataProvider } from "~/components";
 import { PrimaryNavigation, Topbar } from "~/components/Layout";
 import { TimeCardWarning } from "~/components/TimeCardWarning";
 import TrainingPanel from "~/components/TrainingPanel";
+import { TimezoneProvider } from "~/hooks/useTimezone";
 import { useTrainingPanel } from "~/hooks/useTrainingPanel";
 import { getOpenClockEntry } from "~/modules/people";
+import { getLocation } from "~/modules/resources";
 import {
   getCompanies,
   getCompanyIntegrations,
@@ -193,7 +195,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw redirect(path.to.onboarding.root);
   }
 
+  // Format all dates in the user's location timezone on both the server and the
+  // client, so SSR and hydration produce identical text (React #418).
+  const locationId = defaults.data?.locationId;
+  const location = locationId ? await getLocation(client, locationId) : null;
+  const timezone = location?.data?.timezone ?? "UTC";
+
   return data({
+    timezone,
     session: {
       accessToken,
       expiresIn,
@@ -222,8 +231,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function AuthenticatedRoute() {
-  const { session, user, companySettings, openClockEntry, printerRoutes } =
-    useLoaderData<typeof loader>();
+  const {
+    session,
+    user,
+    companySettings,
+    openClockEntry,
+    printerRoutes,
+    timezone
+  } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
   const { isOpen, training, dismiss } = useTrainingPanel();
 
@@ -250,63 +265,66 @@ export default function AuthenticatedRoute() {
   });
 
   return (
-    <div className="h-[100dvh] flex flex-col">
-      {user?.acknowledgedITAR === false && CONTROLLED_ENVIRONMENT ? (
-        <ItarPopup
-          acknowledgeAction={path.to.acknowledge}
-          logoutAction={path.to.logout}
-        />
-      ) : (
-        <CarbonProvider session={session}>
-          <PrintingProvider
-            value={{
-              printing:
-                (companySettings?.printing as PrintingSettings | null) ?? null,
-              printerRoutes,
-              useMetric: Boolean(companySettings?.useMetric),
-              printPath: path.to.manualPrint,
-              settingsPath: path.to.printingSettings
-            }}
-          >
-            <RealtimeDataProvider>
-              <TooltipProvider>
-                <div className="flex flex-col h-screen">
-                  <Topbar />
-                  <div className="flex flex-1 h-[calc(100vh-49px)] relative">
-                    <PrimaryNavigation />
-                    <main className="flex-1 overflow-y-auto scrollbar-hide border-l border-t bg-muted sm:rounded-tl-2xl relative z-10">
-                      <Outlet />
-                    </main>
+    <TimezoneProvider timezone={timezone}>
+      <div className="h-[100dvh] flex flex-col">
+        {user?.acknowledgedITAR === false && CONTROLLED_ENVIRONMENT ? (
+          <ItarPopup
+            acknowledgeAction={path.to.acknowledge}
+            logoutAction={path.to.logout}
+          />
+        ) : (
+          <CarbonProvider session={session}>
+            <PrintingProvider
+              value={{
+                printing:
+                  (companySettings?.printing as PrintingSettings | null) ??
+                  null,
+                printerRoutes,
+                useMetric: Boolean(companySettings?.useMetric),
+                printPath: path.to.manualPrint,
+                settingsPath: path.to.printingSettings
+              }}
+            >
+              <RealtimeDataProvider>
+                <TooltipProvider>
+                  <div className="flex flex-col h-screen">
+                    <Topbar />
+                    <div className="flex flex-1 h-[calc(100vh-49px)] relative">
+                      <PrimaryNavigation />
+                      <main className="flex-1 overflow-y-auto scrollbar-hide border-l border-t bg-muted sm:rounded-tl-2xl relative z-10">
+                        <Outlet />
+                      </main>
+                    </div>
                   </div>
-                </div>
-                <TrainingPanel
-                  training={training}
-                  isOpen={isOpen}
-                  onDismiss={dismiss}
-                />
-                {companySettings?.timeCardEnabled && (
-                  <Suspense fallback={null}>
-                    <Await resolve={openClockEntry}>
-                      {(resolved) => (
-                        <TimeCardWarning
-                          openClockEntry={
-                            resolved?.data
-                              ? {
-                                  id: resolved.data.id,
-                                  clockIn: resolved.data.clockIn
-                                }
-                              : null
-                          }
-                        />
-                      )}
-                    </Await>
-                  </Suspense>
-                )}
-              </TooltipProvider>
-            </RealtimeDataProvider>
-          </PrintingProvider>
-        </CarbonProvider>
-      )}
-    </div>
+                  <TrainingPanel
+                    training={training}
+                    isOpen={isOpen}
+                    onDismiss={dismiss}
+                  />
+                  {companySettings?.timeCardEnabled && (
+                    <Suspense fallback={null}>
+                      <Await resolve={openClockEntry}>
+                        {(resolved) => (
+                          <TimeCardWarning
+                            openClockEntry={
+                              resolved?.data
+                                ? {
+                                    id: resolved.data.id,
+                                    clockIn: resolved.data.clockIn
+                                  }
+                                : null
+                            }
+                          />
+                        )}
+                      </Await>
+                    </Suspense>
+                  )}
+                </TooltipProvider>
+              </RealtimeDataProvider>
+            </PrintingProvider>
+          </CarbonProvider>
+        )}
+      </div>
+    </TimezoneProvider>
   );
 }

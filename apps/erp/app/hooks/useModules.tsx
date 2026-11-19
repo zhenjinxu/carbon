@@ -154,7 +154,11 @@ export function useModules() {
     (m) => !PINNED_MODULES.has(m.key)
   );
 
-  const alphabetical = permitted.sort((a, b) => a.name.localeCompare(b.name));
+  // Sort by the stable ASCII key, not the localized name: `localeCompare` on
+  // translated names relies on ICU collation, and Node's default collation
+  // differs from the browser's zh collation. That reordered the module rail
+  // between SSR and hydration and triggered React error #418.
+  const alphabetical = permitted.sort((a, b) => a.key.localeCompare(b.key));
 
   if (modulePreferences.length === 0) {
     return alphabetical;
@@ -196,7 +200,7 @@ export function useAllModules() {
   const modulePreferences = routeData?.modulePreferences ?? [];
   const permitted = filterByPermissions(modules, permissions)
     .filter((m) => !PINNED_MODULES.has(m.key))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.key.localeCompare(b.key));
 
   const prefMap = new Map(modulePreferences.map((p) => [p.module, p]));
 

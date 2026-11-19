@@ -250,11 +250,17 @@ msgstr "Tipo de Conta"
 msgid "Accounting"
 msgstr "Contabilidade"
 
+msgid "Accounting Cutover"
+msgstr ""
+
 msgid "Accounting is disabled"
 msgstr "A contabilidade está desativada"
 
 msgid "Accounting is enabled"
 msgstr "Contabilidade está ativada"
+
+msgid "Accounting Periods"
+msgstr ""
 
 msgid "Accounts"
 msgstr "Contas"
@@ -520,6 +526,12 @@ msgstr "Avançado"
 msgid "After"
 msgstr "Após"
 
+msgid "Age (days)"
+msgstr ""
+
+msgid "Aging"
+msgstr ""
+
 msgid "AI drawing extraction has been queued. Refresh this panel to see the processing status."
 msgstr ""
 
@@ -578,6 +590,9 @@ msgid "All Work Centers"
 msgstr "Todos os Centros de Trabalho"
 
 msgid "All work orders"
+msgstr ""
+
+msgid "Allocated"
 msgstr ""
 
 msgid "Allows acknowledge & continue"
@@ -1092,6 +1107,9 @@ msgstr "Classes de Ativos"
 msgid "Asset Cost on Disposal"
 msgstr ""
 
+msgid "Asset for revenue recognized before it is billed"
+msgstr ""
+
 msgid "Asset ID"
 msgstr ""
 
@@ -1293,6 +1311,9 @@ msgstr "Plano de Processo"
 msgid "Bill To"
 msgstr "Faturar Para"
 
+msgid "Billed to Date"
+msgstr ""
+
 msgid "Billing"
 msgstr "Faturação"
 
@@ -1489,9 +1510,6 @@ msgstr "Coluna Carbon"
 msgid "Carbon Logo"
 msgstr "Logótipo do Carbon"
 
-msgid "Carbon MRP"
-msgstr ""
-
 msgid "Carbon Value"
 msgstr "Valor Carbon"
 
@@ -1564,6 +1582,9 @@ msgstr "Escolha um número de lote"
 msgid "Choose a company"
 msgstr "Escolha uma empresa"
 
+msgid "Choose a method per project/job before revenue is recognized. Lock the method when the first recognition is posted; later changes require an approved accounting change."
+msgstr ""
+
 msgid "Choose a serial number"
 msgstr "Escolha um número de série"
 
@@ -1622,6 +1643,12 @@ msgstr "Fechar"
 msgid "Close Date"
 msgstr "Data de Encerramento"
 
+msgid "Close Purchase Order"
+msgstr ""
+
+msgid "Close this purchase order. Open MRP allocations will be released."
+msgstr ""
+
 msgid "Closed Date"
 msgstr "Data de Encerramento"
 
@@ -1633,6 +1660,9 @@ msgstr "Hospedado na Nuvem"
 
 msgid "Code"
 msgstr "Código"
+
+msgid "COGS"
+msgstr ""
 
 msgid "Collapse all"
 msgstr "Recolher tudo"
@@ -1724,6 +1754,9 @@ msgstr "Concluído"
 msgid "Completed At"
 msgstr "Concluído em"
 
+msgid "Completed Contract: project is complete"
+msgstr ""
+
 msgid "Completed Date"
 msgstr "Data de Conclusão"
 
@@ -1753,6 +1786,9 @@ msgstr "Configurar"
 
 msgid "Configure {label}"
 msgstr "Configurar {label}"
+
+msgid "Configure Contract Asset and Customer Prepayments / Contract Liability default accounts before posting."
+msgstr ""
 
 msgid "Configure default accounts for cash and bank transactions"
 msgstr ""
@@ -1890,7 +1926,13 @@ msgstr ""
 msgid "Contra-revenue account for discounts given on sales"
 msgstr ""
 
+msgid "Contract Asset"
+msgstr ""
+
 msgid "Contract Number"
+msgstr ""
+
+msgid "Contract Value"
 msgstr ""
 
 msgid "Contractor"
@@ -1898,6 +1940,15 @@ msgstr "Contratante"
 
 msgid "Contractors"
 msgstr "Contratantes"
+
+msgid "Contracts & Retention"
+msgstr ""
+
+msgid "Control"
+msgstr ""
+
+msgid "Control Reconciliation"
+msgstr ""
 
 msgid "Convention"
 msgstr ""
@@ -2143,6 +2194,9 @@ msgstr "Criar uma conta"
 msgid "Create audit trail entries"
 msgstr "Criar entradas de trilha de auditoria"
 
+msgid "Create Current Period"
+msgstr ""
+
 msgid "Create draft method version"
 msgstr ""
 
@@ -2158,8 +2212,26 @@ msgstr "Criar Trabalhos"
 msgid "Create Kanban"
 msgstr "Criar Kanban"
 
+msgid "Create Missing Purchase Requirements"
+msgstr ""
+
 msgid "Create new rule"
 msgstr "Criar nova regra"
+
+msgid "Create Opening Balance Journal"
+msgstr ""
+
+msgid "Create Purchase Order"
+msgstr ""
+
+msgid "Create Purchase Requirement"
+msgstr ""
+
+msgid "Create Purchase Requirements"
+msgstr ""
+
+msgid "Create purchase requirements for the purchase-to-order lines on this sales order."
+msgstr ""
 
 msgid "Create Quote Revision"
 msgstr "Criar Revisão de Cotação"
@@ -2326,6 +2398,9 @@ msgstr "Coluna CSV"
 msgid "CSV file must have at least 2 rows."
 msgstr "O arquivo CSV deve ter pelo menos 2 linhas."
 
+msgid "Cumulative Actual Cost"
+msgstr ""
+
 msgid "Currency"
 msgstr "Moeda"
 
@@ -2420,6 +2495,9 @@ msgstr "Portal do Cliente"
 msgid "Customer Portals"
 msgstr "Portais de Cliente"
 
+msgid "Customer Prepayments / Contract Liability"
+msgstr ""
+
 msgid "Customer ranking"
 msgstr ""
 
@@ -2513,6 +2591,9 @@ msgstr "Dias de antecedência para gerar despachos"
 msgid "Days Off"
 msgstr "Dias de Folga"
 
+msgid "Days Overdue"
+msgstr ""
+
 msgid "Days Remaining"
 msgstr "Dias Restantes"
 
@@ -2584,6 +2665,9 @@ msgstr ""
 msgid "Default accounts for long-term assets and depreciation"
 msgstr ""
 
+msgid "Default accounts for project billing, advances and retention"
+msgstr ""
+
 msgid "Default accounts for sales and income"
 msgstr ""
 
@@ -2622,6 +2706,9 @@ msgstr "Fonte Padrão"
 
 msgid "Default Storage Unit"
 msgstr "Unidade de Armazenamento Padrão"
+
+msgid "Default Supplier"
+msgstr ""
 
 msgid "Default Unit"
 msgstr "Unidade Padrão"
@@ -3674,6 +3761,9 @@ msgstr "Duração Estimada (minutos)"
 msgid "Estimated Scrap Quantity"
 msgstr "Quantidade de Sucata Estimada"
 
+msgid "Estimated Total Cost"
+msgstr ""
+
 msgid "Estimates vs Actual"
 msgstr "Estimativas vs Real"
 
@@ -3767,6 +3857,9 @@ msgid "Expense account for equipment and facility maintenance"
 msgstr ""
 
 msgid "Expense account for non-inventory purchases (services, supplies)"
+msgstr ""
+
+msgid "Expense account for scrapped material and rework"
 msgstr ""
 
 msgid "Expense account for the cost of items sold"
@@ -4560,10 +4653,16 @@ msgstr "Medidores"
 msgid "General Ledger"
 msgstr "Razão Geral"
 
+msgid "General ledger control accounts compared with their subledgers. A non-zero variance needs investigation before period close."
+msgstr ""
+
 msgid "Generate a new 4-digit PIN. Share it with the operator so they can pin in at MES terminals."
 msgstr "Gere um novo PIN de 4 dígitos. Compartilhe-o com o operador para que ele possa fazer login nos terminais MES."
 
 msgid "Generate draft"
+msgstr ""
+
+msgid "Generate from Planning"
 msgstr ""
 
 msgid "Generate material IDs and descriptions based on the properties of the material."
@@ -4597,6 +4696,9 @@ msgstr "Obter Método"
 msgid "GL Account"
 msgstr "Conta Contábil"
 
+msgid "GL Balance"
+msgstr ""
+
 #. placeholder {0}: user.firstName
 msgid "Good afternoon, {0}"
 msgstr "Boa tarde, {0}"
@@ -4620,6 +4722,12 @@ msgstr "Grau"
 
 msgid "Grades"
 msgstr "Graus"
+
+msgid "GRNI"
+msgstr ""
+
+msgid "Gross Margin"
+msgstr ""
 
 msgid "Group"
 msgstr "Grupo"
@@ -5089,6 +5197,9 @@ msgstr "Itens dentro desta janela recebem um crachá amarelo."
 msgid "Job"
 msgstr "Trabalho"
 
+msgid "Job History"
+msgstr ""
+
 msgid "Job ID"
 msgstr "ID da Tarefa"
 
@@ -5103,6 +5214,9 @@ msgstr "Operação de Trabalho"
 
 msgid "Job Operations"
 msgstr "Operações de Trabalho"
+
+msgid "Job Profitability"
+msgstr ""
 
 msgid "Jobs"
 msgstr "Trabalhos"
@@ -5190,6 +5304,9 @@ msgstr "Unidade de Trabalho"
 msgid "Language"
 msgstr "Idioma"
 
+msgid "Last Activity"
+msgstr ""
+
 msgid "Last Calibration"
 msgstr "Última Calibração"
 
@@ -5266,6 +5383,9 @@ msgstr ""
 msgid "Liability account for tax paid on purchases"
 msgstr ""
 
+msgid "Liability for customer advances and billing before revenue is earned"
+msgstr ""
+
 msgid "Light"
 msgstr "Claro"
 
@@ -5325,6 +5445,9 @@ msgstr ""
 msgid "Live reloading"
 msgstr "Recarregamento ao vivo"
 
+msgid "Load"
+msgstr ""
+
 msgid "Load Templates"
 msgstr "Carregar Modelos"
 
@@ -5354,6 +5477,12 @@ msgstr "Localizações"
 
 msgid "Lock"
 msgstr "Bloquear"
+
+msgid "Lock Method"
+msgstr ""
+
+msgid "Locked"
+msgstr ""
 
 msgid "Log In"
 msgstr "Entrar"
@@ -5820,8 +5949,17 @@ msgstr "Movido {0} para o bucket {1}"
 msgid "Moved account"
 msgstr ""
 
+msgid "MRP check"
+msgstr ""
+
 msgid "MRP runs automatically every 3 hours, but you can run it manually here."
 msgstr "MRP é executado automaticamente a cada 3 horas, mas você pode executá-lo manualmente aqui."
+
+msgid "MRP 追溯"
+msgstr ""
+
+msgid "MRP追溯"
+msgstr ""
 
 msgid "Must be in the same location"
 msgstr "Deve estar no mesmo local"
@@ -6145,6 +6283,9 @@ msgstr "Nenhuma habilidade adicionada"
 msgid "No Access"
 msgstr "Sem Acesso"
 
+msgid "No accounting periods found."
+msgstr ""
+
 msgid "No action needed"
 msgstr "Nenhuma ação necessária"
 
@@ -6335,6 +6476,9 @@ msgstr "Nenhuma impressora configurada. Clique em \"Adicionar Impressora\" para 
 msgid "No process specified"
 msgstr ""
 
+msgid "No purchase requirements match the current filters."
+msgstr ""
+
 msgid "No Quote"
 msgstr "Sem Cotação"
 
@@ -6343,6 +6487,9 @@ msgstr "Sem Motivo de Cotação"
 
 msgid "No Quote Reasons"
 msgstr "Sem Motivos de Cotação"
+
+msgid "No recognition runs yet."
+msgstr ""
 
 msgid "No remaining entities to inspect."
 msgstr "Nenhuma entidade restante para inspecionar."
@@ -6358,6 +6505,9 @@ msgstr ""
 
 msgid "No rules assigned"
 msgstr "Nenhuma regra atribuída"
+
+msgid "No sales-order jobs found."
+msgstr ""
 
 msgid "No samples inspected yet."
 msgstr "Nenhuma amostra inspecionada ainda."
@@ -6382,6 +6532,9 @@ msgstr "Nenhum valor disponível"
 
 msgid "No warehouse stock is on record for this item. You can still pick it — on-hand will go negative until the count is reconciled."
 msgstr "Nenhum estoque de armazém está registrado para este item. Você ainda pode coletá-lo — o estoque disponível ficará negativo até que a contagem seja reconciliada."
+
+msgid "No WIP balances found."
+msgstr ""
 
 msgid "No work center assigned"
 msgstr ""
@@ -6539,11 +6692,17 @@ msgstr "Faturas de Compra Abertas"
 msgid "Open Purchase Orders"
 msgstr "Pedidos de Compra Abertos"
 
+msgid "Open Quantity"
+msgstr ""
+
 msgid "Open Quotes"
 msgstr "Cotações Abertas"
 
 msgid "Open Reactive"
 msgstr "Reativo Aberto"
+
+msgid "Open Recognition Run"
+msgstr ""
 
 msgid "Open RFQs"
 msgstr "RFQs Abertos"
@@ -6616,9 +6775,6 @@ msgstr "Data do Pedido"
 
 msgid "Order Multiple"
 msgstr "Múltiplo de Pedido"
-
-msgid "Order Parts"
-msgstr "Encomendar Peças"
 
 msgid "Order Qty"
 msgstr "Qtd. Pedido"
@@ -6857,6 +7013,9 @@ msgstr "Perfeito para avaliação de baixo custo"
 msgid "Period"
 msgstr "Período"
 
+msgid "Period Close"
+msgstr ""
+
 msgid "Period End"
 msgstr ""
 
@@ -6871,6 +7030,9 @@ msgstr ""
 
 msgid "Permissions"
 msgstr "Permissões"
+
+msgid "Phase 1 records the calculation here. Post the revenue and COGS journal in Journal Entries, reconcile contract assets/liabilities, then lock the method above."
+msgstr ""
 
 msgid "Phone"
 msgstr "Telefone"
@@ -7037,6 +7199,9 @@ msgstr ""
 msgid "Posted By"
 msgstr "Postado Por"
 
+msgid "Posted journals before this date are rejected. Leave blank to disable the cutover guard."
+msgstr ""
+
 msgid "Posting Date"
 msgstr "Data de Postagem"
 
@@ -7174,8 +7339,14 @@ msgstr "Tipo de Processo"
 msgid "Processes"
 msgstr "Processos"
 
+msgid "Produce"
+msgstr ""
+
 msgid "Production"
 msgstr "Produção"
+
+msgid "Production / Sales Order"
+msgstr ""
 
 msgid "Production Dashboard"
 msgstr ""
@@ -7185,6 +7356,9 @@ msgstr "Evento de Produção"
 
 msgid "Production Events"
 msgstr "Eventos de Produção"
+
+msgid "Production Order"
+msgstr ""
 
 msgid "Production order numbers"
 msgstr ""
@@ -7284,6 +7458,21 @@ msgstr ""
 
 msgid "Purchase Qty"
 msgstr "Qtd. de Compra"
+
+msgid "Purchase Requirement"
+msgstr ""
+
+msgid "Purchase requirement already created:"
+msgstr ""
+
+msgid "Purchase Requirements"
+msgstr ""
+
+msgid "Purchase requirements created:"
+msgstr ""
+
+msgid "Purchase requirements link these purchase-to-order lines to purchasing."
+msgstr ""
 
 msgid "Purchase Tax Payable"
 msgstr ""
@@ -7512,6 +7701,9 @@ msgstr "Data de Recebimento Solicitada"
 msgid "Receipts"
 msgstr "Recibos"
 
+msgid "Receivable for customer retention withheld until acceptance"
+msgstr ""
+
 msgid "Receivables"
 msgstr ""
 
@@ -7557,6 +7749,18 @@ msgstr ""
 
 msgid "Recently Created"
 msgstr "Criado Recentemente"
+
+msgid "Recognition Date"
+msgstr ""
+
+msgid "Recognition History"
+msgstr ""
+
+msgid "Recognition Inputs"
+msgstr ""
+
+msgid "Reconciliation"
+msgstr ""
 
 msgid "Record"
 msgstr "Gravar"
@@ -7661,6 +7865,9 @@ msgstr "Remover Pedido"
 msgid "Remove pair"
 msgstr "Remover par"
 
+msgid "Remove Production"
+msgstr ""
+
 msgid "Remove sort by column"
 msgstr "Remover ordenação por coluna"
 
@@ -7760,6 +7967,9 @@ msgstr "Ações Necessárias"
 msgid "Required Date"
 msgstr "Data Necessária"
 
+msgid "Requirement"
+msgstr ""
+
 msgid "Requires Action"
 msgstr "Requer Ação"
 
@@ -7819,6 +8029,9 @@ msgstr "Resultados por página"
 msgid "Retained Earnings"
 msgstr ""
 
+msgid "Retention Receivable"
+msgstr ""
+
 msgid "Retrieval evidence"
 msgstr ""
 
@@ -7832,6 +8045,12 @@ msgid "Rev {revision}"
 msgstr "Rev {revision}"
 
 msgid "Revenue"
+msgstr ""
+
+msgid "Revenue Recognition"
+msgstr ""
+
+msgid "Revenue Recognition Run"
 msgstr ""
 
 msgid "Reverse all inventory adjustments"
@@ -8031,6 +8250,12 @@ msgstr "Número de Pedido de Venda"
 msgid "Sales order numbers"
 msgstr ""
 
+msgid "Sales Order Value"
+msgstr ""
+
+msgid "Sales order value less WIP debits; revenue recognition is tracked separately."
+msgstr ""
+
 msgid "Sales Orders"
 msgstr "Pedidos de Venda"
 
@@ -8075,6 +8300,12 @@ msgid "Save and Overwrite"
 msgstr "Guardar e Sobrescrever"
 
 msgid "Save as learning sample"
+msgstr ""
+
+msgid "Save Cutover Date"
+msgstr ""
+
+msgid "Save Draft"
 msgstr ""
 
 msgid "Save Method"
@@ -8136,6 +8367,9 @@ msgstr "Âmbito"
 
 msgid "Scopes"
 msgstr "Escopos"
+
+msgid "Scrap & Rework"
+msgstr ""
 
 msgid "Scrap Percent"
 msgstr "Percentual de Sucata"
@@ -8309,10 +8543,16 @@ msgstr "Selecionar itens"
 msgid "Select Printer"
 msgstr "Selecionar Impressora"
 
+msgid "Select Project and Period"
+msgstr ""
+
 msgid "Select Quantities"
 msgstr "Selecionar Quantidades"
 
 msgid "Select Reason"
+msgstr ""
+
+msgid "Select requirements, enter a quantity, and choose a supplier. A requirement can be split across suppliers and purchase orders."
 msgstr ""
 
 msgid "Select Row"
@@ -8320,6 +8560,9 @@ msgstr "Selecionar Linha"
 
 msgid "Select scope"
 msgstr "Selecionar escopo"
+
+msgid "Select supplier"
+msgstr ""
 
 msgid "Select Supplier Status"
 msgstr "Selecionar Status do Fornecedor"
@@ -8341,6 +8584,9 @@ msgstr "Selecionar valores"
 
 msgid "Selected"
 msgstr "Selecionado"
+
+msgid "Selected Allocation Lines"
+msgstr ""
 
 msgid "Selected Operation"
 msgstr "Operação Selecionada"
@@ -8602,6 +8848,9 @@ msgstr "Mostrar Durações"
 msgid "Show in {parentCurrency}"
 msgstr ""
 
+msgid "Show ordered / history"
+msgstr ""
+
 msgid "Show parent items"
 msgstr "Mostrar itens pai"
 
@@ -8743,6 +8992,9 @@ msgstr "Dividir linha"
 
 msgid "Split off quantity"
 msgstr "Quantidade a dividir"
+
+msgid "Split quantities exceed the open requirement quantity."
+msgstr ""
 
 msgid "Split receipt line"
 msgstr "Dividir linha de recebimento"
@@ -8892,6 +9144,9 @@ msgid "Subassembly"
 msgstr "Subconjunto"
 
 msgid "Subcontracting Variance"
+msgstr ""
+
+msgid "Subledger Balance"
 msgstr ""
 
 msgid "Submit anonymously"
@@ -9336,6 +9591,9 @@ msgstr "Esta informação será usada nos cabeçalhos de documentos"
 msgid "This information will be visible to all users, so be careful what you share."
 msgstr "Esta informação será visível para todos os usuários, portanto, tenha cuidado com o que você compartilha."
 
+msgid "This is a purchase-to-order line. Create a purchase requirement, then select a supplier in Purchasing."
+msgstr ""
+
 msgid "This is a unique identifier for the webhook"
 msgstr "Este é um identificador único para o webhook"
 
@@ -9518,6 +9776,9 @@ msgstr "Preço Total"
 
 msgid "Total Quantity"
 msgstr "Quantidade Total"
+
+msgid "Total WIP"
+msgstr ""
 
 msgid "Total work orders"
 msgstr ""
@@ -9989,6 +10250,9 @@ msgstr "Fonte de valor por superfície"
 msgid "Values"
 msgstr ""
 
+msgid "Variance"
+msgstr ""
+
 msgid "Variance between actual and standard BOM component consumption"
 msgstr ""
 
@@ -10117,6 +10381,9 @@ msgstr "Ver Eventos de Produção"
 
 msgid "View Purchase Invoice"
 msgstr "Ver Fatura de Compra"
+
+msgid "View Purchase Requirements"
+msgstr ""
 
 msgid "View Reactive"
 msgstr "Ver Reativo"
@@ -10320,6 +10587,12 @@ msgstr "Por que isto está incluído?"
 msgid "WIP"
 msgstr "WIP"
 
+msgid "WIP Aging"
+msgstr ""
+
+msgid "WIP Balance"
+msgstr ""
+
 msgid "Won"
 msgstr "Ganho"
 
@@ -10354,9 +10627,6 @@ msgid "Work Order Import"
 msgstr ""
 
 msgid "Work Order Overview"
-msgstr ""
-
-msgid "Work Order Source"
 msgstr ""
 
 msgid "Work Orders"
@@ -10484,9 +10754,6 @@ msgid "供应商"
 msgstr ""
 
 msgid "供应商送货单号"
-msgstr ""
-
-msgid "供应商门户推送"
 msgstr ""
 
 msgid "值"
@@ -10631,6 +10898,9 @@ msgid "状态"
 msgstr ""
 
 msgid "生成收据"
+msgstr ""
+
+msgid "用料"
 msgstr ""
 
 msgid "申报数量"

@@ -64,7 +64,7 @@ msgid "{c}-Year Property"
 msgstr "{c}年资产"
 
 msgid "{displayText}"
-msgstr ""
+msgstr "{displayText}"
 
 msgid "{maxSizeMB}MB limit"
 msgstr "{maxSizeMB}MB 限制"
@@ -79,7 +79,7 @@ msgid "{scopeCount} permissions"
 msgstr "{scopeCount} 个权限"
 
 msgid "{status}"
-msgstr ""
+msgstr "{status}"
 
 msgid "{years}yr"
 msgstr "{years}年"
@@ -188,7 +188,7 @@ msgid "About"
 msgstr "关于"
 
 msgid "Accept"
-msgstr ""
+msgstr "Accept"
 
 msgid "Accept Lot"
 msgstr "接受批次"
@@ -203,13 +203,13 @@ msgid "Acceptance and rejection only record feedback; they never insert or publi
 msgstr "接受和驳回只记录反馈；不会插入或发布正式工序。"
 
 msgid "Acceptance Conclusion"
-msgstr ""
+msgstr "Acceptance Conclusion"
 
 msgid "Acceptance feedback recorded; creating a formal Draft method version remains a separate explicit action."
-msgstr ""
+msgstr "Acceptance feedback recorded; creating a formal Draft method version remains a separate explicit action."
 
 msgid "Acceptance Notes"
-msgstr ""
+msgstr "Acceptance Notes"
 
 msgid "Account"
 msgstr "账户"
@@ -250,11 +250,17 @@ msgstr "账户类型"
 msgid "Accounting"
 msgstr "会计"
 
+msgid "Accounting Cutover"
+msgstr "会计启用日期"
+
 msgid "Accounting is disabled"
 msgstr "会计已禁用"
 
 msgid "Accounting is enabled"
 msgstr "会计已启用"
+
+msgid "Accounting Periods"
+msgstr "会计期间"
 
 msgid "Accounts"
 msgstr "账户"
@@ -521,6 +527,12 @@ msgstr "高级"
 msgid "After"
 msgstr "之后"
 
+msgid "Age (days)"
+msgstr "账龄（天）"
+
+msgid "Aging"
+msgstr "账龄"
+
 msgid "AI drawing extraction has been queued. Refresh this panel to see the processing status."
 msgstr "AI 图纸特征提取已加入队列。刷新此面板可查看处理状态。"
 
@@ -561,7 +573,7 @@ msgid "All members of selected groups and selected individuals will be able to a
 msgstr "所选组的所有成员和所选个人将能够批准请求"
 
 msgid "All Qualified"
-msgstr ""
+msgstr "All Qualified"
 
 msgid "All statuses"
 msgstr "全部状态"
@@ -573,13 +585,16 @@ msgid "All Types"
 msgstr "所有类型"
 
 msgid "All Unqualified"
-msgstr ""
+msgstr "All Unqualified"
 
 msgid "All Work Centers"
 msgstr "所有工作中心"
 
 msgid "All work orders"
 msgstr "全部工单"
+
+msgid "Allocated"
+msgstr "已分配"
 
 msgid "Allows acknowledge & continue"
 msgstr "允许确认并继续"
@@ -1093,6 +1108,9 @@ msgstr "资产类别"
 msgid "Asset Cost on Disposal"
 msgstr "处置时的资产成本"
 
+msgid "Asset for revenue recognized before it is billed"
+msgstr "Asset for revenue recognized before it is billed"
+
 msgid "Asset ID"
 msgstr "资产编号"
 
@@ -1294,6 +1312,9 @@ msgstr "工艺流程"
 msgid "Bill To"
 msgstr "账单收款人"
 
+msgid "Billed to Date"
+msgstr "已开票金额"
+
 msgid "Billing"
 msgstr "账单"
 
@@ -1335,7 +1356,7 @@ msgid "Browse library"
 msgstr "浏览库"
 
 msgid "Bucket"
-msgstr "存储桶"
+msgstr "账龄区间"
 
 msgid "Bulk Import"
 msgstr "批量导入"
@@ -1490,9 +1511,6 @@ msgstr "Carbon 列"
 msgid "Carbon Logo"
 msgstr "Carbon 标志"
 
-msgid "Carbon MRP"
-msgstr "Carbon MRP运算"
-
 msgid "Carbon Value"
 msgstr "碳值"
 
@@ -1565,6 +1583,9 @@ msgstr "选择批号"
 msgid "Choose a company"
 msgstr "选择公司"
 
+msgid "Choose a method per project/job before revenue is recognized. Lock the method when the first recognition is posted; later changes require an approved accounting change."
+msgstr "Choose a method per project/job before revenue is recognized. Lock the method when the first recognition is posted; later changes require an approved accounting change."
+
 msgid "Choose a serial number"
 msgstr "选择序列号"
 
@@ -1623,6 +1644,12 @@ msgstr "关闭"
 msgid "Close Date"
 msgstr "关闭日期"
 
+msgid "Close Purchase Order"
+msgstr "关闭订单"
+
+msgid "Close this purchase order. Open MRP allocations will be released."
+msgstr "关闭此采购订单，未完成的 MRP 分配会释放回需求池。"
+
 msgid "Closed Date"
 msgstr "关闭日期"
 
@@ -1634,6 +1661,9 @@ msgstr "云托管"
 
 msgid "Code"
 msgstr "代码"
+
+msgid "COGS"
+msgstr "COGS"
 
 msgid "Collapse all"
 msgstr "全部折叠"
@@ -1725,6 +1755,9 @@ msgstr "已完成"
 msgid "Completed At"
 msgstr "完成于"
 
+msgid "Completed Contract: project is complete"
+msgstr "完工确认：项目已完工"
+
 msgid "Completed Date"
 msgstr "完成日期"
 
@@ -1754,6 +1787,9 @@ msgstr "配置"
 
 msgid "Configure {label}"
 msgstr "配置 {label}"
+
+msgid "Configure Contract Asset and Customer Prepayments / Contract Liability default accounts before posting."
+msgstr "请先配置合同资产和客户预收款/合同负债默认科目。"
 
 msgid "Configure default accounts for cash and bank transactions"
 msgstr "配置现金和银行交易的默认账户"
@@ -1871,10 +1907,10 @@ msgid "Contact (optional)"
 msgstr "联系人（可选）"
 
 msgid "Contact Person"
-msgstr ""
+msgstr "Contact Person"
 
 msgid "Contact Phone"
-msgstr ""
+msgstr "Contact Phone"
 
 msgid "Contacts"
 msgstr "联系人"
@@ -1891,14 +1927,29 @@ msgstr "固定资产累计折旧的备抵资产账户"
 msgid "Contra-revenue account for discounts given on sales"
 msgstr "销售折扣的备抵收入账户"
 
+msgid "Contract Asset"
+msgstr "合同资产"
+
 msgid "Contract Number"
-msgstr ""
+msgstr "Contract Number"
+
+msgid "Contract Value"
+msgstr "合同金额"
 
 msgid "Contractor"
 msgstr "承包商"
 
 msgid "Contractors"
 msgstr "承包商"
+
+msgid "Contracts & Retention"
+msgstr "合同与质保金"
+
+msgid "Control"
+msgstr "Control"
+
+msgid "Control Reconciliation"
+msgstr "控制科目对账"
 
 msgid "Convention"
 msgstr "惯例"
@@ -2144,8 +2195,11 @@ msgstr "创建账户"
 msgid "Create audit trail entries"
 msgstr "创建审计跟踪条目"
 
+msgid "Create Current Period"
+msgstr "创建当前期间"
+
 msgid "Create draft method version"
-msgstr ""
+msgstr "Create draft method version"
 
 msgid "Create Issue"
 msgstr "创建问题"
@@ -2159,8 +2213,26 @@ msgstr "创建工作"
 msgid "Create Kanban"
 msgstr "创建看板"
 
+msgid "Create Missing Purchase Requirements"
+msgstr "补齐缺失的采购需求"
+
 msgid "Create new rule"
 msgstr "创建新规则"
+
+msgid "Create Opening Balance Journal"
+msgstr "创建期初余额日记账"
+
+msgid "Create Purchase Order"
+msgstr "生成采购订单"
+
+msgid "Create Purchase Requirement"
+msgstr "创建采购需求"
+
+msgid "Create Purchase Requirements"
+msgstr "生成采购需求"
+
+msgid "Create purchase requirements for the purchase-to-order lines on this sales order."
+msgstr "为这张销售订单中的采购件行生成采购需求。"
 
 msgid "Create Quote Revision"
 msgstr "创建报价修订"
@@ -2187,7 +2259,7 @@ msgid "Created account"
 msgstr "已创建账户"
 
 msgid "Created an AI-reviewed Draft method version. Review and activate it separately."
-msgstr ""
+msgstr "Created an AI-reviewed Draft method version. Review and activate it separately."
 
 msgid "Created asset class"
 msgstr "已创建资产类别"
@@ -2327,6 +2399,9 @@ msgstr "CSV 列"
 msgid "CSV file must have at least 2 rows."
 msgstr "CSV 文件必须至少有 2 行。"
 
+msgid "Cumulative Actual Cost"
+msgstr "累计实际成本"
+
 msgid "Currency"
 msgstr "货币"
 
@@ -2421,6 +2496,9 @@ msgstr "客户门户"
 msgid "Customer Portals"
 msgstr "客户门户"
 
+msgid "Customer Prepayments / Contract Liability"
+msgstr "客户预收款 / 合同负债"
+
 msgid "Customer ranking"
 msgstr "客户排行"
 
@@ -2455,7 +2533,7 @@ msgid "Daily Usage"
 msgstr "日常使用"
 
 msgid "Damaged"
-msgstr ""
+msgstr "Damaged"
 
 msgid "Dark"
 msgstr "深色"
@@ -2513,6 +2591,9 @@ msgstr "提前生成派遣单的天数"
 
 msgid "Days Off"
 msgstr "休息日"
+
+msgid "Days Overdue"
+msgstr "逾期天数"
 
 msgid "Days Remaining"
 msgstr "剩余天数"
@@ -2585,6 +2666,9 @@ msgstr "客户交易和应收款的默认账户"
 msgid "Default accounts for long-term assets and depreciation"
 msgstr "长期资产和折旧的默认账户"
 
+msgid "Default accounts for project billing, advances and retention"
+msgstr "Default accounts for project billing, advances and retention"
+
 msgid "Default accounts for sales and income"
 msgstr "销售和收入的默认账户"
 
@@ -2623,6 +2707,9 @@ msgstr "默认来源"
 
 msgid "Default Storage Unit"
 msgstr "默认存储单位"
+
+msgid "Default Supplier"
+msgstr "默认供应商"
 
 msgid "Default Unit"
 msgstr "默认单位"
@@ -2667,7 +2754,7 @@ msgid "Delete Category"
 msgstr "删除分类"
 
 msgid "Delete Company"
-msgstr ""
+msgstr "Delete Company"
 
 msgid "Delete Consumable"
 msgstr "删除耗材"
@@ -2856,7 +2943,7 @@ msgid "Delete Supplier Type"
 msgstr "删除供应商类型"
 
 msgid "Delete this company (only if no business data exists)"
-msgstr ""
+msgstr "Delete this company (only if no business data exists)"
 
 msgid "Delete Timecard"
 msgstr "删除时间卡"
@@ -2874,7 +2961,7 @@ msgid "Delete Transfer Line"
 msgstr "删除转移行"
 
 msgid "Delete Unit of Measure"
-msgstr ""
+msgstr "Delete Unit of Measure"
 
 msgid "Delete View"
 msgstr "删除视图"
@@ -2943,13 +3030,13 @@ msgid "Description of Issue"
 msgstr "问题描述"
 
 msgid "Detail"
-msgstr ""
+msgstr "Detail"
 
 msgid "Details"
 msgstr "详情"
 
 msgid "Development mode — verification code:"
-msgstr ""
+msgstr "Development mode — verification code:"
 
 msgid "Diagram saved"
 msgstr "图表已保存"
@@ -3030,7 +3117,7 @@ msgid "Document Control"
 msgstr "文件控制"
 
 msgid "Document Number"
-msgstr ""
+msgstr "Document Number"
 
 msgid "Document Templates"
 msgstr "文档模板"
@@ -3101,7 +3188,7 @@ msgid "Drawing replaced. Balloon placements were removed; feature rows are uncha
 msgstr "图纸已替换。气球位置已移除；功能行保持不变。"
 
 msgid "Drop Excel file here, or click to select"
-msgstr ""
+msgstr "Drop Excel file here, or click to select"
 
 msgid "Drop Shipment"
 msgstr "直运"
@@ -3675,6 +3762,9 @@ msgstr "预计时长（分钟）"
 msgid "Estimated Scrap Quantity"
 msgstr "估计废料数量"
 
+msgid "Estimated Total Cost"
+msgstr "预计总成本"
+
 msgid "Estimates vs Actual"
 msgstr "估计值与实际值"
 
@@ -3707,7 +3797,7 @@ msgid "Exceeds {PO_EMAIL_ATTACHMENT_LIMIT_MB} MB total — remove some attachmen
 msgstr "超过 {PO_EMAIL_ATTACHMENT_LIMIT_MB} MB 总限制 — 请删除一些附件以发送。"
 
 msgid "Excel data imported successfully"
-msgstr ""
+msgstr "Excel data imported successfully"
 
 msgid "Exchange Rate"
 msgstr "汇率"
@@ -3750,7 +3840,7 @@ msgid "Expand subtree"
 msgstr "展开子树"
 
 msgid "Expected Qty"
-msgstr ""
+msgstr "Expected Qty"
 
 msgid "Expected Receipt"
 msgstr "预期收货"
@@ -3769,6 +3859,9 @@ msgstr "设备和设施维护的费用账户"
 
 msgid "Expense account for non-inventory purchases (services, supplies)"
 msgstr "非库存采购（劳务、用品）的费用账户"
+
+msgid "Expense account for scrapped material and rework"
+msgstr "Expense account for scrapped material and rework"
 
 msgid "Expense account for the cost of items sold"
 msgstr "已售商品成本的费用账户"
@@ -4025,7 +4118,7 @@ msgid "Failed to delete material grade"
 msgstr "删除材料等级失败"
 
 msgid "Failed to delete material shape"
-msgstr ""
+msgstr "Failed to delete material shape"
 
 msgid "Failed to delete material substance"
 msgstr "删除物质材料失败"
@@ -4067,7 +4160,7 @@ msgid "Failed to get a material grade id"
 msgstr "获取材料等级 ID 失败"
 
 msgid "Failed to get a material shape id"
-msgstr ""
+msgstr "Failed to get a material shape id"
 
 msgid "Failed to get a material substance id"
 msgstr "获取物质材料 ID 失败"
@@ -4109,7 +4202,7 @@ msgid "Failed to get material grade"
 msgstr "获取材料等级失败"
 
 msgid "Failed to get material shape"
-msgstr ""
+msgstr "Failed to get material shape"
 
 msgid "Failed to get material substance"
 msgstr "获取物质材料失败"
@@ -4295,7 +4388,7 @@ msgid "Failed to update material grade"
 msgstr "更新材料等级失败"
 
 msgid "Failed to update material shape"
-msgstr ""
+msgstr "Failed to update material shape"
 
 msgid "Failed to update material substance"
 msgstr "更新物质材料失败"
@@ -4325,7 +4418,7 @@ msgstr "更新计量单位失败"
 #. placeholder {1}: result.error.message
 #. placeholder {1}: upload.error.message
 msgid "Failed to upload {0}: {1}"
-msgstr ""
+msgstr "Failed to upload {0}: {1}"
 
 msgid "Failed to upload certificate"
 msgstr "上传证书失败"
@@ -4355,7 +4448,7 @@ msgstr "上传模型失败"
 
 #. placeholder {0}: result.error.message
 msgid "Failed to upload PDF: {0}"
-msgstr ""
+msgstr "Failed to upload PDF: {0}"
 
 msgid "Failure Mode"
 msgstr "故障模式"
@@ -4474,7 +4567,7 @@ msgid "Fiscal Year Settings"
 msgstr "财政年度设置"
 
 msgid "Fiscal Years"
-msgstr ""
+msgstr "Fiscal Years"
 
 msgid "Fixed"
 msgstr "固定"
@@ -4508,7 +4601,7 @@ msgid "Forgot to Clock Out?"
 msgstr "忘记打卡下班了？"
 
 msgid "Formal route protected"
-msgstr ""
+msgstr "Formal route protected"
 
 msgid "Format"
 msgstr "格式"
@@ -4561,11 +4654,17 @@ msgstr "量规"
 msgid "General Ledger"
 msgstr "总分类账"
 
+msgid "General ledger control accounts compared with their subledgers. A non-zero variance needs investigation before period close."
+msgstr "总账控制科目与子账对比；非零差异需在期间关闭前核查。"
+
 msgid "Generate a new 4-digit PIN. Share it with the operator so they can pin in at MES terminals."
 msgstr "生成新的4位PIN码。与操作员分享，以便他们可以在MES终端上登录。"
 
 msgid "Generate draft"
 msgstr "生成草稿"
+
+msgid "Generate from Planning"
+msgstr "从计划生成需求"
 
 msgid "Generate material IDs and descriptions based on the properties of the material."
 msgstr "根据材料的属性生成材料ID和描述。"
@@ -4598,6 +4697,9 @@ msgstr "获取方法"
 msgid "GL Account"
 msgstr "总账账户"
 
+msgid "GL Balance"
+msgstr "总账余额"
+
 #. placeholder {0}: user.firstName
 msgid "Good afternoon, {0}"
 msgstr "下午好，{0}"
@@ -4622,6 +4724,12 @@ msgstr "等级"
 msgid "Grades"
 msgstr "等级"
 
+msgid "GRNI"
+msgstr "GRNI"
+
+msgid "Gross Margin"
+msgstr "毛利"
+
 msgid "Group"
 msgstr "组"
 
@@ -4641,7 +4749,7 @@ msgid "Half-Year"
 msgstr "半年"
 
 msgid "Header Information"
-msgstr ""
+msgstr "Header Information"
 
 msgid "Help"
 msgstr "帮助"
@@ -4728,7 +4836,7 @@ msgid "Import {label} CSV"
 msgstr "导入 {label} CSV"
 
 msgid "Import Excel"
-msgstr ""
+msgstr "Import Excel"
 
 msgid "Import Filters"
 msgstr "导入条件"
@@ -4737,7 +4845,7 @@ msgid "Import History"
 msgstr "导入历史"
 
 msgid "Import Receipt from Excel"
-msgstr ""
+msgstr "Import Receipt from Excel"
 
 msgid "In order to convert this RFQ to a quote, all lines must have an internal part number."
 msgstr "为了将此RFQ转换为报价，所有行必须具有内部零件编号。"
@@ -4851,7 +4959,7 @@ msgid "Inspection Level"
 msgstr "检验水平"
 
 msgid "Inspection Results"
-msgstr ""
+msgstr "Inspection Results"
 
 msgid "Inspection Status"
 msgstr "检验状态"
@@ -4875,7 +4983,7 @@ msgid "Insufficient evidence"
 msgstr "证据不足"
 
 msgid "Intact"
-msgstr ""
+msgstr "Intact"
 
 msgid "Integration not found"
 msgstr "集成未找到"
@@ -5067,7 +5175,7 @@ msgid "Item must match a selected type OR a selected group"
 msgstr "项目必须匹配选定的类型或选定的组"
 
 msgid "Item Name"
-msgstr ""
+msgstr "Item Name"
 
 msgid "Item Scope"
 msgstr "物品范围"
@@ -5090,6 +5198,9 @@ msgstr "此窗口内的项目会获得黄色徽章。"
 msgid "Job"
 msgstr "工作"
 
+msgid "Job History"
+msgstr "工单历史"
+
 msgid "Job ID"
 msgstr "工作ID"
 
@@ -5104,6 +5215,9 @@ msgstr "工作操作"
 
 msgid "Job Operations"
 msgstr "工作操作"
+
+msgid "Job Profitability"
+msgstr "工单利润"
 
 msgid "Jobs"
 msgstr "工作"
@@ -5191,6 +5305,9 @@ msgstr "劳动单位"
 msgid "Language"
 msgstr "语言"
 
+msgid "Last Activity"
+msgstr "最后发生"
+
 msgid "Last Calibration"
 msgstr "最后校准"
 
@@ -5267,6 +5384,9 @@ msgstr "从客户收取的销售税负债账户"
 msgid "Liability account for tax paid on purchases"
 msgstr "采购支付税款的负债账户"
 
+msgid "Liability for customer advances and billing before revenue is earned"
+msgstr "Liability for customer advances and billing before revenue is earned"
+
 msgid "Light"
 msgstr "浅色"
 
@@ -5280,7 +5400,7 @@ msgid "Line Item Comparison"
 msgstr "行项目比较"
 
 msgid "Line Items"
-msgstr ""
+msgstr "Line Items"
 
 msgid "Line options"
 msgstr "行选项"
@@ -5326,6 +5446,9 @@ msgstr "列表视图"
 msgid "Live reloading"
 msgstr "实时重新加载"
 
+msgid "Load"
+msgstr "加载"
+
 msgid "Load Templates"
 msgstr "加载模板"
 
@@ -5355,6 +5478,12 @@ msgstr "位置"
 
 msgid "Lock"
 msgstr "锁定"
+
+msgid "Lock Method"
+msgstr "锁定方法"
+
+msgid "Locked"
+msgstr "已锁定"
 
 msgid "Log In"
 msgstr "登录"
@@ -5821,8 +5950,17 @@ msgstr "已将 {0} 移至 {1} 存储桶"
 msgid "Moved account"
 msgstr "已移动账户"
 
+msgid "MRP check"
+msgstr "MRP check"
+
 msgid "MRP runs automatically every 3 hours, but you can run it manually here."
 msgstr "MRP 每 3 小时自动运行一次，但您也可以在此手动运行。"
+
+msgid "MRP 追溯"
+msgstr "MRP 追溯"
+
+msgid "MRP追溯"
+msgstr "MRP追溯"
 
 msgid "Must be in the same location"
 msgstr "必须在同一位置"
@@ -6086,7 +6224,7 @@ msgid "New Training"
 msgstr "新培训"
 
 msgid "New Transfer"
-msgstr ""
+msgstr "New Transfer"
 
 msgid "New Transfer Line"
 msgstr "新转移行"
@@ -6145,6 +6283,9 @@ msgstr "未添加任何能力"
 
 msgid "No Access"
 msgstr "无权限"
+
+msgid "No accounting periods found."
+msgstr "暂无会计期间。"
 
 msgid "No action needed"
 msgstr "无需操作"
@@ -6241,7 +6382,7 @@ msgid "No files"
 msgstr "没有文件"
 
 msgid "No files selected"
-msgstr ""
+msgstr "No files selected"
 
 msgid "No files uploaded"
 msgstr "未上传任何文件"
@@ -6313,7 +6454,7 @@ msgid "No parts added yet"
 msgstr "还未添加零件"
 
 msgid "No PDF evidence id"
-msgstr ""
+msgstr "No PDF evidence id"
 
 msgid "No PDF evidence is ready yet."
 msgstr "尚无可用的 PDF 证据。"
@@ -6336,6 +6477,9 @@ msgstr "未配置打印机。点击\"添加打印机\"创建一个。"
 msgid "No process specified"
 msgstr "未指定工艺"
 
+msgid "No purchase requirements match the current filters."
+msgstr "没有符合筛选条件的采购需求。"
+
 msgid "No Quote"
 msgstr "无报价"
 
@@ -6344,6 +6488,9 @@ msgstr "无报价原因"
 
 msgid "No Quote Reasons"
 msgstr "无报价原因"
+
+msgid "No recognition runs yet."
+msgstr "暂无收入确认记录。"
 
 msgid "No remaining entities to inspect."
 msgstr "没有剩余的实体可检查。"
@@ -6355,10 +6502,13 @@ msgid "No results found"
 msgstr "未找到结果"
 
 msgid "No retrieval references"
-msgstr ""
+msgstr "No retrieval references"
 
 msgid "No rules assigned"
 msgstr "未分配规则"
+
+msgid "No sales-order jobs found."
+msgstr "没有带销售订单的工单。"
 
 msgid "No samples inspected yet."
 msgstr "还没有检查任何样品。"
@@ -6384,8 +6534,11 @@ msgstr "没有可用的值"
 msgid "No warehouse stock is on record for this item. You can still pick it — on-hand will go negative until the count is reconciled."
 msgstr "此项目没有仓库库存记录。您仍然可以拣选它——现有库存将变为负数，直到库存被核对。"
 
+msgid "No WIP balances found."
+msgstr "暂无 WIP 余额。"
+
 msgid "No work center assigned"
-msgstr ""
+msgstr "No work center assigned"
 
 msgid "No work center specified"
 msgstr "未指定工作中心"
@@ -6540,11 +6693,17 @@ msgstr "未结采购发票"
 msgid "Open Purchase Orders"
 msgstr "未结采购订单"
 
+msgid "Open Quantity"
+msgstr "未结算数量"
+
 msgid "Open Quotes"
 msgstr "未结报价"
 
 msgid "Open Reactive"
 msgstr "开放反应"
+
+msgid "Open Recognition Run"
+msgstr "打开收入确认"
 
 msgid "Open RFQs"
 msgstr "未结RFQ"
@@ -6617,9 +6776,6 @@ msgstr "订单日期"
 
 msgid "Order Multiple"
 msgstr "订单倍数"
-
-msgid "Order Parts"
-msgstr "订购零件"
 
 msgid "Order Qty"
 msgstr "订单数量"
@@ -6703,10 +6859,10 @@ msgid "Owner"
 msgstr "负责人"
 
 msgid "Packaging Condition"
-msgstr ""
+msgstr "Packaging Condition"
 
 msgid "Packaging Notes"
-msgstr ""
+msgstr "Packaging Notes"
 
 msgid "Packing Slip"
 msgstr "装箱单"
@@ -6720,7 +6876,7 @@ msgid "Page {pdfViewPage} of {documentPageCount}"
 msgstr "第 {pdfViewPage} 页，共 {documentPageCount} 页"
 
 msgid "Page Not Found"
-msgstr ""
+msgstr "Page Not Found"
 
 msgid "Paid Amount:"
 msgstr "已支付金额："
@@ -6774,10 +6930,10 @@ msgid "Partial"
 msgstr "部分"
 
 msgid "Partial Acceptance"
-msgstr ""
+msgstr "Partial Acceptance"
 
 msgid "Partially Qualified"
-msgstr ""
+msgstr "Partially Qualified"
 
 msgid "Partner"
 msgstr "合作伙伴"
@@ -6829,7 +6985,7 @@ msgstr "PDF 证据摘要"
 
 #. placeholder {0}: reviewModel.pdfEvidence.evidenceId
 msgid "PDF evidence: {0}"
-msgstr ""
+msgstr "PDF evidence: {0}"
 
 msgid "PDF pages"
 msgstr "PDF 页面"
@@ -6858,6 +7014,9 @@ msgstr "非常适合低成本评估"
 msgid "Period"
 msgstr "期间"
 
+msgid "Period Close"
+msgstr "期间关闭"
+
 msgid "Period End"
 msgstr "期末"
 
@@ -6872,6 +7031,9 @@ msgstr "需要权限"
 
 msgid "Permissions"
 msgstr "权限"
+
+msgid "Phase 1 records the calculation here. Post the revenue and COGS journal in Journal Entries, reconcile contract assets/liabilities, then lock the method above."
+msgstr "Phase 1 在此记录计算结果；请在日记账中手工过账收入与成本，核对合同资产/负债后锁定方法。"
 
 msgid "Phone"
 msgstr "电话"
@@ -6916,7 +7078,7 @@ msgid "Picking Lines"
 msgstr "拣货行"
 
 msgid "Picking List"
-msgstr ""
+msgstr "Picking List"
 
 msgid "Picking List ID"
 msgstr "拣货单ID"
@@ -7000,7 +7162,7 @@ msgid "Policy"
 msgstr "政策"
 
 msgid "Policy & Procedure"
-msgstr ""
+msgstr "Policy & Procedure"
 
 msgid "Portal Link"
 msgstr "门户链接"
@@ -7038,11 +7200,14 @@ msgstr "过账时间"
 msgid "Posted By"
 msgstr "发布者"
 
+msgid "Posted journals before this date are rejected. Leave blank to disable the cutover guard."
+msgstr "早于该日期的已过账凭证将被拒绝；留空则关闭启用日期校验。"
+
 msgid "Posting Date"
 msgstr "过账日期"
 
 msgid "Posting Groups"
-msgstr ""
+msgstr "Posting Groups"
 
 msgid "Potential Data Loss"
 msgstr "潜在数据丢失"
@@ -7175,8 +7340,14 @@ msgstr "工艺类型"
 msgid "Processes"
 msgstr "工艺"
 
+msgid "Produce"
+msgstr "Produce"
+
 msgid "Production"
 msgstr "生产"
+
+msgid "Production / Sales Order"
+msgstr "生产单 / 销售单"
 
 msgid "Production Dashboard"
 msgstr "生产仪表盘"
@@ -7186,6 +7357,9 @@ msgstr "生产事件"
 
 msgid "Production Events"
 msgstr "生产事件"
+
+msgid "Production Order"
+msgstr "生产单"
 
 msgid "Production order numbers"
 msgstr "生产单号"
@@ -7286,6 +7460,21 @@ msgstr "采购价格差异"
 msgid "Purchase Qty"
 msgstr "采购数量"
 
+msgid "Purchase Requirement"
+msgstr "采购需求"
+
+msgid "Purchase requirement already created:"
+msgstr "已创建采购需求："
+
+msgid "Purchase Requirements"
+msgstr "采购需求"
+
+msgid "Purchase requirements created:"
+msgstr "已生成采购需求："
+
+msgid "Purchase requirements link these purchase-to-order lines to purchasing."
+msgstr "采购需求用于把这些采购件行连接到采购流程。"
+
 msgid "Purchase Tax Payable"
 msgstr "应交采购税"
 
@@ -7351,10 +7540,10 @@ msgid "Quality Documents"
 msgstr "质量文件"
 
 msgid "Quality Inspection"
-msgstr ""
+msgstr "Quality Inspection"
 
 msgid "Quality Inspection Notes"
-msgstr ""
+msgstr "Quality Inspection Notes"
 
 msgid "Quality Type"
 msgstr "质量类型"
@@ -7451,7 +7640,7 @@ msgid "Ratio"
 msgstr "占比"
 
 msgid "Re-select File"
-msgstr ""
+msgstr "Re-select File"
 
 msgid "Reactivate"
 msgstr "重新激活"
@@ -7463,7 +7652,7 @@ msgid "Read rows"
 msgstr "读取行"
 
 msgid "Ready"
-msgstr ""
+msgstr "Ready"
 
 msgid "Ready for Quote"
 msgstr "准备报价"
@@ -7493,7 +7682,7 @@ msgid "Receipt"
 msgstr "收据"
 
 msgid "Receipt Date"
-msgstr ""
+msgstr "Receipt Date"
 
 msgid "Receipt ID"
 msgstr "收据ID"
@@ -7512,6 +7701,9 @@ msgstr "收货请求日期"
 
 msgid "Receipts"
 msgstr "收据"
+
+msgid "Receivable for customer retention withheld until acceptance"
+msgstr "Receivable for customer retention withheld until acceptance"
 
 msgid "Receivables"
 msgstr "应收款"
@@ -7536,16 +7728,16 @@ msgid "Received Qty"
 msgstr "已收货数量"
 
 msgid "Receiver Contact"
-msgstr ""
+msgstr "Receiver Contact"
 
 msgid "Receiver Information"
-msgstr ""
+msgstr "Receiver Information"
 
 msgid "Receiver Signature"
-msgstr ""
+msgstr "Receiver Signature"
 
 msgid "Receiving Department"
-msgstr ""
+msgstr "Receiving Department"
 
 msgid "Receiving Location"
 msgstr "收货地点"
@@ -7558,6 +7750,18 @@ msgstr "最近错误"
 
 msgid "Recently Created"
 msgstr "最近创建"
+
+msgid "Recognition Date"
+msgstr "确认日期"
+
+msgid "Recognition History"
+msgstr "确认历史"
+
+msgid "Recognition Inputs"
+msgstr "确认输入"
+
+msgid "Reconciliation"
+msgstr "Reconciliation"
 
 msgid "Record"
 msgstr "录音"
@@ -7662,6 +7866,9 @@ msgstr "删除订单"
 msgid "Remove pair"
 msgstr "移除配对"
 
+msgid "Remove Production"
+msgstr "Remove Production"
+
 msgid "Remove sort by column"
 msgstr "删除按列排序"
 
@@ -7675,7 +7882,7 @@ msgid "Rendering label preview..."
 msgstr "正在渲染标签预览..."
 
 msgid "Reopen"
-msgstr "重新打开"
+msgstr "反关闭"
 
 msgid "Reorder"
 msgstr "重新排序"
@@ -7759,7 +7966,10 @@ msgid "Required Actions"
 msgstr "必需操作"
 
 msgid "Required Date"
-msgstr "所需日期"
+msgstr "需求日期"
+
+msgid "Requirement"
+msgstr "需求"
 
 msgid "Requires Action"
 msgstr "需要采取行动"
@@ -7820,6 +8030,9 @@ msgstr "每页结果数"
 msgid "Retained Earnings"
 msgstr "留存收益"
 
+msgid "Retention Receivable"
+msgstr "质保金应收"
+
 msgid "Retrieval evidence"
 msgstr "检索证据"
 
@@ -7834,6 +8047,12 @@ msgstr "Rev {revision}"
 
 msgid "Revenue"
 msgstr "收入"
+
+msgid "Revenue Recognition"
+msgstr "收入确认"
+
+msgid "Revenue Recognition Run"
+msgstr "收入确认运行"
 
 msgid "Reverse all inventory adjustments"
 msgstr "反转所有库存调整"
@@ -7952,10 +8171,10 @@ msgid "Run a successful drawing extraction before relying on draft generation."
 msgstr "请先成功完成图纸提取，再依赖草稿生成。"
 
 msgid "Run AI drawing extraction successfully before generating a PDF-based routing draft."
-msgstr ""
+msgstr "Run AI drawing extraction successfully before generating a PDF-based routing draft."
 
 msgid "Run AI drawing extraction successfully before saving this routing as a learning sample."
-msgstr ""
+msgstr "Run AI drawing extraction successfully before saving this routing as a learning sample."
 
 msgid "Run ID"
 msgstr "运行编号"
@@ -8015,7 +8234,7 @@ msgid "Sales order"
 msgstr "销售单"
 
 msgid "Sales Order"
-msgstr "销售订单"
+msgstr "销售单"
 
 msgid "Sales Order ID"
 msgstr "销售订单ID"
@@ -8031,6 +8250,12 @@ msgstr "销售订单号"
 
 msgid "Sales order numbers"
 msgstr "销售单号"
+
+msgid "Sales Order Value"
+msgstr "销售订单金额"
+
+msgid "Sales order value less WIP debits; revenue recognition is tracked separately."
+msgstr "销售订单金额减 WIP 借方；收入确认单独跟踪。"
 
 msgid "Sales Orders"
 msgstr "销售订单"
@@ -8077,6 +8302,12 @@ msgstr "保存并覆盖"
 
 msgid "Save as learning sample"
 msgstr "保存为学习样本"
+
+msgid "Save Cutover Date"
+msgstr "保存启用日期"
+
+msgid "Save Draft"
+msgstr "保存草稿"
 
 msgid "Save Method"
 msgstr "保存方法"
@@ -8137,6 +8368,9 @@ msgstr "范围"
 
 msgid "Scopes"
 msgstr "范围"
+
+msgid "Scrap & Rework"
+msgstr "报废与返工"
 
 msgid "Scrap Percent"
 msgstr "废料百分比"
@@ -8310,17 +8544,26 @@ msgstr "选择项目"
 msgid "Select Printer"
 msgstr "选择打印机"
 
+msgid "Select Project and Period"
+msgstr "选择项目与期间"
+
 msgid "Select Quantities"
 msgstr "选择数量"
 
 msgid "Select Reason"
 msgstr "选择原因"
 
+msgid "Select requirements, enter a quantity, and choose a supplier. A requirement can be split across suppliers and purchase orders."
+msgstr "选择需求、填写本次数量并选择供应商；同一需求可拆分给多个供应商和采购订单。"
+
 msgid "Select Row"
 msgstr "选择行"
 
 msgid "Select scope"
 msgstr "选择范围"
+
+msgid "Select supplier"
+msgstr "选择供应商"
 
 msgid "Select Supplier Status"
 msgstr "选择供应商状态"
@@ -8342,6 +8585,9 @@ msgstr "选择值"
 
 msgid "Selected"
 msgstr "已选择"
+
+msgid "Selected Allocation Lines"
+msgstr "已选分配行"
 
 msgid "Selected Operation"
 msgstr "已选择的操作"
@@ -8372,16 +8618,16 @@ msgid "Send Via"
 msgstr "通过以下方式发送"
 
 msgid "Sender Contact"
-msgstr ""
+msgstr "Sender Contact"
 
 msgid "Sender Information"
-msgstr ""
+msgstr "Sender Information"
 
 msgid "Sender Phone"
-msgstr ""
+msgstr "Sender Phone"
 
 msgid "Sender Signature"
-msgstr ""
+msgstr "Sender Signature"
 
 msgid "Sends this document for approval before it can go active."
 msgstr "在文档激活前将其发送以供批准。"
@@ -8601,7 +8847,10 @@ msgid "Show Durations"
 msgstr "显示时长"
 
 msgid "Show in {parentCurrency}"
-msgstr ""
+msgstr "Show in {parentCurrency}"
+
+msgid "Show ordered / history"
+msgstr "显示已下单/历史需求"
 
 msgid "Show parent items"
 msgstr "显示父项"
@@ -8613,7 +8862,7 @@ msgid "Show sync options"
 msgstr "显示同步选项"
 
 msgid "Showing in {parentCurrency}"
-msgstr ""
+msgstr "Showing in {parentCurrency}"
 
 msgid "Shown as a faint background behind every page of generated PDFs"
 msgstr "作为淡色背景显示在每个生成的PDF页面后面"
@@ -8637,10 +8886,10 @@ msgid "Sign Out"
 msgstr "登出"
 
 msgid "Signature Confirmation"
-msgstr ""
+msgstr "Signature Confirmation"
 
 msgid "Signature Date"
-msgstr ""
+msgstr "Signature Date"
 
 msgid "Signed in as {name}"
 msgstr "以 {name} 身份登录"
@@ -8734,16 +8983,19 @@ msgid "Specific Items"
 msgstr "特定项目"
 
 msgid "Specification"
-msgstr ""
+msgstr "Specification"
 
 msgid "Split"
-msgstr "分割"
+msgstr "拆分"
 
 msgid "Split line"
 msgstr "拆分行"
 
 msgid "Split off quantity"
 msgstr "分割数量"
+
+msgid "Split quantities exceed the open requirement quantity."
+msgstr "拆分数量超过需求未分配数量。"
 
 msgid "Split receipt line"
 msgstr "拆分收据行"
@@ -8895,6 +9147,9 @@ msgstr "小组件"
 msgid "Subcontracting Variance"
 msgstr "外包差异"
 
+msgid "Subledger Balance"
+msgstr "子账余额"
+
 msgid "Submit anonymously"
 msgstr "匿名提交"
 
@@ -8950,7 +9205,7 @@ msgid "Successfully deleted material grade"
 msgstr "已成功删除材料等级"
 
 msgid "Successfully deleted material shape"
-msgstr ""
+msgstr "Successfully deleted material shape"
 
 msgid "Successfully deleted material substance"
 msgstr "已成功删除物质材料"
@@ -9215,7 +9470,7 @@ msgid "Template ID"
 msgstr "模板 ID"
 
 msgid "Templates"
-msgstr ""
+msgstr "Templates"
 
 msgid "Terms and Privacy"
 msgstr "条款和隐私"
@@ -9275,7 +9530,7 @@ msgid "The number of hours per week the contractor is available to work."
 msgstr "承包商每周可用工作的小时数。"
 
 msgid "The page you're looking for doesn't exist."
-msgstr ""
+msgstr "The page you're looking for doesn't exist."
 
 msgid "The percentage of the cash discount. Use 0 for no discount."
 msgstr "现金折扣的百分比。使用 0 表示无折扣。"
@@ -9329,13 +9584,16 @@ msgid "These jobs have operations assigned to this work center:"
 msgstr "这些工作有分配给此工作中心的操作："
 
 msgid "This AI draft already has a linked Draft method version."
-msgstr ""
+msgstr "This AI draft already has a linked Draft method version."
 
 msgid "This information will be used on document headers"
 msgstr "此信息将用于文档标题"
 
 msgid "This information will be visible to all users, so be careful what you share."
 msgstr "此信息将对所有用户可见，请谨慎分享。"
+
+msgid "This is a purchase-to-order line. Create a purchase requirement, then select a supplier in Purchasing."
+msgstr "该行是采购件。请创建采购需求，然后在采购模块选择供应商。"
 
 msgid "This is a unique identifier for the webhook"
 msgstr "这是webhook的唯一标识符"
@@ -9520,6 +9778,9 @@ msgstr "总价"
 msgid "Total Quantity"
 msgstr "总数量"
 
+msgid "Total WIP"
+msgstr "WIP 合计"
+
 msgid "Total work orders"
 msgstr "工单总数"
 
@@ -9584,7 +9845,7 @@ msgid "Training Assignments"
 msgstr "培训分配"
 
 msgid "Training-only references"
-msgstr ""
+msgstr "Training-only references"
 
 msgid "Trainings"
 msgstr "培训"
@@ -9665,7 +9926,7 @@ msgid "U8 ERP"
 msgstr "用友 U8 ERP"
 
 msgid "U8 information completion"
-msgstr ""
+msgstr "U8 information completion"
 
 msgid "U8 Work Order Import"
 msgstr "U8 工单导入"
@@ -9840,7 +10101,7 @@ msgid "Updated material grade"
 msgstr "已更新材料等级"
 
 msgid "Updated material shape"
-msgstr ""
+msgstr "Updated material shape"
 
 msgid "Updated material substance"
 msgstr "已更新物质材料"
@@ -9855,7 +10116,7 @@ msgid "Updated successfully"
 msgstr "更新成功"
 
 msgid "Updated unit of measure"
-msgstr ""
+msgstr "Updated unit of measure"
 
 msgid "Upgrade"
 msgstr "升级"
@@ -9877,7 +10138,7 @@ msgid "Upload a PDF first"
 msgstr "先上传 PDF"
 
 msgid "Upload an Excel file (.xlsx) matching the delivery note template"
-msgstr ""
+msgstr "Upload an Excel file (.xlsx) matching the delivery note template"
 
 msgid "Upload completed but no file path returned"
 msgstr "上传完成但未返回文件路径"
@@ -9887,7 +10148,7 @@ msgstr "上传 CSV"
 
 #. placeholder {0}: err instanceof Error ? err.message : "Unknown error"
 msgid "Upload failed: {0}"
-msgstr ""
+msgstr "Upload failed: {0}"
 
 msgid "Uploaded model"
 msgstr "已上传模型"
@@ -9989,6 +10250,9 @@ msgstr "按表面的值来源"
 
 msgid "Values"
 msgstr "值"
+
+msgid "Variance"
+msgstr "差异"
 
 msgid "Variance between actual and standard BOM component consumption"
 msgstr "实际与标准BOM组件消耗之间的差异"
@@ -10119,6 +10383,9 @@ msgstr "查看生产事件"
 msgid "View Purchase Invoice"
 msgstr "查看采购发票"
 
+msgid "View Purchase Requirements"
+msgstr "查看采购需求"
+
 msgid "View Reactive"
 msgstr "查看反应性"
 
@@ -10189,7 +10456,7 @@ msgid "Voiding this shipment will:"
 msgstr "取消此货运将会："
 
 msgid "Warehouse Keeper Signature"
-msgstr ""
+msgstr "Warehouse Keeper Signature"
 
 msgid "Warehouse Transfer"
 msgstr "仓库转移"
@@ -10321,6 +10588,12 @@ msgstr "为什么包括这个？"
 msgid "WIP"
 msgstr "在制品"
 
+msgid "WIP Aging"
+msgstr "在制品账龄"
+
+msgid "WIP Balance"
+msgstr "WIP 余额"
+
 msgid "Won"
 msgstr "赢得"
 
@@ -10334,7 +10607,7 @@ msgid "Work Center"
 msgstr "工作中心"
 
 msgid "Work center requires capability"
-msgstr ""
+msgstr "Work center requires capability"
 
 msgid "Work Center Utilization"
 msgstr "工作中心利用率"
@@ -10356,9 +10629,6 @@ msgstr "工单导入"
 
 msgid "Work Order Overview"
 msgstr "工单总览"
-
-msgid "Work Order Source"
-msgstr "工单来源"
 
 msgid "Work Orders"
 msgstr "工单列表"
@@ -10467,223 +10737,223 @@ msgid "个人工作台"
 msgstr "个人工作台"
 
 msgid "交付周期"
-msgstr ""
+msgstr "交付周期"
 
 msgid "人工"
-msgstr ""
+msgstr "人工"
 
 msgid "人工单位"
-msgstr ""
+msgstr "人工单位"
 
 msgid "人工时间"
-msgstr ""
+msgstr "人工时间"
 
 msgid "作业指导继承自工艺规程。"
-msgstr ""
+msgstr "作业指导继承自工艺规程。"
 
 msgid "供应商"
-msgstr ""
+msgstr "供应商"
 
 msgid "供应商送货单号"
-msgstr ""
-
-msgid "供应商门户推送"
-msgstr ""
+msgstr "供应商送货单号"
 
 msgid "值"
-msgstr ""
+msgstr "值"
 
 msgid "最低成本"
-msgstr ""
+msgstr "最低成本"
 
 msgid "最大值"
-msgstr ""
+msgstr "最大值"
 
 msgid "最小值"
-msgstr ""
+msgstr "最小值"
 
 msgid "准备"
-msgstr ""
+msgstr "准备"
 
 msgid "准备单位"
-msgstr ""
+msgstr "准备单位"
 
 msgid "准备时间"
-msgstr ""
+msgstr "准备时间"
 
 msgid "列表选项"
-msgstr ""
+msgstr "列表选项"
 
 msgid "创建于"
-msgstr ""
+msgstr "创建于"
 
 msgid "创建人"
-msgstr ""
+msgstr "创建人"
 
 msgid "创建时间"
-msgstr ""
+msgstr "创建时间"
 
 msgid "单位"
-msgstr ""
+msgstr "单位"
 
 msgid "单位成本"
-msgstr ""
+msgstr "单位成本"
 
 msgid "参数继承自工艺规程。"
-msgstr ""
+msgstr "参数继承自工艺规程。"
 
 msgid "名称"
-msgstr ""
+msgstr "名称"
 
 msgid "图片上传失败"
-msgstr ""
+msgstr "图片上传失败"
 
 msgid "展开人工"
-msgstr ""
+msgstr "展开人工"
 
 msgid "展开准备"
-msgstr ""
+msgstr "展开准备"
 
 msgid "展开设备"
-msgstr ""
+msgstr "展开设备"
 
 msgid "属性继承自工艺规程。"
-msgstr ""
+msgstr "属性继承自工艺规程。"
 
 msgid "工作中心"
-msgstr ""
+msgstr "工作中心"
 
 msgid "工具"
-msgstr ""
+msgstr "工具"
 
 msgid "工序"
-msgstr ""
+msgstr "工序"
 
 msgid "工序类型"
-msgstr ""
+msgstr "工序类型"
 
 msgid "工序顺序"
-msgstr ""
+msgstr "工序顺序"
 
 msgid "工艺规程"
-msgstr ""
+msgstr "工艺规程"
 
 msgid "工艺路线"
-msgstr ""
+msgstr "工艺路线"
 
 msgid "已配置"
-msgstr ""
+msgstr "已配置"
 
 msgid "库位"
-msgstr ""
+msgstr "库位"
 
 msgid "我的工作台"
 msgstr "我的工作台"
 
 msgid "打开菜单"
-msgstr ""
+msgstr "打开菜单"
 
 msgid "拖拽手柄"
-msgstr ""
+msgstr "拖拽手柄"
 
 msgid "描述"
-msgstr ""
+msgstr "描述"
 
 msgid "收货地点"
-msgstr ""
+msgstr "收货地点"
 
 msgid "收起人工"
-msgstr ""
+msgstr "收起人工"
 
 msgid "收起准备"
-msgstr ""
+msgstr "收起准备"
 
 msgid "收起设备"
-msgstr ""
+msgstr "收起设备"
 
 msgid "数量"
-msgstr ""
+msgstr "数量"
 
 msgid "无法向未保存的工序添加参数"
-msgstr ""
+msgstr "无法向未保存的工序添加参数"
 
 msgid "无法向未保存的工序添加工具"
-msgstr ""
+msgstr "无法向未保存的工序添加工具"
 
 msgid "无法向未保存的工序添加步骤"
-msgstr ""
+msgstr "无法向未保存的工序添加步骤"
 
 msgid "来源采购订单"
-msgstr ""
+msgstr "来源采购订单"
 
 msgid "查看已生成收据"
-msgstr ""
+msgstr "查看已生成收据"
 
 msgid "查看送货单"
-msgstr ""
+msgstr "查看送货单"
 
 msgid "添加工序"
-msgstr ""
+msgstr "添加工序"
 
 msgid "物料编码"
-msgstr ""
+msgstr "物料编码"
 
 msgid "状态"
-msgstr ""
+msgstr "状态"
 
 msgid "生成收据"
-msgstr ""
+msgstr "生成收据"
+
+msgid "用料"
+msgstr "用料"
 
 msgid "申报数量"
-msgstr ""
+msgstr "申报数量"
 
 msgid "类型"
-msgstr ""
+msgstr "类型"
 
 msgid "行项目"
-msgstr ""
+msgstr "行项目"
 
 msgid "计量单位"
-msgstr ""
+msgstr "计量单位"
 
 msgid "设备"
-msgstr ""
+msgstr "设备"
 
 msgid "设备单位"
-msgstr ""
+msgstr "设备单位"
 
 msgid "设备时间"
-msgstr ""
+msgstr "设备时间"
 
 msgid "详情"
-msgstr ""
+msgstr "详情"
 
 msgid "请先保存工序后再添加参数。"
-msgstr ""
+msgstr "请先保存工序后再添加参数。"
 
 msgid "请先保存工序后再添加工具。"
-msgstr ""
+msgstr "请先保存工序后再添加工具。"
 
 msgid "请先保存工序后再添加步骤。"
-msgstr ""
+msgstr "请先保存工序后再添加步骤。"
 
 msgid "返回送货单"
-msgstr ""
+msgstr "返回送货单"
 
 msgid "送货信息"
-msgstr ""
+msgstr "送货信息"
 
 msgid "送货单"
-msgstr ""
+msgstr "送货单"
 
 msgid "送货单号"
-msgstr ""
+msgstr "送货单号"
 
 msgid "配置"
-msgstr ""
+msgstr "配置"
 
 msgid "采购订单"
-msgstr ""
+msgstr "采购订单"
 
 msgid "键"
-msgstr ""
+msgstr "键"

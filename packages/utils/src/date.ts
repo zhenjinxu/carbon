@@ -18,22 +18,25 @@ const DIVISIONS: { amount: number; name: Intl.RelativeTimeFormatUnit }[] = [
 ];
 
 const defaultFormatOptions: Intl.DateTimeFormatOptions = {
-  dateStyle: "medium",
-  timeZone: getLocalTimeZone()
+  dateStyle: "medium"
 };
 
 // `Intl.DateTimeFormat` / `Intl.RelativeTimeFormat` constructors are
 // expensive (locale data lookup + ICU init). These caches reuse the
-// formatter for the default-options call sites — `formatDate(d)` in tables
-// and `formatTimeAgo(t)` in feeds run thousands of times per render.
-// Custom-options calls fall through to a fresh formatter to avoid hashing
-// the options bag.
-const defaultDateFormatters = new Map<string, Intl.DateTimeFormat>();
-function getDefaultDateFormatter(locale: string): Intl.DateTimeFormat {
-  let f = defaultDateFormatters.get(locale);
+// formatter for repeated call sites — `formatDate(d)` in tables and
+// `formatTimeAgo(t)` in feeds run thousands of times per render.
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+function getDateFormatter(
+  locale: string,
+  options: Intl.DateTimeFormatOptions
+): Intl.DateTimeFormat {
+  const key = `${locale}|${options.timeZone ?? ""}|${options.dateStyle ?? ""}|${
+    options.timeStyle ?? ""
+  }|${options.year ?? ""}${options.month ?? ""}${options.day ?? ""}`;
+  let f = dateFormatters.get(key);
   if (f === undefined) {
-    f = new Intl.DateTimeFormat(locale, defaultFormatOptions);
-    defaultDateFormatters.set(locale, f);
+    f = new Intl.DateTimeFormat(locale, options);
+    dateFormatters.set(key, f);
   }
   return f;
 }
@@ -55,18 +58,21 @@ export function convertDateStringToIsoString(dateString: string) {
 export function formatDate(
   dateString?: string | null,
   options?: Intl.DateTimeFormatOptions,
-  locale?: string
+  locale?: string,
+  timeZone?: string
 ) {
   if (!dateString) return "";
   const _locale = locale || DEFAULT_LOCALE;
-  const formatter = options
-    ? new Intl.DateTimeFormat(_locale, options)
-    : getDefaultDateFormatter(_locale);
+  // The zone must be explicit: the server (container TZ=UTC) and the browser
+  // (user TZ) would otherwise render different text and break hydration.
+  const zone = options?.timeZone ?? timeZone ?? getLocalTimeZone();
+  const formatOptions: Intl.DateTimeFormatOptions = {
+    ...(options ?? defaultFormatOptions),
+    timeZone: zone
+  };
+  const formatter = getDateFormatter(_locale, formatOptions);
   try {
-    const _dateString = toZoned(
-      parseDate(dateString),
-      getLocalTimeZone()
-    ).toAbsoluteString();
+    const _dateString = toZoned(parseDate(dateString), zone).toAbsoluteString();
 
     // @ts-expect-error
     const date = parseAbsolute(_dateString);
@@ -82,11 +88,16 @@ export function formatDate(
   }
 }
 
-export function formatDateTime(isoString: string, locale?: string) {
+export function formatDateTime(
+  isoString: string,
+  locale?: string,
+  timeZone?: string
+) {
   return formatDate(
     isoString,
     { dateStyle: "short", timeStyle: "short" },
-    locale
+    locale,
+    timeZone
   );
 }
 

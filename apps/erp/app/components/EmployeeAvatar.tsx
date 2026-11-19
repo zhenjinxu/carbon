@@ -1,6 +1,7 @@
 import type { AvatarProps } from "@carbon/react";
 import { HStack } from "@carbon/react";
 import { Trans } from "@lingui/react/macro";
+import { useEffect, useState } from "react";
 import { usePeople } from "~/stores";
 import Avatar from "./Avatar";
 
@@ -18,6 +19,11 @@ const EmployeeAvatar = ({
   ...props
 }: EmployeeAvatarProps) => {
   const [people] = usePeople();
+  // The people store is filled from client data, so names are unavailable
+  // during SSR. Render the name only after mount (SSR and the first client
+  // render both show the avatar alone) to avoid a hydration text mismatch.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   if (!employeeId) return null;
 
   if (employeeId === "system") {
@@ -33,7 +39,7 @@ const EmployeeAvatar = ({
     );
   }
 
-  const person = people.find((p) => p.id === employeeId);
+  const person = mounted ? people.find((p) => p.id === employeeId) : undefined;
 
   if (!person) {
     return <Avatar size={size ?? "xs"} path={undefined} />;

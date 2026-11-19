@@ -65,6 +65,12 @@ export default defineConfig(({ isSsrBuild, mode }) => {
   applyDotenvToProcessEnv(mode, __dirname);
 
   return {
+    // @napi-rs/canvas ships a native .node binary; the client dependency
+    // optimizer cannot read it on Windows ("stream did not contain valid UTF-8")
+    // and the dev server dies during startup. SSR already externalizes it.
+    optimizeDeps: {
+      exclude: ["@napi-rs/canvas"],
+    },
     build: {
       minify: true,
       rolldownOptions: {

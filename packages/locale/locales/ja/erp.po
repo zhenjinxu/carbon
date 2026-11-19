@@ -250,11 +250,17 @@ msgstr "勘定科目タイプ"
 msgid "Accounting"
 msgstr "会計"
 
+msgid "Accounting Cutover"
+msgstr ""
+
 msgid "Accounting is disabled"
 msgstr "会計は無効です"
 
 msgid "Accounting is enabled"
 msgstr "会計が有効です"
+
+msgid "Accounting Periods"
+msgstr ""
 
 msgid "Accounts"
 msgstr "アカウント"
@@ -520,6 +526,12 @@ msgstr "詳細"
 msgid "After"
 msgstr "後"
 
+msgid "Age (days)"
+msgstr ""
+
+msgid "Aging"
+msgstr ""
+
 msgid "AI drawing extraction has been queued. Refresh this panel to see the processing status."
 msgstr ""
 
@@ -578,6 +590,9 @@ msgid "All Work Centers"
 msgstr "すべての作業センター"
 
 msgid "All work orders"
+msgstr ""
+
+msgid "Allocated"
 msgstr ""
 
 msgid "Allows acknowledge & continue"
@@ -1092,6 +1107,9 @@ msgstr "資産クラス"
 msgid "Asset Cost on Disposal"
 msgstr ""
 
+msgid "Asset for revenue recognized before it is billed"
+msgstr ""
+
 msgid "Asset ID"
 msgstr ""
 
@@ -1293,6 +1311,9 @@ msgstr "プロセスの部品表"
 msgid "Bill To"
 msgstr "請求先"
 
+msgid "Billed to Date"
+msgstr ""
+
 msgid "Billing"
 msgstr "請求"
 
@@ -1489,9 +1510,6 @@ msgstr "Carbonカラム"
 msgid "Carbon Logo"
 msgstr "Carbonロゴ"
 
-msgid "Carbon MRP"
-msgstr ""
-
 msgid "Carbon Value"
 msgstr "カーボン値"
 
@@ -1564,6 +1582,9 @@ msgstr "バッチ番号を選択"
 msgid "Choose a company"
 msgstr "会社を選択"
 
+msgid "Choose a method per project/job before revenue is recognized. Lock the method when the first recognition is posted; later changes require an approved accounting change."
+msgstr ""
+
 msgid "Choose a serial number"
 msgstr "シリアル番号を選択"
 
@@ -1622,6 +1643,12 @@ msgstr "閉じる"
 msgid "Close Date"
 msgstr "終了日"
 
+msgid "Close Purchase Order"
+msgstr ""
+
+msgid "Close this purchase order. Open MRP allocations will be released."
+msgstr ""
+
 msgid "Closed Date"
 msgstr "終了日"
 
@@ -1633,6 +1660,9 @@ msgstr "クラウドホスト"
 
 msgid "Code"
 msgstr "コード"
+
+msgid "COGS"
+msgstr ""
 
 msgid "Collapse all"
 msgstr "すべて折りたたむ"
@@ -1724,6 +1754,9 @@ msgstr "完了"
 msgid "Completed At"
 msgstr "完了日時"
 
+msgid "Completed Contract: project is complete"
+msgstr ""
+
 msgid "Completed Date"
 msgstr "完了日"
 
@@ -1753,6 +1786,9 @@ msgstr "設定"
 
 msgid "Configure {label}"
 msgstr "{label}を設定"
+
+msgid "Configure Contract Asset and Customer Prepayments / Contract Liability default accounts before posting."
+msgstr ""
 
 msgid "Configure default accounts for cash and bank transactions"
 msgstr ""
@@ -1890,7 +1926,13 @@ msgstr ""
 msgid "Contra-revenue account for discounts given on sales"
 msgstr ""
 
+msgid "Contract Asset"
+msgstr ""
+
 msgid "Contract Number"
+msgstr ""
+
+msgid "Contract Value"
 msgstr ""
 
 msgid "Contractor"
@@ -1898,6 +1940,15 @@ msgstr "請負業者"
 
 msgid "Contractors"
 msgstr "請負業者"
+
+msgid "Contracts & Retention"
+msgstr ""
+
+msgid "Control"
+msgstr ""
+
+msgid "Control Reconciliation"
+msgstr ""
 
 msgid "Convention"
 msgstr ""
@@ -2143,6 +2194,9 @@ msgstr "アカウントを作成"
 msgid "Create audit trail entries"
 msgstr "監査証跡エントリを作成"
 
+msgid "Create Current Period"
+msgstr ""
+
 msgid "Create draft method version"
 msgstr ""
 
@@ -2158,8 +2212,26 @@ msgstr "ジョブを作成"
 msgid "Create Kanban"
 msgstr "カンバンを作成"
 
+msgid "Create Missing Purchase Requirements"
+msgstr ""
+
 msgid "Create new rule"
 msgstr "新しいルールを作成"
+
+msgid "Create Opening Balance Journal"
+msgstr ""
+
+msgid "Create Purchase Order"
+msgstr ""
+
+msgid "Create Purchase Requirement"
+msgstr ""
+
+msgid "Create Purchase Requirements"
+msgstr ""
+
+msgid "Create purchase requirements for the purchase-to-order lines on this sales order."
+msgstr ""
 
 msgid "Create Quote Revision"
 msgstr "見積書リビジョンを作成"
@@ -2326,6 +2398,9 @@ msgstr "CSVカラム"
 msgid "CSV file must have at least 2 rows."
 msgstr "CSVファイルは最低2行必要です。"
 
+msgid "Cumulative Actual Cost"
+msgstr ""
+
 msgid "Currency"
 msgstr "通貨"
 
@@ -2420,6 +2495,9 @@ msgstr "顧客ポータル"
 msgid "Customer Portals"
 msgstr "顧客ポータル"
 
+msgid "Customer Prepayments / Contract Liability"
+msgstr ""
+
 msgid "Customer ranking"
 msgstr ""
 
@@ -2513,6 +2591,9 @@ msgstr "事前に生成するディスパッチの日数"
 msgid "Days Off"
 msgstr "休日"
 
+msgid "Days Overdue"
+msgstr ""
+
 msgid "Days Remaining"
 msgstr "残り日数"
 
@@ -2584,6 +2665,9 @@ msgstr ""
 msgid "Default accounts for long-term assets and depreciation"
 msgstr ""
 
+msgid "Default accounts for project billing, advances and retention"
+msgstr ""
+
 msgid "Default accounts for sales and income"
 msgstr ""
 
@@ -2622,6 +2706,9 @@ msgstr "デフォルトソース"
 
 msgid "Default Storage Unit"
 msgstr "デフォルトストレージユニット"
+
+msgid "Default Supplier"
+msgstr ""
 
 msgid "Default Unit"
 msgstr "デフォルト単位"
@@ -3674,6 +3761,9 @@ msgstr "推定所要時間（分）"
 msgid "Estimated Scrap Quantity"
 msgstr "推定スクラップ数量"
 
+msgid "Estimated Total Cost"
+msgstr ""
+
 msgid "Estimates vs Actual"
 msgstr "見積と実績の比較"
 
@@ -3767,6 +3857,9 @@ msgid "Expense account for equipment and facility maintenance"
 msgstr ""
 
 msgid "Expense account for non-inventory purchases (services, supplies)"
+msgstr ""
+
+msgid "Expense account for scrapped material and rework"
 msgstr ""
 
 msgid "Expense account for the cost of items sold"
@@ -4560,10 +4653,16 @@ msgstr "ゲージ"
 msgid "General Ledger"
 msgstr "総勘定元帳"
 
+msgid "General ledger control accounts compared with their subledgers. A non-zero variance needs investigation before period close."
+msgstr ""
+
 msgid "Generate a new 4-digit PIN. Share it with the operator so they can pin in at MES terminals."
 msgstr "新しい4桁のPINを生成します。オペレーターと共有して、MES端末にピンインできるようにしてください。"
 
 msgid "Generate draft"
+msgstr ""
+
+msgid "Generate from Planning"
 msgstr ""
 
 msgid "Generate material IDs and descriptions based on the properties of the material."
@@ -4597,6 +4696,9 @@ msgstr "メソッドを取得"
 msgid "GL Account"
 msgstr "GLアカウント"
 
+msgid "GL Balance"
+msgstr ""
+
 #. placeholder {0}: user.firstName
 msgid "Good afternoon, {0}"
 msgstr "こんにちは、{0}"
@@ -4620,6 +4722,12 @@ msgstr "等級"
 
 msgid "Grades"
 msgstr "等級"
+
+msgid "GRNI"
+msgstr ""
+
+msgid "Gross Margin"
+msgstr ""
 
 msgid "Group"
 msgstr "グループ"
@@ -5089,6 +5197,9 @@ msgstr "このウィンドウ内のアイテムは黄色いバッジが表示さ
 msgid "Job"
 msgstr "ジョブ"
 
+msgid "Job History"
+msgstr ""
+
 msgid "Job ID"
 msgstr "ジョブID"
 
@@ -5103,6 +5214,9 @@ msgstr "作業操作"
 
 msgid "Job Operations"
 msgstr "ジョブ操作"
+
+msgid "Job Profitability"
+msgstr ""
 
 msgid "Jobs"
 msgstr "ジョブ"
@@ -5190,6 +5304,9 @@ msgstr "労働単位"
 msgid "Language"
 msgstr "言語"
 
+msgid "Last Activity"
+msgstr ""
+
 msgid "Last Calibration"
 msgstr "最後のキャリブレーション"
 
@@ -5266,6 +5383,9 @@ msgstr ""
 msgid "Liability account for tax paid on purchases"
 msgstr ""
 
+msgid "Liability for customer advances and billing before revenue is earned"
+msgstr ""
+
 msgid "Light"
 msgstr "ライト"
 
@@ -5325,6 +5445,9 @@ msgstr ""
 msgid "Live reloading"
 msgstr "ライブリロード中"
 
+msgid "Load"
+msgstr ""
+
 msgid "Load Templates"
 msgstr "テンプレートを読み込む"
 
@@ -5354,6 +5477,12 @@ msgstr "ロケーション"
 
 msgid "Lock"
 msgstr "ロック"
+
+msgid "Lock Method"
+msgstr ""
+
+msgid "Locked"
+msgstr ""
 
 msgid "Log In"
 msgstr "ログイン"
@@ -5820,8 +5949,17 @@ msgstr "{0}を{1}バケットに移動しました"
 msgid "Moved account"
 msgstr ""
 
+msgid "MRP check"
+msgstr ""
+
 msgid "MRP runs automatically every 3 hours, but you can run it manually here."
 msgstr "MRPは3時間ごとに自動的に実行されますが、ここで手動で実行することもできます。"
+
+msgid "MRP 追溯"
+msgstr ""
+
+msgid "MRP追溯"
+msgstr ""
 
 msgid "Must be in the same location"
 msgstr "同じ場所にある必要があります"
@@ -6145,6 +6283,9 @@ msgstr "能力が追加されていません"
 msgid "No Access"
 msgstr "アクセスなし"
 
+msgid "No accounting periods found."
+msgstr ""
+
 msgid "No action needed"
 msgstr "対応は不要です"
 
@@ -6335,6 +6476,9 @@ msgstr "プリンターが設定されていません。「プリンターを追
 msgid "No process specified"
 msgstr ""
 
+msgid "No purchase requirements match the current filters."
+msgstr ""
+
 msgid "No Quote"
 msgstr "見積なし"
 
@@ -6343,6 +6487,9 @@ msgstr "見積なし理由"
 
 msgid "No Quote Reasons"
 msgstr "見積なし理由"
+
+msgid "No recognition runs yet."
+msgstr ""
 
 msgid "No remaining entities to inspect."
 msgstr "検査する残りのエンティティはありません。"
@@ -6358,6 +6505,9 @@ msgstr ""
 
 msgid "No rules assigned"
 msgstr "ルールが割り当てられていません"
+
+msgid "No sales-order jobs found."
+msgstr ""
 
 msgid "No samples inspected yet."
 msgstr "まだサンプルが検査されていません。"
@@ -6382,6 +6532,9 @@ msgstr "利用可能な値がありません"
 
 msgid "No warehouse stock is on record for this item. You can still pick it — on-hand will go negative until the count is reconciled."
 msgstr "このアイテムの倉庫在庫は記録されていません。それでも選択できます。実在庫がマイナスになり、数量が調整されるまで続きます。"
+
+msgid "No WIP balances found."
+msgstr ""
 
 msgid "No work center assigned"
 msgstr ""
@@ -6539,11 +6692,17 @@ msgstr "未払い購買請求書"
 msgid "Open Purchase Orders"
 msgstr "未処理の発注書"
 
+msgid "Open Quantity"
+msgstr ""
+
 msgid "Open Quotes"
 msgstr "オープン見積"
 
 msgid "Open Reactive"
 msgstr "オープン反応"
+
+msgid "Open Recognition Run"
+msgstr ""
 
 msgid "Open RFQs"
 msgstr "オープンRFQ"
@@ -6616,9 +6775,6 @@ msgstr "注文日"
 
 msgid "Order Multiple"
 msgstr "注文倍数"
-
-msgid "Order Parts"
-msgstr "部品を注文"
 
 msgid "Order Qty"
 msgstr "注文数量"
@@ -6857,6 +7013,9 @@ msgstr "低コスト評価に最適"
 msgid "Period"
 msgstr "期間"
 
+msgid "Period Close"
+msgstr ""
+
 msgid "Period End"
 msgstr ""
 
@@ -6871,6 +7030,9 @@ msgstr ""
 
 msgid "Permissions"
 msgstr "権限"
+
+msgid "Phase 1 records the calculation here. Post the revenue and COGS journal in Journal Entries, reconcile contract assets/liabilities, then lock the method above."
+msgstr ""
 
 msgid "Phone"
 msgstr "電話"
@@ -7037,6 +7199,9 @@ msgstr ""
 msgid "Posted By"
 msgstr "投稿者"
 
+msgid "Posted journals before this date are rejected. Leave blank to disable the cutover guard."
+msgstr ""
+
 msgid "Posting Date"
 msgstr "投稿日"
 
@@ -7174,8 +7339,14 @@ msgstr "プロセスタイプ"
 msgid "Processes"
 msgstr "プロセス"
 
+msgid "Produce"
+msgstr ""
+
 msgid "Production"
 msgstr "生産"
+
+msgid "Production / Sales Order"
+msgstr ""
 
 msgid "Production Dashboard"
 msgstr ""
@@ -7185,6 +7356,9 @@ msgstr "生産イベント"
 
 msgid "Production Events"
 msgstr "本番イベント"
+
+msgid "Production Order"
+msgstr ""
 
 msgid "Production order numbers"
 msgstr ""
@@ -7284,6 +7458,21 @@ msgstr ""
 
 msgid "Purchase Qty"
 msgstr "購入数量"
+
+msgid "Purchase Requirement"
+msgstr ""
+
+msgid "Purchase requirement already created:"
+msgstr ""
+
+msgid "Purchase Requirements"
+msgstr ""
+
+msgid "Purchase requirements created:"
+msgstr ""
+
+msgid "Purchase requirements link these purchase-to-order lines to purchasing."
+msgstr ""
 
 msgid "Purchase Tax Payable"
 msgstr ""
@@ -7512,6 +7701,9 @@ msgstr "受取要求日"
 msgid "Receipts"
 msgstr "領収書"
 
+msgid "Receivable for customer retention withheld until acceptance"
+msgstr ""
+
 msgid "Receivables"
 msgstr ""
 
@@ -7557,6 +7749,18 @@ msgstr ""
 
 msgid "Recently Created"
 msgstr "最近作成"
+
+msgid "Recognition Date"
+msgstr ""
+
+msgid "Recognition History"
+msgstr ""
+
+msgid "Recognition Inputs"
+msgstr ""
+
+msgid "Reconciliation"
+msgstr ""
 
 msgid "Record"
 msgstr "記録"
@@ -7661,6 +7865,9 @@ msgstr "注文を削除"
 msgid "Remove pair"
 msgstr "ペアを削除"
 
+msgid "Remove Production"
+msgstr ""
+
 msgid "Remove sort by column"
 msgstr "列でソートを削除"
 
@@ -7760,6 +7967,9 @@ msgstr "必須アクション"
 msgid "Required Date"
 msgstr "必須日付"
 
+msgid "Requirement"
+msgstr ""
+
 msgid "Requires Action"
 msgstr "対応が必要"
 
@@ -7819,6 +8029,9 @@ msgstr "ページあたりの結果数"
 msgid "Retained Earnings"
 msgstr ""
 
+msgid "Retention Receivable"
+msgstr ""
+
 msgid "Retrieval evidence"
 msgstr ""
 
@@ -7832,6 +8045,12 @@ msgid "Rev {revision}"
 msgstr "Rev {revision}"
 
 msgid "Revenue"
+msgstr ""
+
+msgid "Revenue Recognition"
+msgstr ""
+
+msgid "Revenue Recognition Run"
 msgstr ""
 
 msgid "Reverse all inventory adjustments"
@@ -8031,6 +8250,12 @@ msgstr "販売注文番号"
 msgid "Sales order numbers"
 msgstr ""
 
+msgid "Sales Order Value"
+msgstr ""
+
+msgid "Sales order value less WIP debits; revenue recognition is tracked separately."
+msgstr ""
+
 msgid "Sales Orders"
 msgstr "販売注文"
 
@@ -8075,6 +8300,12 @@ msgid "Save and Overwrite"
 msgstr "保存して上書き"
 
 msgid "Save as learning sample"
+msgstr ""
+
+msgid "Save Cutover Date"
+msgstr ""
+
+msgid "Save Draft"
 msgstr ""
 
 msgid "Save Method"
@@ -8136,6 +8367,9 @@ msgstr "スコープ"
 
 msgid "Scopes"
 msgstr "スコープ"
+
+msgid "Scrap & Rework"
+msgstr ""
 
 msgid "Scrap Percent"
 msgstr "スクラップ率"
@@ -8309,10 +8543,16 @@ msgstr "アイテムを選択"
 msgid "Select Printer"
 msgstr "プリンターを選択"
 
+msgid "Select Project and Period"
+msgstr ""
+
 msgid "Select Quantities"
 msgstr "数量を選択"
 
 msgid "Select Reason"
+msgstr ""
+
+msgid "Select requirements, enter a quantity, and choose a supplier. A requirement can be split across suppliers and purchase orders."
 msgstr ""
 
 msgid "Select Row"
@@ -8320,6 +8560,9 @@ msgstr "行を選択"
 
 msgid "Select scope"
 msgstr "スコープを選択"
+
+msgid "Select supplier"
+msgstr ""
 
 msgid "Select Supplier Status"
 msgstr "仕入先ステータスを選択"
@@ -8341,6 +8584,9 @@ msgstr "値を選択"
 
 msgid "Selected"
 msgstr "選択済み"
+
+msgid "Selected Allocation Lines"
+msgstr ""
 
 msgid "Selected Operation"
 msgstr "選択された操作"
@@ -8602,6 +8848,9 @@ msgstr "期間を表示"
 msgid "Show in {parentCurrency}"
 msgstr ""
 
+msgid "Show ordered / history"
+msgstr ""
+
 msgid "Show parent items"
 msgstr "親アイテムを表示"
 
@@ -8743,6 +8992,9 @@ msgstr "ラインを分割"
 
 msgid "Split off quantity"
 msgstr "分割数量"
+
+msgid "Split quantities exceed the open requirement quantity."
+msgstr ""
 
 msgid "Split receipt line"
 msgstr "領収書行を分割"
@@ -8892,6 +9144,9 @@ msgid "Subassembly"
 msgstr "サブアセンブリ"
 
 msgid "Subcontracting Variance"
+msgstr ""
+
+msgid "Subledger Balance"
 msgstr ""
 
 msgid "Submit anonymously"
@@ -9336,6 +9591,9 @@ msgstr "この情報はドキュメントヘッダーで使用されます"
 msgid "This information will be visible to all users, so be careful what you share."
 msgstr "この情報はすべてのユーザーに表示されるため、共有する内容に注意してください。"
 
+msgid "This is a purchase-to-order line. Create a purchase requirement, then select a supplier in Purchasing."
+msgstr ""
+
 msgid "This is a unique identifier for the webhook"
 msgstr "これはウェブフックの一意の識別子です"
 
@@ -9518,6 +9776,9 @@ msgstr "合計価格"
 
 msgid "Total Quantity"
 msgstr "合計数量"
+
+msgid "Total WIP"
+msgstr ""
 
 msgid "Total work orders"
 msgstr ""
@@ -9989,6 +10250,9 @@ msgstr "サーフェスごとの値のソース"
 msgid "Values"
 msgstr ""
 
+msgid "Variance"
+msgstr ""
+
 msgid "Variance between actual and standard BOM component consumption"
 msgstr ""
 
@@ -10117,6 +10381,9 @@ msgstr "生産イベントを表示"
 
 msgid "View Purchase Invoice"
 msgstr "購買請求書を表示"
+
+msgid "View Purchase Requirements"
+msgstr ""
 
 msgid "View Reactive"
 msgstr "反応型を表示"
@@ -10320,6 +10587,12 @@ msgstr "なぜこれが含まれていますか？"
 msgid "WIP"
 msgstr "仕掛品"
 
+msgid "WIP Aging"
+msgstr ""
+
+msgid "WIP Balance"
+msgstr ""
+
 msgid "Won"
 msgstr "獲得"
 
@@ -10354,9 +10627,6 @@ msgid "Work Order Import"
 msgstr ""
 
 msgid "Work Order Overview"
-msgstr ""
-
-msgid "Work Order Source"
 msgstr ""
 
 msgid "Work Orders"
@@ -10484,9 +10754,6 @@ msgid "供应商"
 msgstr ""
 
 msgid "供应商送货单号"
-msgstr ""
-
-msgid "供应商门户推送"
 msgstr ""
 
 msgid "值"
@@ -10631,6 +10898,9 @@ msgid "状态"
 msgstr ""
 
 msgid "生成收据"
+msgstr ""
+
+msgid "用料"
 msgstr ""
 
 msgid "申报数量"

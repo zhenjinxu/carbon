@@ -33,6 +33,7 @@ catalog:
   '@lingui/cli': 5.9.4
   '@lingui/core': 5.9.4
   '@lingui/macro': 5.9.4
+  '@lingui/message-utils': 5.9.4
   '@lingui/react': 5.9.4
   '@lingui/vite-plugin': 5.9.4
   '@nanostores/react': 0.7.3
