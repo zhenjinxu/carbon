@@ -205,7 +205,11 @@ export const leftoverAction = ["ship", "receive", "split", "discard"] as const;
 export type LeftoverAction = (typeof leftoverAction)[number];
 
 export const jobCompleteValidator = z.object({
-  quantityComplete: zfd.numeric(z.number().min(0)),
+  quantityComplete: zfd.numeric(
+    z.number().min(1, { message: "Quantity completed must be greater than 0" })
+  ),
+  completionConfirmed: zfd.text(z.string().optional()),
+  completionReason: zfd.text(z.string().optional()),
   salesOrderId: zfd.text(z.string().optional()),
   salesOrderLineId: zfd.text(z.string().optional()),
   locationId: zfd.text(z.string().optional()),

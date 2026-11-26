@@ -182,7 +182,7 @@ export async function getPurchaseInvoices(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "invoiceId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -265,7 +265,7 @@ export async function getSalesInvoices(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "invoiceId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -442,9 +442,15 @@ export async function insertPurchaseInvoice(
   if (supplierShipping.error)
     return { data: null, error: supplierShipping.error };
 
-  const { paymentTermId, invoiceSupplierId } = supplierPayment.data;
-  const { shippingMethodId, shippingTermId, incoterm, incotermLocation } =
-    supplierShipping.data;
+  // Supplier payment/shipping terms are optional configuration; a missing row
+  // must not block invoice creation.
+  const paymentTermId = supplierPayment.data?.paymentTermId ?? null;
+  const invoiceSupplierId = supplierPayment.data?.invoiceSupplierId ?? null;
+
+  const shippingMethodId = supplierShipping.data?.shippingMethodId ?? null;
+  const shippingTermId = supplierShipping.data?.shippingTermId ?? null;
+  const incoterm = supplierShipping.data?.incoterm ?? null;
+  const incotermLocation = supplierShipping.data?.incotermLocation ?? null;
 
   let exchangeRate = input.exchangeRate ?? 1;
   let exchangeRateUpdatedAt =
@@ -601,10 +607,13 @@ export async function upsertPurchaseInvoice(
   if (supplierPayment.error) return supplierPayment;
   if (supplierShipping.error) return supplierShipping;
 
-  const { paymentTermId, invoiceSupplierId } = supplierPayment.data;
+  const paymentTermId = supplierPayment.data?.paymentTermId ?? null;
+  const invoiceSupplierId = supplierPayment.data?.invoiceSupplierId ?? null;
 
-  const { shippingMethodId, shippingTermId, incoterm, incotermLocation } =
-    supplierShipping.data;
+  const shippingMethodId = supplierShipping.data?.shippingMethodId ?? null;
+  const shippingTermId = supplierShipping.data?.shippingTermId ?? null;
+  const incoterm = supplierShipping.data?.incoterm ?? null;
+  const incotermLocation = supplierShipping.data?.incotermLocation ?? null;
 
   if (purchaseInvoice.currencyCode) {
     const currency = await getCurrencyByCode(

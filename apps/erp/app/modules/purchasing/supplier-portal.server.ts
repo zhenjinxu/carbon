@@ -32,6 +32,10 @@ type SupplierPortalContext = {
 type SupplierDeliverySelection = {
   purchaseOrderLineId: string;
   quantity: number;
+  /** 模板中填写的单位代码；为空时沿用采购订单行的库存单位 */
+  unitOfMeasure?: string | null;
+  /** 模板中填写的库位；为空时沿用采购订单行/默认库位 */
+  storageUnitId?: string | null;
 };
 
 type SupplierPortalDeliveryNoteHeaderInput = {
@@ -151,6 +155,60 @@ export async function getSupplierPortalProfile(
     .eq("companyId", args.companyId)
     .maybeSingle();
 }
+
+/**
+ * A supplier contact can be linked to the same supplier in more than one
+ * buyer company (for example the same vendor supplies two plants). The portal
+ * session is scoped to one company, so expose the selectable companies here.
+ */
+export async function getSupplierPortalCompanies(
+  client: SupabaseClient<Database>,
+  userId: string
+) {
+  const accounts = await client
+    .from("supplierAccount")
+    .select("companyId, supplierId")
+    .eq("id", userId)
+    .eq("active", true);
+
+  if (accounts.error) {
+    return { data: [], error: accounts.error };
+  }
+  if (!accounts.data?.length) {
+    return { data: [], error: null };
+  }
+
+  const companyIds = Array.from(
+    new Set(
+      accounts.data
+        .map((account) => account.companyId)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+
+  const companies = await client
+    .from("company")
+    .select("id, name")
+    .in("id", companyIds);
+
+  if (companies.error) {
+    return { data: [], error: companies.error };
+  }
+
+  const companyNameById = new Map(
+    (companies.data ?? []).map((company) => [company.id, company.name])
+  );
+  const data = accounts.data
+    .filter((account) => companyNameById.has(account.companyId))
+    .map((account) => ({
+      companyId: account.companyId,
+      supplierId: account.supplierId,
+      companyName: companyNameById.get(account.companyId) ?? account.companyId
+    }))
+    .sort((a, b) => a.companyName.localeCompare(b.companyName));
+
+  return { data, error: null };
+}
 export async function getSupplierPortalPurchaseOrders(
   client: SupabaseClient<Database>,
   args: {
@@ -199,6 +257,29 @@ export async function getSupplierPortalPurchaseOrderLines(
     .eq("companyId", args.companyId)
     .order("sortOrder", { ascending: true })
     .order("createdAt", { ascending: true });
+}
+
+export async function getUnitNamesByCode(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  codes: Array<string | null | undefined>
+): Promise<Record<string, string>> {
+  const unitCodes = Array.from(
+    new Set(codes.filter((code): code is string => Boolean(code)))
+  );
+  if (unitCodes.length === 0) return {};
+
+  const { data } = await client
+    .from("unitOfMeasure")
+    .select("code, name")
+    .eq("companyId", companyId)
+    .in("code", unitCodes);
+
+  const names: Record<string, string> = {};
+  for (const unit of data ?? []) {
+    if (unit.code && unit.name) names[unit.code] = unit.name;
+  }
+  return names;
 }
 
 export async function getSupplierPortalDeliveryNote(
@@ -276,18 +357,19 @@ export function buildSupplierPortalDeliveryReceiptLines(args: {
   defaultStorageUnitByItemLocation: Map<string, string>;
   isOutsideOperation: boolean;
 }): SupplierPortalReceiptLineInsert[] {
-  const selectedQuantityByLineId = new Map(
+  const selectionByLineId = new Map(
     args.selectedLines
       .filter((line) => line.quantity > 0)
-      .map((line) => [line.purchaseOrderLineId, line.quantity])
+      .map((line) => [line.purchaseOrderLineId, line])
   );
 
   const receiptLines: SupplierPortalReceiptLineInsert[] = [];
 
   for (const line of args.purchaseOrderLines) {
-    if (!line.id || !selectedQuantityByLineId.has(line.id)) continue;
+    const selection = line.id ? selectionByLineId.get(line.id) : undefined;
+    if (!line.id || !selection) continue;
 
-    const selectedQuantity = selectedQuantityByLineId.get(line.id) ?? 0;
+    const selectedQuantity = selection.quantity;
     if (selectedQuantity <= 0) continue;
 
     if (!line.itemId || !line.purchaseQuantity) {
@@ -337,9 +419,11 @@ export function buildSupplierPortalDeliveryReceiptLines(args: {
       requiresBatchTracking:
         itemTrackingType === "Batch" && !args.isOutsideOperation,
       unitPrice: unitPrice / conversionFactor + shippingAndTaxUnitCost,
-      unitOfMeasure: line.inventoryUnitOfMeasureCode ?? "EA",
+      unitOfMeasure:
+        selection.unitOfMeasure ?? line.inventoryUnitOfMeasureCode ?? "EA",
       locationId: line.locationId ?? null,
       storageUnitId:
+        selection.storageUnitId ??
         line.storageUnitId ??
         args.defaultStorageUnitByItemLocation.get(storageUnitKey) ??
         null,
@@ -418,6 +502,7 @@ export async function createSupplierPortalDeliveryNote(
     purchaseOrderId: string;
     selectedLines: SupplierDeliverySelection[];
     header?: SupplierPortalDeliveryNoteHeaderInput;
+    customFields?: Record<string, unknown>;
   }
 ) {
   const selectedLines = args.selectedLines.filter((line) => line.quantity > 0);
@@ -565,7 +650,8 @@ export async function createSupplierPortalDeliveryNote(
         ...buildSupplierPortalDeliveryNoteHeaderFields(args.header),
         customFields: {
           origin: "supplier_portal",
-          supplierSubmittedBy: args.userId
+          supplierSubmittedBy: args.userId,
+          ...(args.customFields ?? {})
         }
       })
       .returning(["id", "receiptId"])

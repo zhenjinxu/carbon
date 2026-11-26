@@ -1,5 +1,5 @@
 import { HStack, MenuIcon, MenuItem, useDisclosure } from "@carbon/react";
-import { formatDate } from "@carbon/utils";
+import { formatDate, formatDateTime } from "@carbon/utils";
 import { useLingui } from "@lingui/react/macro";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { ReactNode } from "react";
@@ -40,7 +40,6 @@ type JournalEntriesTableProps = {
 const defaultColumnVisibility = {
   sourceType: false,
   createdBy: false,
-  createdAt: false,
   updatedBy: false,
   updatedAt: false
 };
@@ -183,7 +182,7 @@ const JournalEntriesTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created At`,
-          cell: ({ row }) => formatDate(row.original.createdAt),
+          cell: ({ row }) => formatDateTime(row.original.createdAt ?? ""),
           meta: {
             icon: <LuCalendar />
           }

@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-11-19T07:22:11.207Z",
+  "specification": {
+    "path": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\candidate.archify.md",
+    "sha256": "8791d0c375e233482ec8d11d09d9a9e260c069455fea1e70cf544d310f0bc844",
+    "bytes": 9586
+  },
+  "artifact": {
+    "path": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.html",
+    "sha256": "683c39696263edfcedbd651872bb3faa166dbcae041b38534f9f0356751f9c39",
+    "bytes": 2147389
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    },
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\zhenjin_xu\\.dsh\\profiles\\desktop\\node_modules\\@tt-a1i\\archify-dsh\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\candidate.archify.md",
+        "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\Object\\carbon",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "8791d0c375e233482ec8d11d09d9a9e260c069455fea1e70cf544d310f0bc844",
+          "bytes": 9586
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1039,
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\zhenjin_xu\\.dsh\\profiles\\desktop\\node_modules\\@tt-a1i\\archify-dsh\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\candidate.archify.md",
+        "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\Object\\carbon",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "b77c9222-6eac-4275-bfb4-de7eb1823f9c",
+        "ok": true,
+        "command": "deliver",
+        "type": "explainer",
+        "input": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\candidate.archify.md",
+        "output": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.html",
+        "explainer": {
+          "preparedSha256": "541e05f6650174897b03424ab2da204ba401bd9ce399b237163a206d2f5ff945",
+          "dependencies": [
+            {
+              "kind": "repository",
+              "id": "engine",
+              "path": "packages/database/supabase/functions/lib/mrp-engine.ts",
+              "revision": "fbdcafe62ae80a4aec2823ed8b5fdcf6a8dc53d3",
+              "sha256": "b701b7d05fed2ae4bc9e004533b35c6d39812ca8eae27cffc1ec05034b38ce80",
+              "bytes": 7408
+            },
+            {
+              "kind": "repository",
+              "id": "collect",
+              "path": "packages/database/supabase/functions/mrp/index.ts",
+              "revision": "fbdcafe62ae80a4aec2823ed8b5fdcf6a8dc53d3",
+              "sha256": "9466ec64a52ba51b609d446346507358ba5a61f48badf7a3d1a70df628d238eb",
+              "bytes": 30707
+            },
+            {
+              "kind": "repository",
+              "id": "views",
+              "path": "packages/database/supabase/migrations/20260629120000_recreate-missing-views.sql",
+              "revision": "fbdcafe62ae80a4aec2823ed8b5fdcf6a8dc53d3",
+              "sha256": "8d11f961c75eea8314b098443760598109e1c3efc701248baa3ecc1419156c67",
+              "bytes": 19339
+            },
+            {
+              "kind": "repository",
+              "id": "policy",
+              "path": "packages/database/supabase/migrations/20260324120000_planning-quantity-to-order.sql",
+              "revision": "fbdcafe62ae80a4aec2823ed8b5fdcf6a8dc53d3",
+              "sha256": "23a1bfa4dd16c388975557e9a11b5ebd9a862a8c05d1d30f5ce651c64e594ae8",
+              "bytes": 31466
+            },
+            {
+              "kind": "repository",
+              "id": "release",
+              "path": "apps/erp/app/routes/x+/production+/planning.update.tsx",
+              "revision": "fbdcafe62ae80a4aec2823ed8b5fdcf6a8dc53d3",
+              "sha256": "c6ade26f2eb517d530de45b2cfb6ca0dee8f1ea588e49d14e50570eed708be8d",
+              "bytes": 11857
+            },
+            {
+              "kind": "image",
+              "id": "sales-shot",
+              "path": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\shots\\sales-orders.png",
+              "sha256": "b5bf2b80ef6d9a5ee351599938823c14580da8f02cde6ba009f6af0117e716f0",
+              "bytes": 77636
+            },
+            {
+              "kind": "image",
+              "id": "po-shot",
+              "path": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\shots\\purchase-orders.png",
+              "sha256": "26d08c91524d50de49d4ef016113c8936892dc059d80f1075cc2508807acd53e",
+              "bytes": 84144
+            },
+            {
+              "kind": "image",
+              "id": "plan-shot",
+              "path": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\shots\\production-planning-new.png",
+              "sha256": "cba17483c13b829cba3af51ca120c8c8b792d2485249af6a3d96fb7e2926cc58",
+              "bytes": 72121
+            },
+            {
+              "kind": "image",
+              "id": "buy-shot",
+              "path": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\shots\\purchasing-planning-new.png",
+              "sha256": "7179f06f5bccaa7d127ed573c482baf3d5da2637ee434edff2886196b6343f45",
+              "bytes": 98332
+            }
+          ]
+        },
+        "specification": {
+          "sha256": "8791d0c375e233482ec8d11d09d9a9e260c069455fea1e70cf544d310f0bc844",
+          "bytes": 9586
+        },
+        "artifact": {
+          "sha256": "683c39696263edfcedbd651872bb3faa166dbcae041b38534f9f0356751f9c39",
+          "bytes": 2147389
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 623,
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\zhenjin_xu\\.dsh\\profiles\\desktop\\node_modules\\@tt-a1i\\archify-dsh\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.html",
+        "family": "explainer",
+        "artifact": {
+          "sha256": "683c39696263edfcedbd651872bb3faa166dbcae041b38534f9f0356751f9c39",
+          "bytes": 2147389
+        },
+        "checks": [
+          {
+            "name": "explainer_structure",
+            "ok": true,
+            "details": ["77 unique DOM IDs"]
+          },
+          {
+            "name": "explainer_payload_identity",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "explainer_dependencies",
+            "ok": true,
+            "details": ["9 frozen dependencies"]
+          },
+          {
+            "name": "explainer_native_diagrams",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "issues": [],
+          "nativeDiagrams": []
+        },
+        "diagnostics": [],
+        "provenance": "current",
+        "deliveryReceiptId": "b77c9222-6eac-4275-bfb4-de7eb1823f9c"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.finalize.json",
+    "summaryReceipt": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-11-19T07:22:13.578Z",
+  "durationMs": 2371,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "timeout"
+  }
+}

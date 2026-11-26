@@ -42,7 +42,7 @@ const WarehouseTransfersTable = memo(
 
     const [params] = useUrlParams();
     const { t } = useLingui();
-    const { formatDate } = useDateFormatter();
+    const { formatDate, formatDateTime } = useDateFormatter();
     const navigate = useNavigate();
     const permissions = usePermissions();
 
@@ -151,7 +151,7 @@ const WarehouseTransfersTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created At`,
-          cell: (item) => formatDate(item.getValue<string>()),
+          cell: (item) => formatDateTime(item.getValue<string>()),
           meta: {
             icon: <LuCalendar />
           }
@@ -184,7 +184,7 @@ const WarehouseTransfersTable = memo(
       ];
 
       return [...result, ...customColumns];
-    }, [people, customColumns, t, formatDate]);
+    }, [people, customColumns, t, formatDate, formatDateTime]);
 
     const [selectedTransfer, setSelectedTransfer] =
       useState<WarehouseTransfer | null>(null);
@@ -237,7 +237,6 @@ const WarehouseTransfersTable = memo(
             left: ["transferId"]
           }}
           defaultColumnVisibility={{
-            createdAt: false,
             createdBy: false,
             updatedAt: false,
             updatedBy: false

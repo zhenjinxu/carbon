@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Object\\carbon\\.archify\\sequence-erp-page-load-20261116-082000\\candidate.json",
+    "sha256": "bbf00b5ecafe7582be236d0a7b1a34ab8b89fe678850a317afbb3f3f77cfab00",
+    "bytes": 5431
+  },
+  "artifact": {
+    "path": "D:\\Object\\carbon\\.archify\\sequence-erp-page-load-20261116-082000\\carbon-erp-page-load.html",
+    "sha256": "b40a8e95c8bd2b35358c7c8b1b626176d7f547fc29300e3ac964d79ce369227d",
+    "bytes": 840893
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Object\\carbon\\.archify\\sequence-erp-page-load-20261116-082000\\carbon-erp-page-load.finalize.json",
+    "summaryReceipt": "D:\\Object\\carbon\\.archify\\sequence-erp-page-load-20261116-082000\\carbon-erp-page-load.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Object\\carbon\\.archify\\sequence-erp-page-load-20261116-082000\\carbon-erp-page-load.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4832,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

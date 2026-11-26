@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import {
+  LuClipboardList,
   LuContainer,
   LuCreditCard,
   LuFileText,
@@ -46,6 +47,11 @@ export default function usePurchasingSubmodules() {
           to: path.to.purchaseOrders,
           icon: <LuLayoutList />,
           table: "purchaseOrder"
+        },
+        {
+          name: t`Purchase Requirements`,
+          to: path.to.purchaseRequirements,
+          icon: <LuClipboardList />
         },
         {
           name: t`Invoices`,

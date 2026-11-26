@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\candidate.archify.md",
+    "sha256": "8791d0c375e233482ec8d11d09d9a9e260c069455fea1e70cf544d310f0bc844",
+    "bytes": 9586
+  },
+  "artifact": {
+    "path": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.html",
+    "sha256": "683c39696263edfcedbd651872bb3faa166dbcae041b38534f9f0356751f9c39",
+    "bytes": 2147389
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.finalize.json",
+    "summaryReceipt": "D:\\Object\\carbon\\.archify\\explainer-mrp-case-20261116-143000\\carbon-mrp-case.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2371,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

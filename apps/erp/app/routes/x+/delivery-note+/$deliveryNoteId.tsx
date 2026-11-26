@@ -59,10 +59,25 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   const deliveryLines = lines.data ?? [];
   const itemIds = Array.from(
-    new Set(deliveryLines.map((line) => line.itemId).filter(Boolean))
+    new Set(
+      deliveryLines
+        .map((line) => line.itemId)
+        .filter((id): id is string => Boolean(id))
+    )
   );
   const storageUnitIds = Array.from(
-    new Set(deliveryLines.map((line) => line.storageUnitId).filter(Boolean))
+    new Set(
+      deliveryLines
+        .map((line) => line.storageUnitId)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+  const unitCodes = Array.from(
+    new Set(
+      deliveryLines
+        .map((line) => line.unitOfMeasure)
+        .filter((id): id is string => Boolean(id))
+    )
   );
 
   let location: { id: string; name: string } | null = null;
@@ -113,12 +128,26 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     }
   }
 
+  const unitsByCode: Record<string, string> = {};
+  if (unitCodes.length > 0) {
+    const unitResult = await client
+      .from("unitOfMeasure")
+      .select("code, name")
+      .eq("companyId", companyId)
+      .in("code", unitCodes);
+
+    for (const unit of unitResult.data ?? []) {
+      if (unit.code && unit.name) unitsByCode[unit.code] = unit.name;
+    }
+  }
+
   return {
     deliveryNote: deliveryNote.data,
     lines: deliveryLines,
     location,
     itemsById,
-    storageUnitsById
+    storageUnitsById,
+    unitsByCode
   };
 }
 
@@ -155,8 +184,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function DeliveryNoteRoute() {
-  const { deliveryNote, lines, location, itemsById, storageUnitsById } =
-    useLoaderData<typeof loader>();
+  const {
+    deliveryNote,
+    lines,
+    location,
+    itemsById,
+    storageUnitsById,
+    unitsByCode
+  } = useLoaderData<typeof loader>();
   const { formatDate } = useDateFormatter();
   const customFields =
     deliveryNote.customFields && typeof deliveryNote.customFields === "object"
@@ -305,7 +340,12 @@ export default function DeliveryNoteRoute() {
                     <Td>{itemReadableId}</Td>
                     <Td>{line.description ?? item?.name ?? "-"}</Td>
                     <Td>{line.receivedQuantity}</Td>
-                    <Td>{line.unitOfMeasure}</Td>
+                    <Td>
+                      {line.unitOfMeasure
+                        ? (unitsByCode[line.unitOfMeasure] ??
+                          line.unitOfMeasure)
+                        : "-"}
+                    </Td>
                     <Td>{storageUnitName ?? "-"}</Td>
                   </Tr>
                 );

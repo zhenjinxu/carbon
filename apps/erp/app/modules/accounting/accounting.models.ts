@@ -278,7 +278,10 @@ export const defaultBalanceSheetAccountValidator = z.object({
   }),
   deferredTaxLiabilityAccountId: z.string().min(1, {
     message: "Deferred tax liability account is required"
-  })
+  }),
+  customerPrepaymentAccountId: z.string().optional(),
+  contractAssetAccountId: z.string().optional(),
+  retentionReceivableAccountId: z.string().optional()
 });
 
 export const defaultIncomeAcountValidator = z.object({
@@ -342,7 +345,8 @@ export const defaultIncomeAcountValidator = z.object({
   }),
   deferredTaxExpenseAccountId: z.string().min(1, {
     message: "Deferred tax expense account is required"
-  })
+  }),
+  scrapAccountId: z.string().optional()
 });
 
 export const defaultAccountValidator =
@@ -468,7 +472,10 @@ export const journalEntrySourceTypes = [
   "Production Event",
   "Job Close",
   "Asset Depreciation",
-  "Asset Disposal"
+  "Asset Disposal",
+  "Opening Balance",
+  "Revenue Recognition",
+  "Period Close"
 ] as const;
 
 export const journalEntryStatuses = ["Draft", "Posted", "Reversed"] as const;

@@ -1,4 +1,5 @@
 import {
+  Badge,
   Button,
   Combobox,
   DropdownMenuContent,
@@ -31,11 +32,17 @@ import {
   LuBox,
   LuCircleCheck,
   LuCirclePlay,
+  LuGitBranch,
   LuPackage,
   LuSquareChartGantt
 } from "react-icons/lu";
 import { useFetcher } from "react-router";
-import { ItemThumbnail, MethodItemTypeIcon, Table } from "~/components";
+import {
+  Hyperlink,
+  ItemThumbnail,
+  MethodItemTypeIcon,
+  Table
+} from "~/components";
 import { Enumerable } from "~/components/Enumerable";
 import { useLocations } from "~/components/Form/Location";
 import { useUnitOfMeasure } from "~/components/Form/UnitOfMeasure";
@@ -49,31 +56,45 @@ import {
   ItemReorderPolicy
 } from "~/modules/items/ui/Item/ItemReorderPolicy";
 import type { ProductionOrder } from "~/modules/production";
+import type { PlanningSource } from "~/modules/shared";
 import type { action as mrpAction } from "~/routes/api+/mrp";
 import type { action as bulkUpdateAction } from "~/routes/x+/production+/planning.update";
 import { path } from "~/utils/path";
 import type { ProductionPlanningItem } from "../../types";
 import { ProductionPlanningOrderDrawer } from "./ProductionPlanningOrderDrawer";
 
+type PlanningRow = ProductionPlanningItem & {
+  sources?: PlanningSource[];
+};
+
 type ProductionPlanningTableProps = {
-  data: ProductionPlanningItem[];
+  data: PlanningRow[];
   count: number;
   locationId: string;
   periods: { id: string; startDate: string; endDate: string }[];
+  snapshotAt?: string | null;
 };
 
 const ProductionPlanningTable = ({
   data,
   count,
   locationId,
-  periods
+  periods,
+  snapshotAt
 }: ProductionPlanningTableProps) => {
   const permissions = usePermissions();
   const { t } = useLingui();
+  const snapshotIsStale = snapshotAt
+    ? Date.now() - new Date(snapshotAt).getTime() > 24 * 60 * 60 * 1000
+    : false;
 
   const dateFormatter = useDateFormatter({
     month: "short",
     day: "numeric"
+  });
+  const snapshotFormatter = useDateFormatter({
+    dateStyle: "short",
+    timeStyle: "short"
   });
 
   const numberFormatter = useNumberFormatter();
@@ -210,12 +231,12 @@ const ProductionPlanningTable = ({
   }, [data]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: suppressed due to migration
-  const columns = useMemo<ColumnDef<ProductionPlanningItem>[]>(() => {
-    const periodColumns: ColumnDef<ProductionPlanningItem>[] = periods.map(
+  const columns = useMemo<ColumnDef<PlanningRow>[]>(() => {
+    const periodColumns: ColumnDef<PlanningRow>[] = periods.map(
       (period, index) => {
         const isCurrentWeek = index === 0;
         const weekNumber = index + 1;
-        const weekKey = `week${weekNumber}` as keyof ProductionPlanningItem;
+        const weekKey = `week${weekNumber}` as keyof PlanningRow;
         const startDate = parseDate(period.startDate).toDate(
           getLocalTimeZone()
         );
@@ -275,6 +296,42 @@ const ProductionPlanningTable = ({
         ),
         meta: {
           icon: <LuBookMarked />
+        }
+      },
+      {
+        id: "sources",
+        header: "上级单据",
+        cell: ({ row }) => {
+          const sources = row.original.sources ?? [];
+          if (sources.length === 0) {
+            return <Badge variant="secondary">手动</Badge>;
+          }
+          return (
+            <HStack spacing={1} className="flex-wrap">
+              {sources.map((source, index) => (
+                <span
+                  key={`${source.type}:${source.id}`}
+                  className="whitespace-nowrap"
+                >
+                  {index > 0 ? "、" : null}
+                  {source.type === "salesOrder" ? (
+                    <Hyperlink to={path.to.salesOrder(source.id)}>
+                      {source.readableId}
+                    </Hyperlink>
+                  ) : source.type === "job" ? (
+                    <Hyperlink to={path.to.job(source.id)}>
+                      {source.readableId}
+                    </Hyperlink>
+                  ) : (
+                    <Badge variant="secondary">{source.readableId}</Badge>
+                  )}
+                </span>
+              ))}
+            </HStack>
+          );
+        },
+        meta: {
+          icon: <LuGitBranch />
         }
       },
       {
@@ -455,7 +512,7 @@ const ProductionPlanningTable = ({
 
   return (
     <Loading isLoading={isPending}>
-      <Table<ProductionPlanningItem>
+      <Table<PlanningRow>
         count={count}
         columns={columns}
         data={data}
@@ -483,17 +540,27 @@ const ProductionPlanningTable = ({
                     isDisabled={mrpFetcher.state !== "idle"}
                     isLoading={mrpFetcher.state !== "idle"}
                   >
-                    <Trans>Recalculate</Trans>
+                    MRP 预测/刷新
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <Trans>
-                    MRP runs automatically every 3 hours, but you can run it
-                    manually here.
-                  </Trans>
+                  只更新供需预测，不建生产单/采购单；工单完工、采购收货、工单取消后会自动刷新。
                 </TooltipContent>
               </Tooltip>
             </mrpFetcher.Form>
+            <span
+              className={
+                snapshotIsStale
+                  ? "text-xs text-amber-600"
+                  : "text-xs text-muted-foreground"
+              }
+            >
+              {snapshotAt
+                ? `数据截至 ${snapshotFormatter.format(new Date(snapshotAt))}${
+                    snapshotIsStale ? "（可能已过期）" : ""
+                  }`
+                : "尚未运行 MRP 预测"}
+            </span>
           </div>
         }
         renderActions={renderActions}

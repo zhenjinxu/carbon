@@ -166,9 +166,11 @@ const BillOfMaterial = ({
 }: BillOfMaterialProps) => {
   const permissions = usePermissions();
   const { t } = useLingui();
+  // An empty Active/Archived method is not a published BOM yet: let the user
+  // fill the first material instead of dead-locking the section.
   const isReadOnly =
     permissions.can("update", "parts") === false ||
-    makeMethod.status !== "Draft";
+    (makeMethod.status !== "Draft" && initialMaterials.length > 0);
 
   const addItemButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -769,7 +771,7 @@ function MaterialForm({
         <Item
           blacklist={[params.itemId!]}
           name="itemId"
-          label={itemType}
+          label={t`用料`}
           includeInactive
           type={itemType}
           validItemTypes={["Consumable", "Material", "Part"]}

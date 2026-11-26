@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Carbon MRP：从需求到计划的闭环",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": ".archify/dataflow-carbon-mrp-20261116-131500/carbon-mrp.html",
+    "repository": {
+      "url": "https://github.com/zhenjinxu/carbon.git",
+      "provider": "github",
+      "revision": "fbdcafe62ae80a4aec2823ed8b5fdcf6a8dc53d3",
+      "link_mode": "web"
+    }
+  },
+  "stages": [
+    { "label": "① 单据输入" },
+    { "label": "② 归集与库存" },
+    { "label": "③ 净算与展开" },
+    { "label": "④ 计划与建议量" },
+    { "label": "⑤ 执行回写" }
+  ],
+  "nodes": [
+    {
+      "id": "forecast",
+      "type": "database",
+      "label": "需求预测",
+      "sublabel": "demandProjection",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "packages/database/supabase/functions/mrp/index.ts",
+          "line": 122,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "salesLine",
+      "type": "database",
+      "label": "销售订单行",
+      "sublabel": "待发货 · 待开票",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/database/supabase/migrations/20260629120000_recreate-missing-views.sql",
+          "line": 382,
+          "end_line": 405
+        }
+      ]
+    },
+    {
+      "id": "jobIssue",
+      "type": "database",
+      "label": "工单领料",
+      "sublabel": "未发料 jobMaterial",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        {
+          "path": "packages/database/supabase/migrations/20260629120000_recreate-missing-views.sql",
+          "line": 408,
+          "end_line": 437
+        }
+      ]
+    },
+    {
+      "id": "poOpen",
+      "type": "database",
+      "label": "未结采购",
+      "sublabel": "上一轮的 PO",
+      "stage": 0,
+      "row": 3,
+      "sources": [
+        {
+          "path": "packages/database/supabase/migrations/20260629120000_recreate-missing-views.sql",
+          "line": 469,
+          "end_line": 496
+        }
+      ]
+    },
+    {
+      "id": "jobOpen",
+      "type": "database",
+      "label": "未结工单",
+      "sublabel": "上一轮的工单",
+      "stage": 0,
+      "row": 4,
+      "sources": [
+        {
+          "path": "packages/database/supabase/migrations/20260629120000_recreate-missing-views.sql",
+          "line": 440,
+          "end_line": 466
+        }
+      ]
+    },
+    {
+      "id": "demandPool",
+      "type": "database",
+      "label": "需求池",
+      "sublabel": "demandActual + 预测",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/database/supabase/functions/mrp/index.ts",
+          "line": 517,
+          "end_line": 598
+        },
+        {
+          "path": "packages/database/supabase/functions/mrp/index.ts",
+          "line": 653,
+          "end_line": 732
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "库存台账",
+      "sublabel": "itemLedger 汇总",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "packages/database/supabase/functions/mrp/index.ts",
+          "line": 165,
+          "end_line": 181
+        }
+      ]
+    },
+    {
+      "id": "supplyPool",
+      "type": "database",
+      "label": "供给池",
+      "sublabel": "supplyActual",
+      "stage": 1,
+      "row": 3,
+      "sources": [
+        {
+          "path": "packages/database/supabase/functions/mrp/index.ts",
+          "line": 617,
+          "end_line": 651
+        }
+      ]
+    },
+    {
+      "id": "netting",
+      "type": "backend",
+      "label": "滚动净算",
+      "sublabel": "逐周余额减需求",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/database/supabase/functions/lib/mrp-engine.ts",
+          "line": 145,
+          "end_line": 167
+        }
+      ]
+    },
+    {
+      "id": "explode",
+      "type": "backend",
+      "label": "BOM 展开",
+      "sublabel": "LLC 分层 · 前移",
+      "stage": 2,
+      "row": 3,
+      "sources": [
+        {
+          "path": "packages/database/supabase/functions/lib/mrp-engine.ts",
+          "line": 169,
+          "end_line": 220
+        },
+        {
+          "path": "packages/database/supabase/functions/lib/mrp-engine.ts",
+          "line": 76,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "itemBom",
+      "type": "database",
+      "label": "物料与工艺",
+      "sublabel": "methodMaterial",
+      "stage": 2,
+      "row": 4,
+      "sources": [
+        {
+          "path": "packages/database/supabase/functions/mrp/index.ts",
+          "line": 183,
+          "end_line": 210
+        }
+      ]
+    },
+    {
+      "id": "buyPlan",
+      "type": "backend",
+      "label": "采购计划",
+      "sublabel": "采购侧 SQL 函数",
+      "tag": "非 Make",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/database/supabase/migrations/20260324120000_planning-quantity-to-order.sql",
+          "line": 126,
+          "end_line": 130
+        },
+        {
+          "path": "packages/database/supabase/migrations/20260324120000_planning-quantity-to-order.sql",
+          "line": 310,
+          "end_line": 312
+        }
+      ]
+    },
+    {
+      "id": "makePlan",
+      "type": "backend",
+      "label": "生产计划",
+      "sublabel": "生产侧 SQL 函数",
+      "tag": "Make",
+      "stage": 3,
+      "row": 3,
+      "sources": [
+        {
+          "path": "packages/database/supabase/migrations/20260324120000_planning-quantity-to-order.sql",
+          "line": 515,
+          "end_line": 525
+        },
+        {
+          "path": "packages/database/supabase/migrations/20260324120000_planning-quantity-to-order.sql",
+          "line": 672,
+          "end_line": 673
+        }
+      ]
+    },
+    {
+      "id": "poOut",
+      "type": "database",
+      "label": "采购订单",
+      "sublabel": "按供应商合并",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        {
+          "path": "apps/erp/app/routes/x+/purchasing+/planning.update.tsx",
+          "line": 373,
+          "end_line": 430
+        }
+      ]
+    },
+    {
+      "id": "jobOut",
+      "type": "database",
+      "label": "生产工单",
+      "sublabel": "status: Planned",
+      "stage": 4,
+      "row": 3,
+      "sources": [
+        {
+          "path": "apps/erp/app/routes/x+/production+/planning.update.tsx",
+          "line": 157,
+          "end_line": 203
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "forecast-to-demand",
+      "from": "forecast",
+      "to": "demandPool",
+      "label": "预测量"
+    },
+    {
+      "id": "sales-to-demand",
+      "from": "salesLine",
+      "to": "demandPool",
+      "label": "待发数量"
+    },
+    {
+      "id": "issue-to-demand",
+      "from": "jobIssue",
+      "to": "demandPool",
+      "label": "未领数量"
+    },
+    {
+      "id": "po-to-supply",
+      "from": "poOpen",
+      "to": "supplyPool",
+      "label": "未收数量"
+    },
+    {
+      "id": "job-to-supply",
+      "from": "jobOpen",
+      "to": "supplyPool",
+      "label": "未入库数量"
+    },
+    {
+      "id": "demand-to-net",
+      "from": "demandPool",
+      "to": "netting",
+      "label": "毛需求",
+      "variant": "emphasis"
+    },
+    {
+      "id": "supply-to-net",
+      "from": "supplyPool",
+      "to": "netting",
+      "label": "在途 + 在制"
+    },
+    {
+      "id": "stock-to-net",
+      "from": "ledger",
+      "to": "netting",
+      "label": "期初库存"
+    },
+    {
+      "id": "net-to-explode",
+      "from": "netting",
+      "to": "explode",
+      "label": "净需求 → 展开",
+      "variant": "emphasis"
+    },
+    {
+      "id": "explode-to-net",
+      "from": "explode",
+      "to": "netting",
+      "label": "子件需求(前移)",
+      "variant": "dashed"
+    },
+    {
+      "id": "item-to-explode",
+      "from": "itemBom",
+      "to": "explode",
+      "label": "用量 × 层",
+      "variant": "dashed"
+    },
+    {
+      "id": "net-to-buy",
+      "from": "netting",
+      "to": "buyPlan",
+      "label": "非 Make 物料",
+      "variant": "emphasis"
+    },
+    {
+      "id": "net-to-make",
+      "from": "netting",
+      "to": "makePlan",
+      "label": "Make 物料",
+      "variant": "emphasis"
+    },
+    { "id": "buy-to-po", "from": "buyPlan", "to": "poOut", "label": "下单" },
+    {
+      "id": "make-to-job",
+      "from": "makePlan",
+      "to": "jobOut",
+      "label": "建工单"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "净算：先毛需求，再滚动余额",
+      "items": [
+        "键是 地点 × 周 × 物料，地平线 72 周（18×4），过期需求落到第 1 周",
+        "销售按承诺日期入桶；工单领料按 需求日 − 上一层提前期 入桶",
+        "余额从库存台账起算，逐周 +供给 −需求；净需求 = max(0, 毛需求 − 余额)",
+        "供给与需求都取 actual + forecast 之和，所以预测和已确认单据会一起参与净算"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "只有 Make 的父件才展开 BOM",
+      "items": [
+        "按低层码（LLC）逐层推进：父件净算完成才给子件加需求，避免漏算",
+        "子件量 = 用量 × 净需求；按子件提前期前移（周 = ceil(天 / 7)），最早的落在第 1 周",
+        "Buy 不展开，缺口直接体现在采购计划的建议量里",
+        "Buy and Make 按 Buy 处理；MTO + Make 视为随父件内联生产，不单独写需求预测"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "建议量由补货策略决定",
+      "items": [
+        "投影：第 1 周 = 库存 + 供给 − 需求，之后逐周累加前一周投影",
+        "手动 = 不提议；需求驱动 = 累积期末投影低于安全库存才补；固定批量 = 低于再订货点就按批量补；最大库存 = 补到上限",
+        "最后用最小/最大订量、订单倍数与批量向上取整收口",
+        "采购计划取 replenishmentSystem ≠ Make，生产计划只取 Make，两者排掉非库存物料"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "闭环：计划结果变成下一轮输入",
+      "items": [
+        "在生产计划确认 → 建 Planned 工单并写 supplyForecast；采购计划确认 → 建 PO 行并写 supplyForecast",
+        "下一轮 MRP 把未结工单与未结 PO 当供给，把工单领料当需求，计划因此自我收敛",
+        "Inngest 每 3 小时（cron 0 */3 * * *）对全公司跑一次，也可从计划页手动重算",
+        "MTO 单据不进这几个 open 视图，由工单自身的需求计算处理"
+      ]
+    }
+  ]
+}

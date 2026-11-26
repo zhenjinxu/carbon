@@ -8,7 +8,6 @@ import {
   TiptapImage,
   TiptapLink,
   TiptapUnderline,
-  UpdatedImage,
   UploadImagesPlugin
 } from "@carbon/tiptap";
 import { Extension, Node } from "@tiptap/core";
@@ -139,6 +138,13 @@ const tiptapLink = TiptapLink.configure({
 });
 
 const tiptapImage = TiptapImage.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      width: { default: null },
+      height: { default: null }
+    };
+  },
   addProseMirrorPlugins() {
     return [
       UploadImagesPlugin({
@@ -148,12 +154,6 @@ const tiptapImage = TiptapImage.extend({
   }
 }).configure({
   allowBase64: true,
-  HTMLAttributes: {
-    class: cx("rounded-lg border border-muted")
-  }
-});
-
-const updatedImage = UpdatedImage.configure({
   HTMLAttributes: {
     class: cx("rounded-lg border border-muted")
   }
@@ -224,7 +224,6 @@ export const defaultExtensions = [
   placeholder,
   tiptapLink,
   tiptapImage,
-  updatedImage,
   taskList,
   taskItem,
   horizontalRule,

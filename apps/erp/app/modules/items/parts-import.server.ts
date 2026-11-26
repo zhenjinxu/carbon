@@ -10,6 +10,7 @@ import { getDatabaseClient } from "~/services/database.server";
 import { stripSpecialCharacters } from "~/utils/string";
 import {
   buildWholeBomFailures,
+  getKaimidiExpandableEdgeRows,
   type KaimidiBomImportPlan,
   type PartImportRow,
   type WholeBomFailure,
@@ -1020,7 +1021,7 @@ export async function importWholeBomFromPlan({
 
     const itemRows = await tx
       .selectFrom("item")
-      .select(["id", "readableId"])
+      .select(["id", "readableId", "defaultMethodType"])
       .where("companyId", "=", companyId)
       .where("type", "=", "Part")
       .where("revision", "=", "0")
@@ -1028,6 +1029,9 @@ export async function importWholeBomFromPlan({
       .execute();
     const itemIdByCode = new Map(
       itemRows.map((row) => [row.readableId, row.id])
+    );
+    const defaultMethodTypeByCode = new Map(
+      itemRows.map((row) => [row.readableId, row.defaultMethodType])
     );
 
     const partRows = plan.items.flatMap((item) => {
@@ -1170,8 +1174,10 @@ export async function importWholeBomFromPlan({
       const childItemId = itemIdByCode.get(edge.childCode);
       const childItem = itemByCode.get(edge.childCode);
       if (!makeMethodId || !childItemId || !childItem) continue;
+      const childDefaultMethodType =
+        defaultMethodTypeByCode.get(edge.childCode) ?? childItem.methodType;
       const materialMakeMethodId =
-        childItem.methodType === "Make to Order"
+        childDefaultMethodType === "Make to Order"
           ? (methodIdByCode.get(edge.childCode) ?? null)
           : null;
       await tx
@@ -1190,7 +1196,8 @@ export async function importWholeBomFromPlan({
           materialMakeMethodId,
           itemId: childItemId,
           itemType: "Part",
-          methodType: childItem.methodType,
+          methodType:
+            defaultMethodTypeByCode.get(edge.childCode) ?? childItem.methodType,
           sourcingType: "Specified",
           quantity: edge.quantity,
           unitOfMeasureCode: unitCode.code,
@@ -1218,7 +1225,9 @@ export async function importWholeBomFromPlan({
             materialMakeMethodId,
             quantity: edge.quantity,
             order: edge.order,
-            methodType: childItem.methodType,
+            methodType:
+              defaultMethodTypeByCode.get(edge.childCode) ??
+              childItem.methodType,
             updatedBy: userId,
             updatedAt: new Date().toISOString()
           } as never)
@@ -1278,11 +1287,11 @@ export async function importKaimidiBomFromPlan({
       (item) => !existingKeys.has(`${item.code}\u0000${item.revision}`)
     );
 
-    if (newItems.length > 0) {
+    if (plan.items.length > 0) {
       await tx
         .insertInto("item")
         .values(
-          newItems.map((item) => ({
+          plan.items.map((item) => ({
             readableId: item.code,
             revision: item.revision,
             name: item.name,
@@ -1301,13 +1310,26 @@ export async function importKaimidiBomFromPlan({
                 source: "kaimidi-bom",
                 rootCode: item.rootCode,
                 rowNumber: item.rowNumber,
+                attribute: item.attribute,
+                mrpAttribute: item.mrpAttribute,
+                stockQuantity: item.stockQuantity,
+                category: item.category,
                 attributes: item.attributes
               }
             }
           })) as never
         )
         .onConflict((conflict) =>
-          conflict.constraint("item_unique").doNothing()
+          conflict.constraint("item_unique").doUpdateSet({
+            name: sql`excluded."name"`,
+            description: sql`excluded."description"`,
+            replenishmentSystem: sql`excluded."replenishmentSystem"`,
+            defaultMethodType: sql`excluded."defaultMethodType"`,
+            unitOfMeasureCode: sql`excluded."unitOfMeasureCode"`,
+            notes: sql`coalesce("item"."notes", '{}'::jsonb) || excluded."notes"`,
+            updatedBy: userId,
+            updatedAt: new Date().toISOString()
+          } as never)
         )
         .execute();
     }
@@ -1351,6 +1373,10 @@ export async function importKaimidiBomFromPlan({
               rowNumber: item.rowNumber,
               totalQuantity: item.totalQuantity,
               categoryProcess: item.categoryProcess,
+              category: item.category,
+              attribute: item.attribute,
+              mrpAttribute: item.mrpAttribute,
+              stockQuantity: item.stockQuantity,
               attributes: item.attributes
             }
           }
@@ -1478,6 +1504,7 @@ export async function importKaimidiBomFromPlan({
     }
 
     const itemByCode = new Map(plan.items.map((item) => [item.code, item]));
+    const expandableEdgeRows = getKaimidiExpandableEdgeRows(plan.edges);
     for (const edge of plan.edges) {
       const edgeRootCode =
         itemByCode.get(edge.parentCode)?.rootCode ?? plan.rootCode;
@@ -1485,10 +1512,9 @@ export async function importKaimidiBomFromPlan({
       const childItemId = itemIdByCode.get(edge.childCode);
       const childItem = itemByCode.get(edge.childCode);
       if (!makeMethodId || !childItemId || !childItem) continue;
-      // Kaimidi BOM files can reuse the same assembly under multiple parents. Keep
-      // direct BOM rows but avoid recursive method links that can make the details
-      // BOM tree repeat or cycle.
-      const materialMakeMethodId = null;
+      const materialMakeMethodId = expandableEdgeRows.has(edge.rowNumber)
+        ? (methodIdByCode.get(edge.childCode) ?? null)
+        : null;
       await tx
         .insertInto("methodMaterial")
         .values({

@@ -1,20 +1,19 @@
 import { error, success } from "@carbon/auth";
 import { requirePermissions } from "@carbon/auth/auth.server";
+import { getCarbonServiceRole } from "@carbon/auth/client.server";
 import { flash } from "@carbon/auth/session.server";
 import { validator } from "@carbon/form";
-import {
-  getLocalTimeZone,
-  parseDate,
-  startOfWeek,
-  today
-} from "@internationalized/date";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { z } from "zod";
 import { insertStockTransfer } from "~/modules/inventory";
-import { getJob } from "~/modules/production";
-import { getOrCreatePeriods } from "~/modules/shared/shared.server";
-import { path } from "~/utils/path";
+import { getJob, runMRP } from "~/modules/production";
+import { expandJobRequirements } from "~/modules/production/mrp-expansion.server";
+import {
+  checkJobForMrp,
+  isJobFullyCovered,
+  persistMrpCheck
+} from "~/modules/production/mrp-integrity.server";
 
 const jobMaterialsSessionValidator = z.object({
   jobId: z.string(),
@@ -27,7 +26,7 @@ const jobMaterialsSessionValidator = z.object({
           itemId: z.string(), // Actual item ID
           itemReadableId: z.string(),
           description: z.string(),
-          action: z.enum(["order", "transfer"]),
+          action: z.enum(["order", "transfer", "make"]),
           quantity: z.number().optional(),
           requiresSerialTracking: z.boolean(),
           requiresBatchTracking: z.boolean(),
@@ -68,22 +67,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   const { items: sessionItems } = validation.data;
-  const startDate = startOfWeek(today(getLocalTimeZone()), "en-US");
 
-  // Get job information to determine location
-  const [jobResult, itemReplenishments] = await Promise.all([
-    getJob(client, jobId),
-    client
-      .from("itemReplenishment")
-      .select(
-        "itemId, leadTime, lotSize, manufacturingBlocked, purchasingBlocked, preferredSupplierId, requiresConfiguration, scrapPercentage, ...item(replenishmentSystem)"
-      )
-      .in(
-        "itemId",
-        sessionItems.map((item) => item.itemId)
-      )
-      .eq("companyId", companyId)
-  ]);
+  const jobResult = await getJob(client, jobId);
   if (jobResult.error || !jobResult.data) {
     return data(
       { success: false, message: "Failed to get job information" },
@@ -94,13 +79,15 @@ export async function action({ request, params }: ActionFunctionArgs) {
     );
   }
 
-  const itemReplenishmentsMap = new Map(
-    itemReplenishments.data?.map((item) => [item.itemId, item]) ?? []
-  );
-
   const job = jobResult.data;
   const locationId = job.locationId;
-  const jobStartDate = job.startDate;
+
+  if (!job.id) {
+    return data(
+      { success: false, message: "Job not found" },
+      await flash(request, error(null, "Job not found"))
+    );
+  }
 
   if (!locationId) {
     return data(
@@ -112,30 +99,27 @@ export async function action({ request, params }: ActionFunctionArgs) {
     );
   }
 
-  const endDate = jobStartDate
-    ? new Date(String(jobStartDate))
-    : new Date(startDate.add({ weeks: 8 }).toString());
-  const weeksToProject = Math.max(
-    1,
-    Math.ceil(
-      (endDate.getTime() - new Date(startDate.toString()).getTime()) /
-        (7 * 24 * 60 * 60 * 1000)
-    )
-  );
-  const periods = await getOrCreatePeriods(
-    today(getLocalTimeZone()),
-    weeksToProject
-  );
-
   const transferItems = sessionItems.filter(
     (item) => item.action === "transfer"
   );
 
-  const orderItems = sessionItems.filter((item) => item.action === "order");
+  // "make" lines (Make-to-Order children) and "order" lines (buy materials) both
+  // trigger the recursive expansion below.
+  const makeOrOrderItems = sessionItems.filter(
+    (item) => item.action === "order" || item.action === "make"
+  );
 
   let hasTransfer = false;
-  let hasPurchaseOrder = false;
+  let hasPurchaseRequirement = false;
   let hasJobs = false;
+
+  const createdJobLabels: string[] = [];
+  const createdRequirementLabels: string[] = [];
+
+  // Per-item reasons for work that could not be created. They are returned to
+  // the user instead of silently reporting a successful session with nothing in
+  // it.
+  const skipped: string[] = [];
 
   if (transferItems.length > 0) {
     // Process transfer items and build transfer lines first
@@ -144,6 +128,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
     for await (const item of transferItems) {
       if (!item.storageUnitId || !item.quantity || !item.id) {
+        skipped.push(
+          `${item.itemReadableId}: no storage unit or quantity to transfer`
+        );
         continue;
       }
 
@@ -158,10 +145,15 @@ export async function action({ request, params }: ActionFunctionArgs) {
       );
 
       if (sourcesError) {
+        skipped.push(
+          `${item.itemReadableId}: could not check available stock for transfer`
+        );
         continue;
       }
 
-      // Filter out the target storage unit and only include storage units with available quantity
+      // Filter out the target storage unit and only include storage units with
+      // available quantity. A null source is legitimate: it means "stock that is
+      // not in any storage unit" and moving it into a unit is a put-away.
       const validSources =
         availableSources?.filter(
           (source) =>
@@ -171,6 +163,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
         ) || [];
 
       if (validSources.length === 0) {
+        skipped.push(
+          `${item.itemReadableId}: no stock available in another storage unit`
+        );
         continue;
       }
 
@@ -256,339 +251,162 @@ export async function action({ request, params }: ActionFunctionArgs) {
     }
   }
 
-  if (orderItems.length > 0) {
-    // Separate items into make vs buy based on replenishment system
-    // If replenishment system is "Buy and Make", treat as "Buy" (purchase order)
-    const buyItems = orderItems.filter(
-      (item) =>
-        itemReplenishmentsMap.get(item.itemId)?.replenishmentSystem === "Buy" ||
-        itemReplenishmentsMap.get(item.itemId)?.replenishmentSystem ===
-          "Buy and Make"
-    );
+  if (makeOrOrderItems.length > 0) {
+    // Idempotency: when every material is already covered by a child job or
+    // by open purchase/production allocations, Create must not allocate the
+    // same demand again (it would double the purchase quantity).
+    const fullyCovered = await isJobFullyCovered(client, {
+      jobId: job.id,
+      companyId
+    });
+    if (fullyCovered) {
+      const message = "所有物料已由现有工单、采购单或库存覆盖，无需重复创建";
+      return data(
+        { success: true, message, errors: [] },
+        await flash(request, success(message))
+      );
+    }
 
-    const makeItems = orderItems.filter(
-      (item) =>
-        itemReplenishmentsMap.get(item.itemId)?.replenishmentSystem === "Make"
-    );
+    // Pre-flight integrity check: block the run on missing BOM data.
+    const mrpCheck = await checkJobForMrp(client, {
+      jobId: job.id,
+      companyId
+    });
+    const serviceRole = (await getCarbonServiceRole()) as any;
+    const persistedCheck = await persistMrpCheck(serviceRole, {
+      jobId: job.id,
+      companyId,
+      userId,
+      result: mrpCheck
+    });
+    if (mrpCheck.errorCount > 0) {
+      const message = `运算检查未通过：${persistedCheck.message ?? ""}`;
+      return data(
+        {
+          success: false,
+          message,
+          errors: mrpCheck.issues.map(
+            (issue) => `${issue.ruleCode}: ${issue.message}`
+          )
+        },
+        await flash(request, error(null, message))
+      );
+    }
 
-    // Create purchase orders for buy items
-    if (buyItems.length > 0) {
-      // Get supplier information for buy items
-      const supplierParts = await client
-        .from("supplierPart")
-        .select("*")
-        .in(
-          "itemId",
-          buyItems.map((item) => item.itemId)
-        )
-        .eq("companyId", companyId);
+    const company = await client
+      .from("company")
+      .select("companyGroupId")
+      .eq("id", companyId)
+      .single();
 
-      if (supplierParts.error) {
-        console.error(supplierParts.error);
-      } else {
-        // Group items by supplier to create one purchase order per supplier
-        const itemsBySupplier = new Map<
-          string,
-          Array<{
-            item: (typeof buyItems)[0];
-            supplier: any;
-            replenishment: any;
-          }>
-        >();
+    // Recursive MRP explosion: one work order per BOM level, purchase orders
+    // for the leaf materials. The parent keeps its direct children only; a
+    // Make-to-Order child is produced by its own job and its sub-assembly is
+    // moved out of the parent so the same demand is not counted twice.
+    const expansion = await expandJobRequirements(client, {
+      jobId: job.id,
+      companyId,
+      companyGroupId: company.data?.companyGroupId ?? "",
+      userId,
+      locationId
+    });
 
-        // First pass: assign suppliers to each item
-        for (const item of buyItems) {
-          const replenishment = itemReplenishmentsMap.get(item.itemId);
-
-          // Find preferred supplier or first available supplier
-          const itemSupplierParts =
-            supplierParts.data?.filter((sp) => sp.itemId === item.itemId) || [];
-
-          let selectedSupplier = null;
-
-          // First try to find preferred supplier
-          if (replenishment?.preferredSupplierId) {
-            selectedSupplier = itemSupplierParts.find(
-              (sp) => sp.supplierId === replenishment.preferredSupplierId
-            );
-          }
-
-          // If no preferred supplier found, take the first one
-          if (!selectedSupplier && itemSupplierParts.length > 0) {
-            selectedSupplier = itemSupplierParts[0];
-          }
-
-          if (!selectedSupplier) {
-            console.error(
-              `[Purchase Orders] No supplier found for item ${item.itemId}`
-            );
-            continue;
-          }
-
-          // Group by supplier
-          if (!itemsBySupplier.has(selectedSupplier.supplierId)) {
-            itemsBySupplier.set(selectedSupplier.supplierId, []);
-          }
-          itemsBySupplier.get(selectedSupplier.supplierId)!.push({
-            item,
-            supplier: selectedSupplier,
-            replenishment
-          });
-        }
-
-        // Build purchase planning payload - one planning item per actual item
-        const purchasePlanningItems = [];
-
-        // Helper function to find period ID
-        const findPeriodId = (dueDate: string) => {
-          const dueDateParsed = parseDate(dueDate);
-          const period = periods?.find((p) => {
-            const startDate = parseDate(p.startDate);
-            const endDate = parseDate(p.endDate);
-            return dueDateParsed >= startDate && dueDateParsed <= endDate;
-          });
-
-          if (!period) {
-            if (periods && periods.length > 0) {
-              const firstPeriod = periods[0];
-              const lastPeriod = periods[periods.length - 1];
-              const firstStartDate = parseDate(firstPeriod.startDate);
-              const lastEndDate = parseDate(lastPeriod.endDate);
-
-              if (dueDateParsed < firstStartDate) {
-                return firstPeriod.id;
-              } else if (dueDateParsed > lastEndDate) {
-                return lastPeriod.id;
-              }
-            }
-            return periods?.[0]?.id || "";
-          }
-
-          return period.id;
-        };
-
-        for (const [supplierId, supplierItems] of itemsBySupplier.entries()) {
-          // Create one planning item per actual item
-          for (const { item, supplier, replenishment } of supplierItems) {
-            // Calculate dates: due date = job start date, start date = due date - lead time
-            const jobStartDateParsed = jobStartDate
-              ? parseDate(jobStartDate)
-              : today(getLocalTimeZone());
-            const leadTime = replenishment?.leadTime || 0;
-            const purchaseOrderDueDate = jobStartDateParsed.toString();
-            const purchaseOrderStartDate = jobStartDateParsed
-              .subtract({ days: leadTime })
-              .toString();
-
-            const periodId = findPeriodId(purchaseOrderDueDate);
-
-            const orders = [
-              {
-                quantity: Math.max(item.quantity || 0, 1),
-                dueDate: purchaseOrderDueDate,
-                startDate: purchaseOrderStartDate,
-                periodId: periodId,
-                supplierId: supplierId,
-                unitPrice: supplier.unitPrice || 0,
-                unitOfMeasureCode: supplier.supplierUnitOfMeasureCode || "EA",
-                description: item.description
-              }
-            ];
-
-            purchasePlanningItems.push({
-              id: item.itemId,
-              orders
-            });
-          }
-        }
-
-        if (purchasePlanningItems.length > 0) {
-          const purchasePlanningPayload = {
-            action: "order" as const,
-            items: purchasePlanningItems,
-            locationId
-          };
-
-          const purchasePlanningUrl = `${new URL(request.url).origin}${
-            path.to.bulkUpdatePurchasingPlanning
-          }`;
-
-          const result = await fetch(purchasePlanningUrl, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: request.headers.get("Authorization") || "",
-              Cookie: request.headers.get("Cookie") || ""
-            },
-            body: JSON.stringify(purchasePlanningPayload)
-          });
-
-          if (result.ok) {
-            const responseData = await result.json();
-
-            if (responseData?.success) {
-              hasPurchaseOrder = true;
-            } else {
-              console.error(
-                `[Purchase Orders] API returned success: false`,
-                responseData
-              );
-            }
-          } else {
-            const errorText = await result.text();
-            console.error(`[Purchase Orders] API call failed:`, {
-              status: result.status,
-              statusText: result.statusText,
-              error: errorText
-            });
-          }
-        }
+    // The expansion writes jobs and purchase orders, but the planning snapshot
+    // is written by the forecast MRP. Refresh it here so the planning pages do
+    // not stay on the pre-expansion snapshot.
+    if (
+      expansion.createdJobs.length > 0 ||
+      expansion.purchaseRequirements.length > 0
+    ) {
+      try {
+        await runMRP(serviceRole, {
+          type: "location",
+          id: locationId,
+          companyId,
+          userId
+        });
+      } catch (mrpError) {
+        console.error(
+          "Failed to refresh MRP forecasts after job expansion",
+          mrpError
+        );
       }
     }
 
-    // Create jobs for make items
-    if (makeItems.length > 0) {
-      const productionPlanningUrl = `${new URL(request.url).origin}${
-        path.to.bulkUpdateProductionPlanning
-      }`;
-
-      // Build production planning payload with lot size chunking
-      const productionPlanningItems = makeItems.map((item) => {
-        const replenishment = itemReplenishmentsMap.get(item.itemId);
-        const lotSize = replenishment?.lotSize ?? 0;
-        const requiredQuantity = item.quantity || 0;
-
-        // Calculate orders based on lot size chunking
-        const orders = [];
-
-        // Calculate dates: due date = job start date, start date = due date - lead time
-        const jobStartDateParsed = jobStartDate
-          ? parseDate(jobStartDate)
-          : today(getLocalTimeZone());
-        const leadTime = replenishment?.leadTime || 0;
-        const productionOrderDueDate = jobStartDateParsed.toString();
-        const productionOrderStartDate = jobStartDateParsed
-          .subtract({ days: leadTime })
-          .toString();
-
-        // Find the correct period based on the production order due date
-        const findPeriodId = (dueDate: string) => {
-          const dueDateParsed = parseDate(dueDate);
-          const period = periods?.find((p) => {
-            const startDate = parseDate(p.startDate);
-            const endDate = parseDate(p.endDate);
-            return dueDateParsed >= startDate && dueDateParsed <= endDate;
-          });
-
-          // If no matching period found, use the first period if due date is before it,
-          // or the last period if due date is after all periods
-          if (!period) {
-            if (periods && periods.length > 0) {
-              const firstPeriod = periods[0];
-              const lastPeriod = periods[periods.length - 1];
-              const firstStartDate = parseDate(firstPeriod.startDate);
-              const lastEndDate = parseDate(lastPeriod.endDate);
-
-              if (dueDateParsed < firstStartDate) {
-                return firstPeriod.id;
-              } else if (dueDateParsed > lastEndDate) {
-                return lastPeriod.id;
-              }
-            }
-            return periods?.[0]?.id || "";
-          }
-
-          return period.id;
-        };
-
-        const periodId = findPeriodId(productionOrderDueDate);
-
-        if (lotSize === 0) {
-          // If lot size is 0, order the exact required quantity
-          const orderQuantity = Math.max(requiredQuantity, 1); // At least 1 if no quantity specified
-          orders.push({
-            quantity: orderQuantity,
-            dueDate: productionOrderDueDate,
-            startDate: productionOrderStartDate,
-            isASAP: startDate.compare(today(getLocalTimeZone())) < 0,
-            periodId: periodId
-          });
-        } else {
-          // If lot size > 0, use lot size chunking
-          if (requiredQuantity <= 0) {
-            // If no quantity required, create one order with lot size
-            orders.push({
-              quantity: lotSize,
-              dueDate: productionOrderDueDate,
-              startDate: productionOrderStartDate,
-              isASAP: false,
-              periodId: periodId
-            });
-          } else if (requiredQuantity <= lotSize) {
-            // If required quantity is less than or equal to lot size, order the lot size
-            orders.push({
-              quantity: lotSize,
-              dueDate: productionOrderDueDate,
-              startDate: productionOrderStartDate,
-              isASAP: false,
-              periodId: periodId
-            });
-          } else {
-            // If required quantity is greater than lot size, create multiple orders
-            const numberOfOrders = Math.ceil(requiredQuantity / lotSize);
-            for (let i = 0; i < numberOfOrders; i++) {
-              orders.push({
-                quantity: lotSize,
-                dueDate: productionOrderDueDate,
-                startDate: productionOrderStartDate,
-                isASAP: false,
-                periodId: periodId
-              });
-            }
-          }
-        }
-
-        return {
-          id: item.itemId,
-          orders
-        };
-      });
-
-      const productionPlanningPayload = {
-        action: "order" as const,
-        items: productionPlanningItems,
-        locationId
-      };
-
-      const result = await fetch(productionPlanningUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: request.headers.get("Authorization") || "",
-          Cookie: request.headers.get("Cookie") || ""
-        },
-        body: JSON.stringify(productionPlanningPayload)
-      });
-
-      const data = await result.json();
-      if (data?.success) {
-        hasJobs = true;
+    if (expansion.createdJobs.length > 0) {
+      hasJobs = true;
+      for (const createdJob of expansion.createdJobs) {
+        createdJobLabels.push(
+          `${createdJob.jobId} ${createdJob.itemReadableId} x ${createdJob.quantity}`
+        );
       }
+    }
+
+    if (expansion.purchaseRequirements.length > 0) {
+      hasPurchaseRequirement = true;
+      createdRequirementLabels.push(...expansion.purchaseRequirements);
+    }
+
+    if (expansion.skipped.length > 0) {
+      skipped.push(...expansion.skipped);
     }
   }
 
-  const createdItems = [];
+  const createdItems: string[] = [];
   if (hasTransfer) createdItems.push("stock transfer");
-  if (hasPurchaseOrder) createdItems.push("purchase order(s)");
-  if (hasJobs) createdItems.push("job(s)");
+  if (hasPurchaseRequirement)
+    createdItems.push(
+      `${createdRequirementLabels.length} purchase requirement(s)`
+    );
+  if (hasJobs) createdItems.push(`${createdJobLabels.length} job(s)`);
+
+  const skippedDetails = skipped.slice(0, 3).join("; ");
+  const skippedSuffix =
+    skipped.length > 3
+      ? `${skippedDetails} and ${skipped.length - 3} more`
+      : skippedDetails;
+  const visibleSkipped = skipped.slice(0, 50);
+
+  // Never report success when nothing was created: the Actions panel is the
+  // only feedback the user gets, and a "successful" empty session hides items
+  // that could not be ordered (for example a buy item without a supplier).
+  if (createdItems.length === 0) {
+    if (skipped.length > 0) {
+      const message = `Nothing was created. ${skippedSuffix}`;
+      console.error(`[Job Materials Session] ${message}`);
+      return data(
+        { success: false, message, errors: visibleSkipped },
+        await flash(request, error(null, message))
+      );
+    }
+
+    // Nothing new was needed (the jobs / purchase orders already exist).
+    // Treat it as a completed action so the Actions panel clears instead of
+    // staying open and inviting another click.
+    const message = "相关生产单/采购单已存在，无需重复创建";
+    return data(
+      { success: true, message, errors: [] },
+      await flash(request, success(message))
+    );
+  }
 
   const successMessage =
-    createdItems.length > 0
-      ? `Successfully created ${createdItems.join(", ")}`
-      : "Session processed successfully, but without any transfers or orders";
+    skipped.length > 0
+      ? `Successfully created ${createdItems.join(
+          ", "
+        )}. Skipped ${skipped.length} item(s): ${skippedSuffix}`
+      : `Successfully created ${createdItems.join(", ")}`;
+  const flashSuccessMessage =
+    successMessage.length > 700
+      ? `${successMessage.slice(0, 700)}…`
+      : successMessage;
 
   return data(
-    { success: true, message: successMessage },
-    await flash(request, success(successMessage))
+    {
+      success: true,
+      message: flashSuccessMessage,
+      errors: skipped.length > 0 ? visibleSkipped : undefined
+    },
+    await flash(request, success(flashSuccessMessage))
   );
 }

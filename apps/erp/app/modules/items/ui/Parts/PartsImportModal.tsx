@@ -232,7 +232,7 @@ export function PartsImportModal({
               )}
               <p className="text-sm text-muted-foreground">
                 {isKaimidiBom
-                  ? "The workbook must contain 级号, Code, Ver, KMACODE, 名称, Matl, 本级数, 总数, WT and Category-process columns."
+                  ? "Supports the old template (级号、Code、Ver、KMACODE、名称、Matl、本级数、总数、WT、Category-process) and the new template (级号、图号、库存数量、属性、Ver、KMACODE、名称、Matl、本级数、总数、WT、Category)."
                   : isWholeBom
                     ? "The BOM workbook must contain 层级, 图号/ERP编码, 名称 and 部件内数量 columns. Select the folder that contains PDF drawings; PDF names are matched to BOM 图号/ERP编码 or 名称."
                     : "The workbook must contain the 物料 and 说明 columns."}

@@ -101,6 +101,20 @@ const Item = ({
 }: ItemSelectProps) => {
   const { t } = useLingui();
   const translateItemType = useTranslatedItemType();
+  // The visible field label follows the caller's label when it is a real
+  // caption (e.g. "用料"); enum labels are still translated like before.
+  const enumLabel =
+    label === "Item" ||
+    label === "Part" ||
+    label === "Material" ||
+    label === "Tool" ||
+    label === "Consumable"
+      ? label
+      : null;
+  const displayLabel = enumLabel
+    ? translateItemType(enumLabel)
+    : (label ??
+      translateItemType(type as "Consumable" | "Material" | "Part" | "Tool"));
   const [items] = useItems();
 
   const options = useMemo(() => {
@@ -110,7 +124,16 @@ const Item = ({
         // @ts-expect-error
         if (validItemTypes && !validItemTypes.includes(item.type)) return false;
 
-        if (type !== "Item" && type !== item.type) return false;
+        // `validItemTypes` is an explicit allow-list: it may include types
+        // other than the current `type` (e.g. a Part BOM line adding a
+        // Material), so do not filter those out.
+        if (
+          type !== "Item" &&
+          type !== item.type &&
+          !(validItemTypes ?? []).includes(item.type as MethodItemType)
+        ) {
+          return false;
+        }
 
         // Filter by active status
         // Filter by active status
@@ -198,7 +221,7 @@ const Item = ({
             isOptional={resolvedIsOptional}
             onConfigure={onConfigure}
           >
-            {translateItemType(type)}
+            {displayLabel}
           </FormLabel>
         )}
         <input

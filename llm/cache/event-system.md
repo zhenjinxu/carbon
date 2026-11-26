@@ -1,8 +1,14 @@
 # Event System
 
+> **更正（2026-11-16，对照 HEAD `fbdcafe` 源码）**
+>
+> - 异步执行层已经是 **Inngest**，不再是 Trigger.dev：客户端 `new Inngest({ id: "carbon" })` 在 `packages/lib/src/inngest/client.ts`，函数清单在 `packages/jobs/src/inngest/index.ts`，通过 `apps/erp/app/routes/api+/inngest.ts` 以 serve 模式挂在 `/api/inngest`（调度与重试在 Inngest 云端，函数体在 ERP 容器内执行）。
+> - 代码里的 `trigger(...)` 只是兼容层：`packages/lib/src/trigger.ts` 把原 Trigger.dev 的任务 ID 映射为 `carbon/*` Inngest 事件名。
+> - 下文「Trigger.dev Tasks」及各任务路径描述的是迁移前实现，定位信息可能已失效；数据库触发器和 PGMQ 部分仍有效。
+
 ## Overview
 
-The Event System is Carbon's async event processing infrastructure built on PostgreSQL triggers, PGMQ (PostgreSQL Message Queue), and Trigger.dev. It enables reactive workflows triggered by database changes without blocking write operations.
+The Event System is Carbon's async event processing infrastructure built on PostgreSQL triggers, PGMQ (PostgreSQL Message Queue), and Inngest (originally Trigger.dev). It enables reactive workflows triggered by database changes without blocking write operations.
 
 ## Architecture
 

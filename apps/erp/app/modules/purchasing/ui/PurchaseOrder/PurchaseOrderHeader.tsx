@@ -551,8 +551,9 @@ const PurchaseOrderHeader = () => {
                 }
                 leftIcon={<LuCircleStop />}
                 variant="secondary"
+                title={t`Close this purchase order. Open MRP allocations will be released.`}
               >
-                <Trans>Cancel</Trans>
+                <Trans>Close Purchase Order</Trans>
               </Button>
             </statusFetcher.Form>
             <IconButton

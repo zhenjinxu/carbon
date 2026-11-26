@@ -1,4 +1,5 @@
 import {
+  Badge,
   Button,
   Combobox,
   DropdownMenuContent,
@@ -10,6 +11,7 @@ import {
   Loading,
   PulsingDot,
   Status,
+  Switch,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -35,11 +37,13 @@ import {
   LuCirclePlay,
   LuClock,
   LuContainer,
+  LuGitBranch,
   LuPackage,
   LuSquareChartGantt
 } from "react-icons/lu";
 import { Link, useFetcher } from "react-router";
 import {
+  Hyperlink,
   ItemThumbnail,
   MethodItemTypeIcon,
   SupplierAvatar,
@@ -58,6 +62,7 @@ import {
   getReorderPolicyDescription,
   ItemReorderPolicy
 } from "~/modules/items/ui/Item/ItemReorderPolicy";
+import type { PlanningSource } from "~/modules/shared";
 import type { action as mrpAction } from "~/routes/api+/mrp";
 import type { action as bulkUpdateAction } from "~/routes/x+/purchasing+/planning.update";
 import { useItems } from "~/stores";
@@ -67,21 +72,43 @@ import type { PlannedOrder } from "../../purchasing.models";
 import type { PurchasingPlanningItem } from "../../types";
 import { PurchasingPlanningOrderDrawer } from "./PurchasingPlanningOrderDrawer";
 
+type PlanningRow = PurchasingPlanningItem & {
+  sources?: PlanningSource[];
+};
+
 type PlanningTableProps = {
-  data: PurchasingPlanningItem[];
+  data: PlanningRow[];
   count: number;
   locationId: string;
   periods: { id: string; startDate: string; endDate: string }[];
+  snapshotAt?: string | null;
 };
 
 const PlanningTable = memo(
-  ({ data, count, locationId, periods }: PlanningTableProps) => {
+  ({ data, count, locationId, periods, snapshotAt }: PlanningTableProps) => {
     const { t } = useLingui();
     const permissions = usePermissions();
+    const snapshotIsStale = snapshotAt
+      ? Date.now() - new Date(snapshotAt).getTime() > 24 * 60 * 60 * 1000
+      : false;
+    const [showOnlyActionable, setShowOnlyActionable] = useState(true);
+
+    const actionableRows = useMemo(
+      () =>
+        showOnlyActionable
+          ? data.filter((row) => Number(row.quantityToOrder ?? 0) > 0)
+          : data,
+      [data, showOnlyActionable]
+    );
+    const hiddenCount = data.length - actionableRows.length;
 
     const dateFormatter = useDateFormatter({
       month: "short",
       day: "numeric"
+    });
+    const snapshotFormatter = useDateFormatter({
+      dateStyle: "short",
+      timeStyle: "short"
     });
 
     const numberFormatter = useNumberFormatter();
@@ -192,81 +219,12 @@ const PlanningTable = memo(
     }, [data]);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: suppressed due to migration
-    const onBulkUpdate = useCallback(
-      (selectedRows: typeof data, action: "order") => {
-        // Filter out rows without suppliers and track them for error reporting
-        const rowsWithoutSuppliers = selectedRows.filter(
-          (row) => row.id && !suppliersMap[row.id]
-        );
-        const rowsWithSuppliers = selectedRows.filter(
-          (row) => row.id && suppliersMap[row.id]
-        );
-
-        if (rowsWithoutSuppliers.length > 0) {
-          toast.error(
-            `Cannot place order - ${rowsWithoutSuppliers.length} item(s) have no supplier associated`
-          );
-        }
-
-        if (rowsWithSuppliers.length === 0) {
-          return;
-        }
-
-        const payload = {
-          locationId,
-          items: rowsWithSuppliers
-            .filter((row) => row.id)
-            .map((row) => {
-              // Prefer user-edited orders (from the drawer) when present,
-              // otherwise fall back to the auto-computed planned orders so
-              // bulk submit works for items the user never opened.
-              const sourceOrders =
-                ordersMap[row.id!] && ordersMap[row.id!]!.length > 0
-                  ? ordersMap[row.id!]!
-                  : (ordersByItemId.get(row.id!) ?? []);
-              const ordersWithPeriods = sourceOrders.map((order) => {
-                const supplierId = suppliersMap[row.id!] ?? order.supplierId;
-                if (
-                  !order.dueDate ||
-                  parseDate(order.dueDate) < parseDate(periods[0].startDate)
-                ) {
-                  return {
-                    ...order,
-                    supplierId,
-                    periodId: periods[0].id
-                  };
-                }
-
-                const period = periods.find((p) => {
-                  const dueDate = parseDate(order.dueDate!);
-                  const startDate = parseDate(p.startDate);
-                  const endDate = parseDate(p.endDate);
-                  return dueDate >= startDate && dueDate <= endDate;
-                });
-
-                return {
-                  ...order,
-                  supplierId,
-                  periodId: period?.id ?? periods[periods.length - 1].id
-                };
-              });
-
-              return {
-                id: row.id,
-                orders: ordersWithPeriods
-              };
-            }),
-          action: action
-        };
-        bulkUpdateFetcher.submit(payload, {
-          method: "post",
-          action: path.to.bulkUpdatePurchasingPlanning,
-          encType: "application/json"
-        });
-      },
-
-      [bulkUpdateFetcher, locationId, ordersMap, ordersByItemId, suppliersMap]
-    );
+    const onBulkUpdate = useCallback(() => {
+      // Direct bulk ordering from planning is retired. Buyers must work
+      // through purchase requirements so quantities can be split across
+      // suppliers and claimed atomically.
+      window.location.assign(path.to.purchaseRequirements);
+    }, []);
 
     const [selectedItem, setSelectedItem] =
       useState<PurchasingPlanningItem | null>(null);
@@ -305,12 +263,12 @@ const PlanningTable = memo(
     }, [data]);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: suppressed due to migration
-    const columns = useMemo<ColumnDef<PurchasingPlanningItem>[]>(() => {
-      const periodColumns: ColumnDef<PurchasingPlanningItem>[] = periods.map(
+    const columns = useMemo<ColumnDef<PlanningRow>[]>(() => {
+      const periodColumns: ColumnDef<PlanningRow>[] = periods.map(
         (period, index) => {
           const isCurrentWeek = index === 0;
           const weekNumber = index + 1;
-          const weekKey = `week${weekNumber}` as keyof PurchasingPlanningItem;
+          const weekKey = `week${weekNumber}` as keyof PlanningRow;
           const startDate = parseDate(period.startDate).toDate(
             getLocalTimeZone()
           );
@@ -371,6 +329,42 @@ const PlanningTable = memo(
           ),
           meta: {
             icon: <LuBookMarked />
+          }
+        },
+        {
+          id: "sources",
+          header: "上级单据",
+          cell: ({ row }) => {
+            const sources = row.original.sources ?? [];
+            if (sources.length === 0) {
+              return <Badge variant="secondary">手动</Badge>;
+            }
+            return (
+              <HStack spacing={1} className="flex-wrap">
+                {sources.map((source, index) => (
+                  <span
+                    key={`${source.type}:${source.id}`}
+                    className="whitespace-nowrap"
+                  >
+                    {index > 0 ? "、" : null}
+                    {source.type === "salesOrder" ? (
+                      <Hyperlink to={path.to.salesOrder(source.id)}>
+                        {source.readableId}
+                      </Hyperlink>
+                    ) : source.type === "job" ? (
+                      <Hyperlink to={path.to.job(source.id)}>
+                        {source.readableId}
+                      </Hyperlink>
+                    ) : (
+                      <Badge variant="secondary">{source.readableId}</Badge>
+                    )}
+                  </span>
+                ))}
+              </HStack>
+            );
+          },
+          meta: {
+            icon: <LuGitBranch />
           }
         },
         {
@@ -511,6 +505,29 @@ const PlanningTable = memo(
           id: "Order",
           header: "",
           cell: ({ row }) => {
+            const isBlocked = row.original.purchasingBlocked;
+            const qtyToOrder = Number(row.original.quantityToOrder ?? 0);
+
+            if (isBlocked) {
+              return (
+                <div className="flex justify-end">
+                  <Button variant="secondary" isDisabled>
+                    Blocked
+                  </Button>
+                </div>
+              );
+            }
+
+            if (qtyToOrder <= 0) {
+              return (
+                <div className="flex justify-end">
+                  <Button variant="secondary" isDisabled>
+                    已覆盖
+                  </Button>
+                </div>
+              );
+            }
+
             const orders = row.original.id
               ? (ordersByItemId.get(row.original.id) ?? [])
               : [];
@@ -519,21 +536,18 @@ const PlanningTable = memo(
                 acc + (order.quantity - (order.existingQuantity ?? 0)),
               0
             );
-            const isBlocked = row.original.purchasingBlocked;
             const hasOrders = orders.length > 0 && orderQuantity > 0;
             return (
               <div className="flex justify-end">
                 <Button
                   variant="secondary"
                   leftIcon={hasOrders ? undefined : <LuCircleCheck />}
-                  isDisabled={isDisabled || isBlocked}
+                  isDisabled={isDisabled}
                   onClick={() => {
                     setSelectedItem(row.original);
                   }}
                 >
-                  {isBlocked ? (
-                    "Blocked"
-                  ) : hasOrders ? (
+                  {hasOrders ? (
                     <HStack>
                       <PulsingDot />
                       <span>Order {orderQuantity}</span>
@@ -559,18 +573,18 @@ const PlanningTable = memo(
     ]);
 
     const renderActions = useCallback(
-      (selectedRows: typeof data) => {
+      (_selectedRows: typeof data) => {
         return (
           <DropdownMenuContent align="end" className="min-w-[200px]">
             <DropdownMenuLabel>Update</DropdownMenuLabel>
             <DropdownMenuSeparator />
 
             <DropdownMenuItem
-              onSelect={() => onBulkUpdate(selectedRows, "order")}
+              onSelect={() => onBulkUpdate()}
               disabled={bulkUpdateFetcher.state !== "idle"}
             >
               <DropdownMenuIcon icon={<LuSquareChartGantt />} />
-              <Trans>Order Parts</Trans>
+              <Trans>Purchase Requirements</Trans>
             </DropdownMenuItem>
           </DropdownMenuContent>
         );
@@ -590,10 +604,10 @@ const PlanningTable = memo(
 
     return (
       <Loading isLoading={isPending}>
-        <Table<PurchasingPlanningItem>
-          count={count}
+        <Table<PlanningRow>
+          count={showOnlyActionable ? actionableRows.length : count}
           columns={columns}
-          data={data}
+          data={actionableRows}
           defaultColumnVisibility={defaultColumnVisibility}
           defaultColumnPinning={defaultColumnPinning}
           primaryAction={
@@ -607,6 +621,11 @@ const PlanningTable = memo(
                   window.location.href = getLocationPath(selected);
                 }}
               />
+              <Button asChild size="sm" variant="secondary">
+                <Link to={path.to.purchaseRequirements}>
+                  <Trans>Purchase Requirements</Trans>
+                </Link>
+              </Button>
               <mrpFetcher.Form
                 method="post"
                 action={path.to.api.mrp(locationId)}
@@ -620,15 +639,37 @@ const PlanningTable = memo(
                       isDisabled={mrpFetcher.state !== "idle"}
                       isLoading={mrpFetcher.state !== "idle"}
                     >
-                      <Trans>Recalculate</Trans>
+                      MRP 预测/刷新
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    MRP runs automatically every 3 hours, but you can run it
-                    manually here.
+                    只更新供需预测，不建采购单；工单完工、采购收货、工单取消后会自动刷新。
                   </TooltipContent>
                 </Tooltip>
               </mrpFetcher.Form>
+              <span
+                className={
+                  snapshotIsStale
+                    ? "text-xs text-amber-600"
+                    : "text-xs text-muted-foreground"
+                }
+              >
+                {snapshotAt
+                  ? `数据截至 ${snapshotFormatter.format(new Date(snapshotAt))}${
+                      snapshotIsStale ? "（可能已过期）" : ""
+                    }`
+                  : "尚未运行 MRP 预测"}
+              </span>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Switch
+                  checked={showOnlyActionable}
+                  onCheckedChange={setShowOnlyActionable}
+                />
+                仅显示需采购
+                {showOnlyActionable && hiddenCount > 0
+                  ? `（已隐藏 ${hiddenCount} 条已覆盖需求）`
+                  : ""}
+              </label>
             </div>
           }
           renderActions={renderActions}

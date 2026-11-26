@@ -32,6 +32,10 @@ import {
 import { KyselyDatabase } from "../lib/postgres/index.ts";
 import { importTypeScript } from "../lib/sandbox.ee.ts";
 import { getStorageUnitId } from "../lib/storage-units.ts";
+import {
+    getDiscreteUnitOfMeasureCodes,
+    roundRequirementUp,
+} from "../lib/units.ts";
 import { toTiptapDoc } from "../shared/tiptap.ts";
 import {
     getNextRevisionSequence,
@@ -470,6 +474,10 @@ serve(async (req: Request) => {
           // - jobMakeMethod
           // - jobMakeMethodOperation
           // - jobMakeMethodMaterial
+          // Countable units (pieces) round up, continuous units (kg, m) keep
+          // their decimals so 2.2 kg stays 2.2 kg.
+          const discreteUnitOfMeasureCodes =
+            await getDiscreteUnitOfMeasureCodes(trx);
           async function traverseMethod(
             node: MethodTreeItem,
             parentJobMakeMethodId: string | null,
@@ -510,7 +518,11 @@ serve(async (req: Request) => {
             // - scrapQuantity = targetQuantity * scrapRate (the extra needed for scrap)
             // - totalForChildren = target + scrap (passed to children for cascade)
             const nodeScrapQuantity = targetQuantity * nodeScrapPercentage;
-            const totalWithScrap = Math.ceil(targetQuantity + nodeScrapQuantity);
+            const totalWithScrap = roundRequirementUp(
+              targetQuantity + nodeScrapQuantity,
+              node.data.unitOfMeasureCode,
+              discreteUnitOfMeasureCodes
+            );
 
             // For Make: estimatedQuantity is the good quantity (without scrap)
             // For Buy/Pick: estimatedQuantity includes scrap since that's what we procure
@@ -534,7 +546,14 @@ serve(async (req: Request) => {
               .select(
                 "*, methodOperationTool(*), methodOperationParameter(*), methodOperationStep(*)"
               )
-              .eq("makeMethodId", node.data.materialMakeMethodId);
+              .eq(
+                "makeMethodId",
+                await resolveComponentMakeMethodId(
+                  client,
+                  node.data.itemId,
+                  node.data.materialMakeMethodId
+                )
+              );
 
             let jobOperationsInserts: Database["public"]["Tables"]["jobOperation"]["Insert"][] =
               [];
@@ -885,8 +904,10 @@ serve(async (req: Request) => {
               const childTargetQuantity = totalQuantityForChildren * quantity;
               // scrapQuantity = portion attributable to scrap
               const childScrapQuantity = childTargetQuantity * itemScrapPercentage;
-              const childTotalWithScrap = Math.ceil(
-                childTargetQuantity + childScrapQuantity
+              const childTotalWithScrap = roundRequirementUp(
+                childTargetQuantity + childScrapQuantity,
+                unitOfMeasureCode,
+                discreteUnitOfMeasureCodes
               );
               // For Make: estimatedQuantity is the good quantity (without scrap)
               // For Buy/Pick: estimatedQuantity includes scrap since that's what we procure
@@ -1196,6 +1217,11 @@ serve(async (req: Request) => {
               .execute(),
           ]);
 
+          // Countable units (pieces) round up, continuous units (kg, m) keep
+          // their decimals so 2.2 kg stays 2.2 kg.
+          const discreteUnitOfMeasureCodes =
+            await getDiscreteUnitOfMeasureCodes(trx);
+
           // traverse method tree and create:
           // - jobMakeMethod
           // - jobMakeMethodOperation
@@ -1224,7 +1250,11 @@ serve(async (req: Request) => {
             // - For Make parts: estimatedQuantity = targetQuantity (good quantity, NOT including scrap)
             // - For Buy/Pick parts: estimatedQuantity = target + scrap (what we need to procure)
             const nodeScrapQuantity = targetQuantity * nodeScrapPercentage;
-            const totalWithScrap = Math.ceil(targetQuantity + nodeScrapQuantity);
+            const totalWithScrap = roundRequirementUp(
+              targetQuantity + nodeScrapQuantity,
+              node.data.unitOfMeasureCode,
+              discreteUnitOfMeasureCodes
+            );
             const estimatedQuantity =
               node.data.methodType === "Make to Order" ? targetQuantity : totalWithScrap;
             const operationQuantity = totalWithScrap;
@@ -1235,7 +1265,14 @@ serve(async (req: Request) => {
               .select(
                 "*, methodOperationTool(*), methodOperationParameter(*), methodOperationStep(*)"
               )
-              .eq("makeMethodId", node.data.materialMakeMethodId);
+              .eq(
+                "makeMethodId",
+                await resolveComponentMakeMethodId(
+                  client,
+                  node.data.itemId,
+                  node.data.materialMakeMethodId
+                )
+              );
 
             const jobOperationsInserts =
               relatedOperations?.data?.map((op) => ({
@@ -1396,8 +1433,10 @@ serve(async (req: Request) => {
                 totalQuantityForChildren * (child.data.quantity ?? 1);
               const childScrapQuantity =
                 childTargetQuantity * itemScrapPercentage;
-              const childTotalWithScrap = Math.ceil(
-                childTargetQuantity + childScrapQuantity
+              const childTotalWithScrap = roundRequirementUp(
+                childTargetQuantity + childScrapQuantity,
+                child.data.unitOfMeasureCode,
+                discreteUnitOfMeasureCodes
               );
               // For Make: estimatedQuantity is the good quantity (without scrap)
               // For Buy/Pick: estimatedQuantity includes scrap since that's what we procure
@@ -1741,7 +1780,14 @@ serve(async (req: Request) => {
               .select(
                 "*, methodOperationTool(*), methodOperationParameter(*), methodOperationStep(*)"
               )
-              .eq("makeMethodId", node.data.materialMakeMethodId);
+              .eq(
+                "makeMethodId",
+                await resolveComponentMakeMethodId(
+                  client,
+                  node.data.itemId,
+                  node.data.materialMakeMethodId
+                )
+              );
 
             let quoteOperationsInserts: Database["public"]["Tables"]["quoteOperation"]["Insert"][] =
               [];
@@ -2379,7 +2425,14 @@ serve(async (req: Request) => {
               .select(
                 "*, methodOperationTool(*), methodOperationParameter(*), methodOperationStep(*)"
               )
-              .eq("makeMethodId", node.data.materialMakeMethodId);
+              .eq(
+                "makeMethodId",
+                await resolveComponentMakeMethodId(
+                  client,
+                  node.data.itemId,
+                  node.data.materialMakeMethodId
+                )
+              );
 
             const quoteOperationInserts =
               relatedOperations?.data?.map((op) => ({
@@ -4244,6 +4297,11 @@ serve(async (req: Request) => {
               : Promise.resolve(),
           ]);
 
+          // Countable units (pieces) round up, continuous units (kg, m) keep
+          // their decimals so 2.2 kg stays 2.2 kg.
+          const discreteUnitOfMeasureCodes =
+            await getDiscreteUnitOfMeasureCodes(trx);
+
           await traverseQuoteMethod(
             quoteMethodTree,
             async (node: QuoteMethodTreeItem) => {
@@ -4270,8 +4328,10 @@ serve(async (req: Request) => {
                   node.data.methodType === "Make to Order"
                     ? rootTarget * rootScrapPercentage
                     : 0;
-                const rootTotalWithScrap = Math.ceil(
-                  rootTarget + rootScrapQuantity
+                const rootTotalWithScrap = roundRequirementUp(
+                  rootTarget + rootScrapQuantity,
+                  node.data.unitOfMeasureCode,
+                  discreteUnitOfMeasureCodes
                 );
                 // For Make: estimatedQuantity is good quantity (without scrap)
                 // For Buy/Pick: estimatedQuantity = total (but scrap is 0, so same as target)
@@ -4319,8 +4379,10 @@ serve(async (req: Request) => {
                   child.data.methodType === "Make to Order"
                     ? childTargetQuantity * itemScrapPercentage
                     : 0;
-                const childTotalWithScrap = Math.ceil(
-                  childTargetQuantity + childScrapQuantity
+                const childTotalWithScrap = roundRequirementUp(
+                  childTargetQuantity + childScrapQuantity,
+                  child.data.unitOfMeasureCode,
+                  discreteUnitOfMeasureCodes
                 );
                 // For Make: estimatedQuantity is good quantity (without scrap)
                 // For Buy/Pick: estimatedQuantity = total (but scrap is 0, so same as target)
@@ -5392,6 +5454,39 @@ export function getMethodTreeArray(
   return client.rpc("get_method_tree", {
     uid: makeMethodId,
   });
+}
+
+/**
+ * A Make-to-Order BOM row should point at the component's make method through
+ * `methodMaterial.materialMakeMethodId`, but imported rows can carry NULL (the
+ * U8 import only set it when the component had its own U8 BOM). Copying the
+ * component's routing must not depend on that link: resolve the component's
+ * usable make method the same way the job-material interceptor does
+ * (`activeMakeMethods`, which prefers Active and includes Draft), otherwise the
+ * job silently ends up with a make method shell and no operations.
+ */
+async function resolveComponentMakeMethodId(
+  client: SupabaseClient<Database>,
+  componentItemId: string,
+  makeMethodId: string | null | undefined
+): Promise<string | null> {
+  if (makeMethodId) return makeMethodId;
+
+  const { data, error } = await client
+    .from("activeMakeMethods")
+    .select("id")
+    .eq("itemId", componentItemId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[get-method] failed to resolve component make method", {
+      componentItemId,
+      error,
+    });
+    return null;
+  }
+
+  return data?.id ?? null;
 }
 
 function getMethodTreeArrayToTree(items: Method[]): MethodTreeItem[] {

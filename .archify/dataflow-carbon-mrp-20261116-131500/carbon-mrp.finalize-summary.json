@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Object\\carbon\\.archify\\dataflow-carbon-mrp-20261116-131500\\candidate.json",
+    "sha256": "f76260cc7cadd5436a063c80eff6f96b617c6d571b8657144c53f2b0d8c11d2e",
+    "bytes": 9884
+  },
+  "artifact": {
+    "path": "D:\\Object\\carbon\\.archify\\dataflow-carbon-mrp-20261116-131500\\carbon-mrp.html",
+    "sha256": "4159742ac3b3141917ebc5809e521dafb2b10155afc865aa3b222293b544af71",
+    "bytes": 858014
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Object\\carbon\\.archify\\dataflow-carbon-mrp-20261116-131500\\carbon-mrp.finalize.json",
+    "summaryReceipt": "D:\\Object\\carbon\\.archify\\dataflow-carbon-mrp-20261116-131500\\carbon-mrp.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Object\\carbon\\.archify\\dataflow-carbon-mrp-20261116-131500\\carbon-mrp.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5635,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "demand-to-net",
+            "from": "demandPool",
+            "to": "netting",
+            "label": "毛需求",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 4,
+          "stretch": 1.271
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

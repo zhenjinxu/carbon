@@ -150,12 +150,12 @@ The deployment system supports multi-tenant deployments by:
 
 Both apps have identical health check endpoints at `/health`:
 
-**Features**:
-- 5-second timeout protection
-- Lightweight database connectivity check (queries `attributeDataType` table with limit 1)
-- Returns JSON response with status, timestamp, and response time
-- Returns 200 OK on success, 500 on error
-- Used by ECS for container health checks
+**Features (current code at HEAD `fbdcafe`)**:
+- Returns a static JSON payload `{"status":"ok","timestamp":...}` with `Cache-Control: no-store`
+- Does **not** touch the database, so it is a liveness probe rather than a readiness check
+- Returns 200 OK; used by ECS/ALB target group health checks
+
+**Previous behavior** (commit `14de78719`, no longer in the code): 5-second timeout protection plus a database connectivity check querying `attributeDataType` with `limit(1).single()`.
 
 **Recent Changes** (commit `14de78719`):
 - Added timeout protection to prevent health checks from hanging

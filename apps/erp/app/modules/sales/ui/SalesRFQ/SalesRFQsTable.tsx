@@ -40,7 +40,7 @@ const SalesRFQsTable = memo(({ data, count }: SalesRFQsTableProps) => {
   const { t } = useLingui();
   const permissions = usePermissions();
   const navigate = useNavigate();
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateTime } = useDateFormatter();
 
   const [selectedSalesRFQ, setSelectedSalesRFQ] = useState<SalesRFQ | null>(
     null
@@ -183,7 +183,7 @@ const SalesRFQsTable = memo(({ data, count }: SalesRFQsTableProps) => {
       {
         accessorKey: "createdAt",
         header: t`Created At`,
-        cell: (item) => formatDate(item.getValue<string>()),
+        cell: (item) => formatDateTime(item.getValue<string>()),
         meta: {
           icon: <LuCalendar />
         }
@@ -216,7 +216,7 @@ const SalesRFQsTable = memo(({ data, count }: SalesRFQsTableProps) => {
     ];
 
     return [...defaultColumns, ...customColumns];
-  }, [customers, people, customColumns, t, formatDate]);
+  }, [customers, people, customColumns, t, formatDate, formatDateTime]);
 
   const renderContextMenu = useMemo(() => {
     return (row: SalesRFQ) => (
@@ -250,7 +250,6 @@ const SalesRFQsTable = memo(({ data, count }: SalesRFQsTableProps) => {
           left: ["rfqId"]
         }}
         defaultColumnVisibility={{
-          createdAt: false,
           updatedAt: false,
           updatedBy: false
         }}

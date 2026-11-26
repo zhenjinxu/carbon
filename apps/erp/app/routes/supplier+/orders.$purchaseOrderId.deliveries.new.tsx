@@ -22,6 +22,7 @@ import {
   createSupplierPortalDeliveryNote,
   getSupplierPortalPurchaseOrder,
   getSupplierPortalPurchaseOrderLines,
+  getUnitNamesByCode,
   requireSupplierAccount
 } from "~/modules/purchasing/supplier-portal.server";
 import { getDatabaseClient } from "~/services/database.server";
@@ -77,9 +78,16 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         line.outstandingPurchaseQuantity > 0
     );
 
+  const unitNames = await getUnitNamesByCode(
+    client,
+    companyId,
+    deliverableLines.map((line) => line.purchaseUnitOfMeasureCode)
+  );
+
   return {
     purchaseOrder: purchaseOrder.data,
-    lines: deliverableLines
+    lines: deliverableLines,
+    unitNames
   };
 }
 
@@ -147,7 +155,9 @@ function formatNumber(value: number | null | undefined) {
 }
 
 export default function SupplierPortalNewDeliveryRoute() {
-  const { purchaseOrder, lines } = useLoaderData<typeof loader>();
+  const { purchaseOrder, lines, unitNames } = useLoaderData<typeof loader>();
+  const formatUnit = (code: string | null | undefined) =>
+    code ? (unitNames[code] ?? code) : "EA";
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state !== "idle";
@@ -281,11 +291,11 @@ export default function SupplierPortalNewDeliveryRoute() {
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">
                           {formatNumber(line.orderedQuantity)}{" "}
-                          {line.purchaseUnitOfMeasureCode || "EA"}
+                          {formatUnit(line.purchaseUnitOfMeasureCode)}
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">
                           {formatNumber(line.shippedQuantity)}{" "}
-                          {line.purchaseUnitOfMeasureCode || "EA"}
+                          {formatUnit(line.purchaseUnitOfMeasureCode)}
                         </td>
                         <td className="px-4 py-3 text-right">
                           <input

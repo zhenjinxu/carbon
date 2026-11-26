@@ -114,6 +114,7 @@ export const path = {
     jobs: `${x}/jobs`,
     issue: `${x}/issue`,
     issueTrackedEntity: `${x}/issue-tracked-entity`,
+    unissue: `${x}/unissue`,
     qualityIssueNew: `${x}/quality-issue/new`,
     location: `${x}/location`,
     manualPrint: `${x}/print`,

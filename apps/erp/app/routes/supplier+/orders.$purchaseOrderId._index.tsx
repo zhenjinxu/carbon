@@ -48,9 +48,29 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     throw new Response("Failed to load purchase order lines", { status: 500 });
   }
 
+  const unitCodes = Array.from(
+    new Set(
+      (lines.data ?? [])
+        .map((line) => line.purchaseUnitOfMeasureCode)
+        .filter((code): code is string => Boolean(code))
+    )
+  );
+  const unitNames: Record<string, string> = {};
+  if (unitCodes.length > 0) {
+    const units = await client
+      .from("unitOfMeasure")
+      .select("code, name")
+      .eq("companyId", companyId)
+      .in("code", unitCodes);
+    for (const unit of units.data ?? []) {
+      if (unit.code && unit.name) unitNames[unit.code] = unit.name;
+    }
+  }
+
   return {
     purchaseOrder: purchaseOrder.data,
-    lines: lines.data ?? []
+    lines: lines.data ?? [],
+    unitNames
   };
 }
 
@@ -121,7 +141,7 @@ function getOutstandingQuantity(line: {
 }
 
 export default function SupplierPortalOrderDetailRoute() {
-  const { purchaseOrder, lines } = useLoaderData<typeof loader>();
+  const { purchaseOrder, lines, unitNames } = useLoaderData<typeof loader>();
   const subtotal = lines.reduce(
     (total, line) => total + getLineQuantity(line) * getLineUnitPrice(line),
     0
@@ -259,7 +279,10 @@ export default function SupplierPortalOrderDetailRoute() {
                           <Info
                             label="订购数量"
                             value={`${formatNumber(quantity)} ${
-                              line.purchaseUnitOfMeasureCode ?? ""
+                              line.purchaseUnitOfMeasureCode
+                                ? (unitNames[line.purchaseUnitOfMeasureCode] ??
+                                  line.purchaseUnitOfMeasureCode)
+                                : ""
                             }`}
                           />
                           <Info
@@ -273,7 +296,10 @@ export default function SupplierPortalOrderDetailRoute() {
                           <Info
                             label="未完成"
                             value={`${formatNumber(outstanding)} ${
-                              line.purchaseUnitOfMeasureCode ?? ""
+                              line.purchaseUnitOfMeasureCode
+                                ? (unitNames[line.purchaseUnitOfMeasureCode] ??
+                                  line.purchaseUnitOfMeasureCode)
+                                : ""
                             }`}
                           />
                           <Info

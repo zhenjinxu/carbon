@@ -93,8 +93,7 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "prepaymentAccount",
         label: msg`Prepayments`,
-        description:
-          msg`Account for advance payments made before goods or services are received`,
+        description: msg`Account for advance payments made before goods or services are received`,
         accountType: "balance",
         badgeType: "Asset"
       }
@@ -122,8 +121,7 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "inventoryShippedNotInvoicedAccount",
         label: msg`Inventory Shipped Not Invoiced`,
-        description:
-          msg`Accrual for inventory shipped but not yet invoiced to customer`,
+        description: msg`Accrual for inventory shipped but not yet invoiced to customer`,
         accountType: "balance",
         badgeType: "Asset"
       }
@@ -151,8 +149,7 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "accumulatedDepreciationAccount",
         label: msg`Accumulated Depreciation`,
-        description:
-          msg`Contra-asset account for total depreciation of fixed assets`,
+        description: msg`Contra-asset account for total depreciation of fixed assets`,
         accountType: "balance",
         badgeType: "Asset"
       },
@@ -169,8 +166,7 @@ const categoryGroups: CategoryGroup[] = [
   {
     id: "payables",
     title: msg`Accounts Payable`,
-    description:
-      msg`Configure default accounts for vendor and supplier transactions`,
+    description: msg`Configure default accounts for vendor and supplier transactions`,
     fields: [
       {
         name: "payablesAccount",
@@ -182,8 +178,35 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "goodsReceivedNotInvoicedAccount",
         label: msg`GR/IR Clearing`,
-        description:
-          msg`Clearing account for goods received / invoice received matching`,
+        description: msg`Clearing account for goods received / invoice received matching`,
+        accountType: "balance",
+        badgeType: "Liability"
+      }
+    ]
+  },
+  {
+    id: "contracts",
+    title: msg`Contracts & Retention`,
+    description: msg`Default accounts for project billing, advances and retention`,
+    fields: [
+      {
+        name: "contractAssetAccountId",
+        label: msg`Contract Asset`,
+        description: msg`Asset for revenue recognized before it is billed`,
+        accountType: "balance",
+        badgeType: "Asset"
+      },
+      {
+        name: "retentionReceivableAccountId",
+        label: msg`Retention Receivable`,
+        description: msg`Receivable for customer retention withheld until acceptance`,
+        accountType: "balance",
+        badgeType: "Asset"
+      },
+      {
+        name: "customerPrepaymentAccountId",
+        label: msg`Customer Prepayments / Contract Liability`,
+        description: msg`Liability for customer advances and billing before revenue is earned`,
         accountType: "balance",
         badgeType: "Liability"
       }
@@ -218,8 +241,7 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "deferredTaxLiabilityAccountId",
         label: msg`Deferred Tax Liability`,
-        description:
-          msg`Liability account for deferred taxes from accelerated depreciation`,
+        description: msg`Liability account for deferred taxes from accelerated depreciation`,
         accountType: "balance",
         badgeType: "Liability"
       }
@@ -241,8 +263,7 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "currencyTranslationAccount",
         label: msg`Currency Translation`,
-        description:
-          msg`Equity account for currency translation adjustments (CTA)`,
+        description: msg`Equity account for currency translation adjustments (CTA)`,
         accountType: "balance",
         badgeType: "Equity"
       }
@@ -286,16 +307,21 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "indirectCostAccount",
         label: msg`Indirect Materials & Services`,
-        description:
-          msg`Expense account for non-inventory purchases (services, supplies)`,
+        description: msg`Expense account for non-inventory purchases (services, supplies)`,
+        accountType: "income",
+        badgeType: "Expense"
+      },
+      {
+        name: "scrapAccountId",
+        label: msg`Scrap & Rework`,
+        description: msg`Expense account for scrapped material and rework`,
         accountType: "income",
         badgeType: "Expense"
       },
       {
         name: "laborAbsorptionAccount",
         label: msg`Labor & Machine Absorption`,
-        description:
-          msg`Credit account when labor/machine time is absorbed into WIP`,
+        description: msg`Credit account when labor/machine time is absorbed into WIP`,
         accountType: "income",
         badgeType: "Expense"
       },
@@ -316,32 +342,28 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "materialVarianceAccount",
         label: msg`Material Usage Variance`,
-        description:
-          msg`Variance between actual and standard BOM component consumption`,
+        description: msg`Variance between actual and standard BOM component consumption`,
         accountType: "income",
         badgeType: "Expense"
       },
       {
         name: "laborAndMachineVarianceAccount",
         label: msg`Labor & Machine Variance`,
-        description:
-          msg`Variance between actual and standard routing hours and rates`,
+        description: msg`Variance between actual and standard routing hours and rates`,
         accountType: "income",
         badgeType: "Expense"
       },
       {
         name: "overheadVarianceAccount",
         label: msg`Overhead Variance`,
-        description:
-          msg`Variance between applied and actual manufacturing overhead`,
+        description: msg`Variance between applied and actual manufacturing overhead`,
         accountType: "income",
         badgeType: "Expense"
       },
       {
         name: "lotSizeVarianceAccount",
         label: msg`Lot Size Variance`,
-        description:
-          msg`Fixed cost amortization variance when batch size differs from standard`,
+        description: msg`Fixed cost amortization variance when batch size differs from standard`,
         accountType: "income",
         badgeType: "Expense"
       },
@@ -418,8 +440,7 @@ const categoryGroups: CategoryGroup[] = [
       {
         name: "deferredTaxExpenseAccountId",
         label: msg`Deferred Tax Expense`,
-        description:
-          msg`Expense account for deferred tax adjustments on depreciation`,
+        description: msg`Expense account for deferred tax adjustments on depreciation`,
         accountType: "income",
         badgeType: "Expense"
       }

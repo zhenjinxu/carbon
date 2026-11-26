@@ -4,6 +4,7 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
+  Badge,
   Button,
   Copy,
   DropdownMenu,
@@ -37,9 +38,11 @@ import {
   today
 } from "@internationalized/date";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import {
+  LuArchive,
+  LuArchiveRestore,
   LuCheckCheck,
   LuChevronDown,
   LuCircleCheck,
@@ -56,6 +59,7 @@ import {
   LuPanelRight,
   LuQrCode,
   LuSettings,
+  LuShieldCheck,
   LuShoppingCart,
   LuSquareSigma,
   LuTable,
@@ -128,6 +132,22 @@ const JobHeader = () => {
   const routeData = useRouteData<{ job: Job }>(path.to.job(jobId));
 
   const statusFetcher = useFetcher<{}>();
+  const archiveFetcher = useFetcher<{}>();
+  const mrpCheckFetcher = useFetcher<{
+    ok: boolean;
+    status: string;
+    message: string;
+    issues: Array<{
+      severity: string;
+      ruleCode: string;
+      message: string;
+    }>;
+  }>();
+  const [mrpCheckOpen, setMrpCheckOpen] = useState(false);
+  useEffect(() => {
+    if (mrpCheckFetcher.data) setMrpCheckOpen(true);
+  }, [mrpCheckFetcher.data]);
+  const mrpCheckStatus = (routeData?.job as any)?.mrpCheckStatus;
   const status = routeData?.job?.status;
 
   const getOptionFromPath = (jobId: string) => {
@@ -171,6 +191,19 @@ const JobHeader = () => {
           <Link to={path.to.jobDetails(jobId)}>
             <Heading size="h4" className="flex items-center gap-2">
               <span>{routeData?.job?.jobId}</span>
+              {mrpCheckStatus && mrpCheckStatus !== "NotChecked" && (
+                <Badge
+                  variant={
+                    mrpCheckStatus === "Failed"
+                      ? "red"
+                      : mrpCheckStatus === "Warning"
+                        ? "yellow"
+                        : "green"
+                  }
+                >
+                  运算检查 {mrpCheckStatus}
+                </Badge>
+              )}
             </Heading>
           </Link>
           <Copy text={routeData?.job?.jobId ?? ""} />
@@ -186,6 +219,38 @@ const JobHeader = () => {
             <DropdownMenuContent>
               {auditLogTrigger}
               <DropdownMenuSeparator />
+              <DropdownMenuItem
+                disabled={
+                  archiveFetcher.state !== "idle" ||
+                  !permissions.can("update", "production") ||
+                  (!(routeData?.job as any)?.archivedAt &&
+                    !["Completed", "Closed"].includes(
+                      routeData?.job?.status ?? ""
+                    ))
+                }
+                onClick={() => {
+                  archiveFetcher.submit(
+                    {},
+                    {
+                      method: "post",
+                      action: (routeData?.job as any)?.archivedAt
+                        ? path.to.jobUnarchive(jobId)
+                        : path.to.jobArchive(jobId)
+                    }
+                  );
+                }}
+              >
+                <DropdownMenuIcon
+                  icon={
+                    (routeData?.job as any)?.archivedAt ? (
+                      <LuArchiveRestore />
+                    ) : (
+                      <LuArchive />
+                    )
+                  }
+                />
+                {(routeData?.job as any)?.archivedAt ? "取消归档" : "归档"}
+              </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={
                   !["Cancelled", "Completed"].includes(
@@ -227,6 +292,9 @@ const JobHeader = () => {
             </DropdownMenuContent>
           </DropdownMenu>
           <JobStatus status={routeData?.job?.status} />
+          {(routeData?.job as any)?.archivedAt && (
+            <Badge variant="secondary">ARCHIVED</Badge>
+          )}
           {["Draft", "Planned", "In Progress", "Ready", "Paused"].includes(
             routeData?.job?.status ?? ""
           ) && (
@@ -348,6 +416,24 @@ const JobHeader = () => {
             </statusFetcher.Form>
           )}
 
+          <mrpCheckFetcher.Form
+            method="post"
+            action={path.to.jobMrpCheck(jobId)}
+          >
+            <Button
+              type="submit"
+              variant="secondary"
+              leftIcon={<LuShieldCheck />}
+              isLoading={mrpCheckFetcher.state !== "idle"}
+              isDisabled={
+                mrpCheckFetcher.state !== "idle" ||
+                !permissions.can("update", "production")
+              }
+            >
+              运算检查
+            </Button>
+          </mrpCheckFetcher.Form>
+
           <SplitButton
             onClick={releaseModal.onOpen}
             isLoading={
@@ -418,6 +504,54 @@ const JobHeader = () => {
           />
         </HStack>
       </div>
+      {mrpCheckOpen && mrpCheckFetcher.data && (
+        <Modal open onOpenChange={setMrpCheckOpen}>
+          <ModalContent size="medium">
+            <ModalHeader>
+              <ModalTitle>运算检查 {jobId}</ModalTitle>
+            </ModalHeader>
+            <ModalBody>
+              <VStack spacing={2}>
+                <p className="text-sm">
+                  {mrpCheckFetcher.data.status === "Failed"
+                    ? "检查未通过，MRP 展开/建单（Create / Release）已被阻断："
+                    : mrpCheckFetcher.data.status === "Warning"
+                      ? "检查通过，但有以下提示："
+                      : "检查通过：未发现阻断性问题。"}
+                </p>
+                {mrpCheckFetcher.data.issues?.length === 0 ? null : (
+                  <ul className="text-sm space-y-1">
+                    {mrpCheckFetcher.data.issues.map((issue, index) => (
+                      <li
+                        key={`${issue.ruleCode}-${index}`}
+                        className={
+                          issue.severity === "Error"
+                            ? "text-red-600"
+                            : "text-amber-600"
+                        }
+                      >
+                        <span className="font-mono text-xs mr-2">
+                          {issue.ruleCode}
+                        </span>
+                        {issue.message}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </VStack>
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                variant="secondary"
+                onClick={() => setMrpCheckOpen(false)}
+              >
+                关闭
+              </Button>
+            </ModalFooter>
+          </ModalContent>
+        </Modal>
+      )}
+
       {releaseModal.isOpen && (
         <JobStartModal
           job={routeData?.job}
@@ -947,9 +1081,15 @@ function JobCompleteModal({
     string | undefined
   >(undefined);
 
-  const [quantityComplete, setQuantityComplete] = useState<number>(
-    job?.quantityComplete ?? 0
+  const remainingQuantity = Math.max(
+    (job?.quantity ?? 0) - (job?.quantityComplete ?? 0),
+    0
   );
+  const [quantityComplete, setQuantityComplete] =
+    useState<number>(remainingQuantity);
+  const [completionConfirmed, setCompletionConfirmed] = useState(false);
+  const [completionReason, setCompletionReason] = useState("");
+  const quantityMismatch = quantityComplete !== (job?.quantity ?? 0);
   const [hasTrackedQuantity, setHasTrackedQuantity] = useState<boolean>(false);
 
   // Leftover handling state
@@ -1059,7 +1199,7 @@ function JobCompleteModal({
             validator={jobCompleteValidator}
             onSubmit={onClose}
             defaultValues={{
-              quantityComplete: job.quantity ?? 0,
+              quantityComplete: remainingQuantity,
               salesOrderId: job.salesOrderId ?? undefined,
               salesOrderLineId: job.salesOrderLineId ?? undefined,
               locationId: job.locationId ?? undefined,
@@ -1125,6 +1265,52 @@ function JobCompleteModal({
                       : undefined
                   }
                 />
+
+                {quantityMismatch && (
+                  <VStack spacing={3} className="w-full">
+                    <Alert>
+                      <LuTriangleAlert />
+                      <AlertTitle>完工数量与工单数量不一致</AlertTitle>
+                      <AlertDescription>
+                        工单数量 {job.quantity}，本次完工数量 {quantityComplete}
+                        。 请确认差异，并填写未按工单数量完成的原因。
+                      </AlertDescription>
+                    </Alert>
+                    <label className="flex items-start gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        name="completionConfirmed"
+                        value="true"
+                        checked={completionConfirmed}
+                        onChange={(event) =>
+                          setCompletionConfirmed(event.target.checked)
+                        }
+                        className="mt-0.5 size-4"
+                      />
+                      <span>我确认按本次完工数量提交</span>
+                    </label>
+                    <div className="flex w-full flex-col gap-1">
+                      <label
+                        htmlFor="completionReason"
+                        className="text-sm font-medium"
+                      >
+                        完工差异说明
+                      </label>
+                      <textarea
+                        id="completionReason"
+                        name="completionReason"
+                        value={completionReason}
+                        onChange={(event) =>
+                          setCompletionReason(event.target.value)
+                        }
+                        required
+                        rows={3}
+                        placeholder="请说明为什么没有按工单数量完成，例如：报废、短装、客户取消、分批完工等"
+                        className="min-h-[80px] w-full rounded-md border bg-background px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </VStack>
+                )}
 
                 {hasLeftover && (
                   <>
@@ -1264,7 +1450,14 @@ function JobCompleteModal({
                 <Trans>Cancel</Trans>
               </Button>
 
-              <Button type="submit" isDisabled={hasLeftover && !leftoverAction}>
+              <Button
+                type="submit"
+                isDisabled={
+                  (hasLeftover && !leftoverAction) ||
+                  (quantityMismatch &&
+                    (!completionConfirmed || !completionReason.trim()))
+                }
+              >
                 <Trans>Complete Job</Trans>
               </Button>
             </ModalFooter>

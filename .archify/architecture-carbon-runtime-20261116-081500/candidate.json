@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Carbon ERP 线上运行时",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-carbon-runtime-20261116-081500/carbon-erp-runtime.html",
+    "repository": {
+      "url": "https://github.com/zhenjinxu/carbon.git",
+      "provider": "github",
+      "revision": "fbdcafe62ae80a4aec2823ed8b5fdcf6a8dc53d3",
+      "link_mode": "web"
+    }
+  },
+  "components": [
+    {
+      "id": "users",
+      "type": "external",
+      "icon": "person",
+      "label": "浏览器",
+      "sublabel": "操作员 / 供应商",
+      "pos": [40, 200],
+      "size": [130, 64]
+    },
+    {
+      "id": "alb",
+      "type": "cloud",
+      "label": "ALB",
+      "sublabel": "443 / 80 → 3000",
+      "pos": [260, 200],
+      "size": [140, 64],
+      "sources": [{ "path": "sst.config.ts", "line": 23, "end_line": 37 }]
+    },
+    {
+      "id": "erp",
+      "type": "backend",
+      "label": "ERP 服务",
+      "sublabel": "React Router SSR :3000",
+      "tag": "ECS Fargate",
+      "pos": [480, 200],
+      "size": [160, 64],
+      "sources": [
+        { "path": "sst.config.ts", "line": 19, "end_line": 45 },
+        { "path": "apps/erp/package.json", "line": 173 }
+      ]
+    },
+    {
+      "id": "supabaseApi",
+      "type": "cloud",
+      "label": "Supabase API",
+      "sublabel": "PostgREST · GoTrue · Storage",
+      "pos": [730, 200],
+      "size": [190, 64],
+      "sources": [
+        {
+          "path": "packages/auth/src/lib/supabase/client.ts",
+          "line": 12,
+          "end_line": 15
+        },
+        {
+          "path": "packages/auth/src/lib/supabase/client.ts",
+          "line": 50,
+          "end_line": 74
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "RLS 多租户",
+      "pos": [990, 200],
+      "size": [150, 64],
+      "sources": [
+        {
+          "path": "packages/database/supabase/migrations/20260701000001_service_role_bypass_rls.sql",
+          "line": 1,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "database",
+      "label": "对象存储",
+      "sublabel": "private / public 桶",
+      "pos": [735, 370],
+      "size": [180, 60],
+      "sources": [
+        {
+          "path": "apps/erp/app/routes/api+/storage.upload.ts",
+          "line": 41,
+          "end_line": 54
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "权限缓存 · 登录限流",
+      "tag": "ioredis",
+      "pos": [480, 30],
+      "size": [160, 60],
+      "sources": [
+        { "path": "packages/kv/src/client.ts", "line": 8, "end_line": 24 },
+        {
+          "path": "packages/auth/src/services/users.server.ts",
+          "line": 41,
+          "end_line": 68
+        },
+        {
+          "path": "apps/erp/app/routes/_public+/login.tsx",
+          "line": 121,
+          "end_line": 129
+        }
+      ]
+    },
+    {
+      "id": "inngest",
+      "type": "messagebus",
+      "label": "Inngest",
+      "sublabel": "回调 /api/inngest 执行步骤",
+      "pos": [480, 370],
+      "size": [160, 60],
+      "sources": [
+        {
+          "path": "apps/erp/app/routes/api+/inngest.ts",
+          "line": 17,
+          "end_line": 27
+        },
+        { "path": "packages/lib/src/inngest/client.ts", "line": 7 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS · ECS 集群 CarbonCluster",
+      "wraps": ["alb", "erp"]
+    },
+    {
+      "kind": "region",
+      "label": "Supabase 托管项目",
+      "wraps": ["supabaseApi", "postgres", "storage"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "browser-https",
+      "from": "users",
+      "to": "alb",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    { "id": "alb-forward", "from": "alb", "to": "erp" },
+    { "id": "erp-rest", "from": "erp", "to": "supabaseApi", "label": "REST" },
+    {
+      "id": "postgrest-sql",
+      "from": "supabaseApi",
+      "to": "postgres",
+      "label": "SQL"
+    },
+    {
+      "id": "storage-io",
+      "from": "supabaseApi",
+      "to": "storage",
+      "label": "对象读写"
+    },
+    {
+      "id": "permission-cache",
+      "from": "erp",
+      "to": "redis",
+      "label": "权限 / 限流",
+      "variant": "dashed"
+    },
+    {
+      "id": "emit-event",
+      "from": "erp",
+      "to": "inngest",
+      "label": "发送事件",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "入口与弹性",
+      "items": [
+        "ALB 把 443/80 转到容器 3000，健康检查打 /health（静态 JSON，不查库）",
+        "每个服务 2 vCPU / 4 GB，1–10 任务，CPU 70% 或内存 80% 触发扩容",
+        "限流 1000 请求/IP 的 WAF ACL 已在 sst.config.ts 创建，但注释写明需手工关联到负载均衡器",
+        "sst.config.ts 只部署 ERP 与 MES；MES 是同一 VPC/集群里的第二个 ECS 服务，共用同一 Supabase"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "身份与数据边界",
+      "items": [
+        "会话是 httpOnly cookie（name=carbon），用 SESSION_SECRET 签名，令牌临近过期才刷新",
+        "浏览器只拿 anon key，service role 只在服务端使用",
+        "请求走 PostgREST + RLS 做多租户隔离；service_role 通过 BYPASSRLS 绕过 RLS，供服务端后台任务使用"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "异步与扩展点",
+      "items": [
+        "Inngest 为 serve 模式：/api/inngest 暴露函数清单，调度与重试在云端，函数体在 ERP 容器里执行",
+        "Redis 同时承担权限缓存与登录/验证码的滑动窗口限流",
+        "外部集成通过 ERP 内的路由接入：Stripe、Xero、Jira、Slack、Onshape 的 webhook 与 OAuth 回调"
+      ]
+    }
+  ]
+}

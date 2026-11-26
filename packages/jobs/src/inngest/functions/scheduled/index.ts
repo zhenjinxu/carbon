@@ -1,6 +1,7 @@
 export { auditArchiveFunction } from "./audit-archive";
 export { cleanupFunction } from "./cleanup";
 export { dispatchFunction } from "./dispatch";
+export { jobArchiveFunction } from "./job-archive";
 export { mrpFunction } from "./mrp";
 export { notificationDigestFunction } from "./notification-digest";
 export { notificationPurgeFunction } from "./notification-purge";

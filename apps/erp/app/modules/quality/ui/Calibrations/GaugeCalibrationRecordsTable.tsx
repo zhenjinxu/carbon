@@ -50,7 +50,6 @@ type GaugeCalibrationRecordsTableProps = {
 
 const defaultColumnVisibility = {
   gaugeTypeId: false,
-  createdAt: false,
   updatedAt: false,
   updatedBy: false,
   temperature: false,
@@ -63,7 +62,7 @@ const GaugeCalibrationRecordsTable = memo(
     const [params] = useUrlParams();
     const navigate = useNavigate();
     const { t } = useLingui();
-    const { formatDate } = useDateFormatter();
+    const { formatDate, formatDateTime } = useDateFormatter();
     const permissions = usePermissions();
     const deleteDisclosure = useDisclosure();
     const [selectedGaugeCalibrationRecord, setSelectedGaugeCalibrationRecord] =
@@ -295,7 +294,7 @@ const GaugeCalibrationRecordsTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created At`,
-          cell: (item) => formatDate(item.getValue<string>()),
+          cell: (item) => formatDateTime(item.getValue<string>()),
           meta: {
             icon: <LuFileText />
           }
@@ -335,7 +334,8 @@ const GaugeCalibrationRecordsTable = memo(
       temperatureFormatter,
       types,
       t,
-      formatDate
+      formatDate,
+      formatDateTime
     ]);
 
     const renderContextMenu = useCallback(

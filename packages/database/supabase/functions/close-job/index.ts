@@ -61,10 +61,13 @@ serve(async (req: Request) => {
     }
 
     await db.transaction().execute(async (trx) => {
-      const wipBalance = await trx
+      const wipLines = await trx
         .selectFrom("journalLine")
         .innerJoin("journal", "journal.id", "journalLine.journalId")
-        .select((eb) => eb.fn.sum("journalLine.amount").as("balance"))
+        .select([
+          "journal.sourceType as sourceType",
+          "journalLine.amount as amount",
+        ])
         .where(
           "journalLine.accountId",
           "=",
@@ -72,9 +75,12 @@ serve(async (req: Request) => {
         )
         .where("journalLine.documentId", "=", jobId)
         .where("journal.companyId", "=", companyId)
-        .executeTakeFirst();
+        .execute();
 
-      const remainingWip = Number(wipBalance?.balance ?? 0);
+      const remainingWip = wipLines.reduce(
+        (sum, line) => sum + Number(line.amount ?? 0),
+        0
+      );
 
       if (Math.abs(remainingWip) < 0.01) return;
 
@@ -85,31 +91,107 @@ serve(async (req: Request) => {
         .executeTakeFirstOrThrow();
 
       const journalLineReference = nanoid();
+      const varianceBuckets = {
+        material: 0,
+        laborAndMachine: 0,
+        subcontracting: 0,
+        other: 0,
+      };
 
-      const journalLineInserts = [
-        {
-          accountId: accountDefaults.data!.materialVarianceAccount,
-          description: "Production Variance",
-          amount: debit("expense", Math.abs(remainingWip)),
+      for (const line of wipLines) {
+        const amount = Number(line.amount ?? 0);
+        if (Math.abs(amount) < 0.005) continue;
+
+        if (line.sourceType === "Job Consumption") {
+          varianceBuckets.material += amount;
+        } else if (line.sourceType === "Production Event") {
+          varianceBuckets.laborAndMachine += amount;
+        } else if (
+          line.sourceType === "Purchase Receipt" ||
+          line.sourceType === "Purchase Invoice"
+        ) {
+          varianceBuckets.subcontracting += amount;
+        } else {
+          varianceBuckets.other += amount;
+        }
+      }
+
+      const journalLineInserts: Array<{
+        accountId: string;
+        description: string;
+        amount: number;
+        quantity: number;
+        documentType: "Job Close";
+        documentId: string;
+        documentLineReference: string;
+        journalLineReference: string;
+        companyId: string;
+      }> = [];
+
+      const addVariance = (
+        amount: number,
+        accountId: string | null | undefined,
+        description: string
+      ) => {
+        if (Math.abs(amount) < 0.005) return;
+
+        const isDebit = amount > 0;
+        const absolute = Math.abs(amount);
+        journalLineInserts.push({
+          accountId: accountId ?? accountDefaults.data!.materialVarianceAccount,
+          description,
+          amount: isDebit
+            ? debit("expense", absolute)
+            : credit("expense", absolute),
           quantity: 0,
           documentType: "Job Close",
           documentId: jobId,
           documentLineReference: journalReference.to.job(jobId),
           journalLineReference,
           companyId,
-        },
-        {
+        });
+        journalLineInserts.push({
           accountId: accountDefaults.data!.workInProgressAccount,
           description: "WIP Account",
-          amount: credit("asset", Math.abs(remainingWip)),
+          amount: isDebit
+            ? credit("asset", absolute)
+            : debit("asset", absolute),
           quantity: 0,
           documentType: "Job Close",
           documentId: jobId,
           documentLineReference: journalReference.to.job(jobId),
           journalLineReference,
           companyId,
-        },
-      ];
+        });
+      };
+
+      const classifiedWip =
+        varianceBuckets.material +
+        varianceBuckets.laborAndMachine +
+        varianceBuckets.subcontracting +
+        varianceBuckets.other;
+      varianceBuckets.other += remainingWip - classifiedWip;
+
+      addVariance(
+        varianceBuckets.material,
+        accountDefaults.data!.materialVarianceAccount,
+        "Material usage variance"
+      );
+      addVariance(
+        varianceBuckets.laborAndMachine,
+        accountDefaults.data!.laborAndMachineVarianceAccount,
+        "Labor and machine variance"
+      );
+      addVariance(
+        varianceBuckets.subcontracting,
+        accountDefaults.data!.subcontractingVarianceAccount,
+        "Subcontracting variance"
+      );
+      addVariance(
+        varianceBuckets.other,
+        accountDefaults.data!.materialVarianceAccount,
+        "Unclassified production variance"
+      );
 
       const accountingPeriodId = await getCurrentAccountingPeriod(
         client,

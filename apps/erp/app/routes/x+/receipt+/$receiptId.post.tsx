@@ -11,6 +11,7 @@ import { trigger } from "@carbon/jobs";
 import { getCachedPrinterConfig } from "@carbon/printing/printing.server";
 import type { ActionFunctionArgs } from "react-router";
 import { redirect } from "react-router";
+import { runMRP } from "~/modules/production";
 import { path } from "~/utils/path";
 
 export async function action({ request, params }: ActionFunctionArgs) {
@@ -115,7 +116,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
       path.to.receipt(receiptId),
       await flash(
         request,
-        error(setPendingState.error, setPendingState.error.message || "Failed to update receipt status")
+        error(
+          setPendingState.error,
+          setPendingState.error.message || "Failed to update receipt status"
+        )
       )
     );
   }
@@ -123,7 +127,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   try {
     const receiptMetadata = await serviceRole
       .from("receipt")
-      .select("sourceDocument,sourceDocumentId")
+      .select("sourceDocument,sourceDocumentId,locationId")
       .eq("id", receiptId)
       .single();
 
@@ -164,6 +168,29 @@ export async function action({ request, params }: ActionFunctionArgs) {
         path.to.receipt(receiptId),
         await flash(request, error(postReceipt.error, detail))
       );
+    }
+
+    // Plan A: a posted purchase receipt consumes the MRP allocations that were
+    // placed on its purchase order lines (FIFO per line, idempotent).
+    if (receiptMetadata.data?.sourceDocument === "Purchase Order") {
+      const { data: postedLines } = await serviceRole
+        .from("receiptLine")
+        .select("lineId, receivedQuantity")
+        .eq("receiptId", receiptId)
+        .eq("companyId", companyId);
+
+      for (const postedLine of postedLines ?? []) {
+        const quantity = Number(postedLine.receivedQuantity ?? 0);
+        if (!postedLine.lineId || quantity <= 0) continue;
+        await (serviceRole as any).rpc(
+          "consume_mrp_allocations_for_purchase_line",
+          {
+            p_purchase_order_line_id: postedLine.lineId,
+            p_quantity: quantity,
+            p_user_id: userId
+          }
+        );
+      }
     }
 
     const shouldUpdateLeadTimesOnReceipt = Boolean(
@@ -225,6 +252,23 @@ export async function action({ request, params }: ActionFunctionArgs) {
       }
     } catch (e) {
       console.error("Auto-print failed:", e);
+    }
+
+    // Receiving changes on-hand and open supply; refresh the planning
+    // snapshot so the purchasing planning page does not keep stale rows.
+    try {
+      const locationId = receiptMetadata.data?.locationId ?? undefined;
+      await runMRP(getCarbonServiceRole(), {
+        type: locationId ? "location" : "company",
+        id: locationId ?? companyId,
+        companyId,
+        userId
+      });
+    } catch (mrpError) {
+      console.error(
+        "Failed to refresh MRP forecasts after receipt posting",
+        mrpError
+      );
     }
   } catch (thrown) {
     // Re-throw redirects — don't swallow them

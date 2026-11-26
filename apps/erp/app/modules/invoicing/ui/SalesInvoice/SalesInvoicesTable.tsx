@@ -50,7 +50,7 @@ const SalesInvoicesTable = memo(({ data, count }: SalesInvoicesTableProps) => {
   const permissions = usePermissions();
   const navigate = useNavigate();
   const currencyFormatter = useCurrencyFormatter();
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateTime } = useDateFormatter();
 
   const [selectedSalesInvoice, setSelectedSalesInvoice] =
     useState<SalesInvoice | null>(null);
@@ -231,7 +231,7 @@ const SalesInvoicesTable = memo(({ data, count }: SalesInvoicesTableProps) => {
       {
         accessorKey: "createdAt",
         header: t`Created At`,
-        cell: (item) => formatDate(item.getValue<string>()),
+        cell: (item) => formatDateTime(item.getValue<string>()),
         meta: {
           icon: <LuCalendar />
         }
@@ -264,7 +264,15 @@ const SalesInvoicesTable = memo(({ data, count }: SalesInvoicesTableProps) => {
     ];
 
     return [...defaultColumns, ...customColumns];
-  }, [currencyFormatter, customColumns, people, customers, t, formatDate]);
+  }, [
+    currencyFormatter,
+    customColumns,
+    people,
+    customers,
+    t,
+    formatDate,
+    formatDateTime
+  ]);
 
   const renderContextMenu = useMemo(() => {
     return (row: SalesInvoice) => (
@@ -308,7 +316,6 @@ const SalesInvoicesTable = memo(({ data, count }: SalesInvoicesTableProps) => {
           dateIssued: false,
           datePaid: false,
           postingDate: false,
-          createdAt: false,
           createdBy: false,
           updatedAt: false,
           updatedBy: false

@@ -15,15 +15,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never
@@ -91,13 +83,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "abilities_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -277,20 +262,6 @@ export type Database = {
             referencedColumns: ["userId"]
           },
           {
-            foreignKeyName: "account_parentId_fkey"
-            columns: ["parentId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "account_parentId_fkey"
-            columns: ["parentId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "account_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
@@ -339,9 +310,11 @@ export type Database = {
           bankForeignCurrencyAccount: string
           bankLocalCurrencyAccount: string
           companyId: string
+          contractAssetAccountId: string | null
           costOfGoodsSoldAccount: string
           currencyTranslationAccount: string
           customerPaymentDiscountAccount: string
+          customerPrepaymentAccountId: string | null
           deferredTaxExpenseAccountId: string | null
           deferredTaxLiabilityAccountId: string | null
           goodsReceivedNotInvoicedAccount: string
@@ -362,11 +335,13 @@ export type Database = {
           purchaseVarianceAccount: string
           receivablesAccount: string
           retainedEarningsAccount: string
+          retentionReceivableAccountId: string | null
           reverseChargeSalesTaxPayableAccount: string
           roundingAccount: string
           salesAccount: string
           salesDiscountAccount: string
           salesTaxPayableAccount: string
+          scrapAccountId: string | null
           serviceChargeAccount: string
           subcontractingVarianceAccount: string
           supplierPaymentDiscountAccount: string
@@ -384,9 +359,11 @@ export type Database = {
           bankForeignCurrencyAccount: string
           bankLocalCurrencyAccount: string
           companyId: string
+          contractAssetAccountId?: string | null
           costOfGoodsSoldAccount: string
           currencyTranslationAccount: string
           customerPaymentDiscountAccount: string
+          customerPrepaymentAccountId?: string | null
           deferredTaxExpenseAccountId?: string | null
           deferredTaxLiabilityAccountId?: string | null
           goodsReceivedNotInvoicedAccount: string
@@ -407,11 +384,13 @@ export type Database = {
           purchaseVarianceAccount: string
           receivablesAccount: string
           retainedEarningsAccount: string
+          retentionReceivableAccountId?: string | null
           reverseChargeSalesTaxPayableAccount: string
           roundingAccount: string
           salesAccount: string
           salesDiscountAccount: string
           salesTaxPayableAccount: string
+          scrapAccountId?: string | null
           serviceChargeAccount: string
           subcontractingVarianceAccount: string
           supplierPaymentDiscountAccount: string
@@ -429,9 +408,11 @@ export type Database = {
           bankForeignCurrencyAccount?: string
           bankLocalCurrencyAccount?: string
           companyId?: string
+          contractAssetAccountId?: string | null
           costOfGoodsSoldAccount?: string
           currencyTranslationAccount?: string
           customerPaymentDiscountAccount?: string
+          customerPrepaymentAccountId?: string | null
           deferredTaxExpenseAccountId?: string | null
           deferredTaxLiabilityAccountId?: string | null
           goodsReceivedNotInvoicedAccount?: string
@@ -452,11 +433,13 @@ export type Database = {
           purchaseVarianceAccount?: string
           receivablesAccount?: string
           retainedEarningsAccount?: string
+          retentionReceivableAccountId?: string | null
           reverseChargeSalesTaxPayableAccount?: string
           roundingAccount?: string
           salesAccount?: string
           salesDiscountAccount?: string
           salesTaxPayableAccount?: string
+          scrapAccountId?: string | null
           serviceChargeAccount?: string
           subcontractingVarianceAccount?: string
           supplierPaymentDiscountAccount?: string
@@ -465,169 +448,29 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "accountDefault_accumulatedDepreciationAccount_fkey"
-            columns: ["accumulatedDepreciationAccount"]
+            foreignKeyName: "accountDefault_contractAssetAccountId_fkey"
+            columns: ["contractAssetAccountId"]
             isOneToOne: false
             referencedRelation: "account"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "accountDefault_accumulatedDepreciationAccount_fkey"
-            columns: ["accumulatedDepreciationAccount"]
+            foreignKeyName: "accountDefault_contractAssetAccountId_fkey"
+            columns: ["contractAssetAccountId"]
             isOneToOne: false
             referencedRelation: "accounts"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "accountDefault_accumulatedDepreciationOnDisposalAccount_fkey"
-            columns: ["accumulatedDepreciationOnDisposalAccount"]
+            foreignKeyName: "accountDefault_customerPrepaymentAccountId_fkey"
+            columns: ["customerPrepaymentAccountId"]
             isOneToOne: false
             referencedRelation: "account"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "accountDefault_accumulatedDepreciationOnDisposalAccount_fkey"
-            columns: ["accumulatedDepreciationOnDisposalAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_aquisitionCostAccount_fkey"
-            columns: ["assetAquisitionCostAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_aquisitionCostAccount_fkey"
-            columns: ["assetAquisitionCostAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_aquisitionCostOnDisposalAccount_fkey"
-            columns: ["assetAquisitionCostOnDisposalAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_aquisitionCostOnDisposalAccount_fkey"
-            columns: ["assetAquisitionCostOnDisposalAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_assetDepreciationExpenseAccount_fkey"
-            columns: ["assetDepreciationExpenseAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_assetDepreciationExpenseAccount_fkey"
-            columns: ["assetDepreciationExpenseAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_assetGainsAndLossesAccount_fkey"
-            columns: ["assetGainsAndLossesAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_assetGainsAndLossesAccount_fkey"
-            columns: ["assetGainsAndLossesAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_bankCashAccount_fkey"
-            columns: ["bankCashAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_bankCashAccount_fkey"
-            columns: ["bankCashAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_bankForeignCurrencyAccount_fkey"
-            columns: ["bankForeignCurrencyAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_bankForeignCurrencyAccount_fkey"
-            columns: ["bankForeignCurrencyAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_bankLocalCurrencyAccount_fkey"
-            columns: ["bankLocalCurrencyAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_bankLocalCurrencyAccount_fkey"
-            columns: ["bankLocalCurrencyAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_costOfGoodsSoldAccount_fkey"
-            columns: ["costOfGoodsSoldAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_costOfGoodsSoldAccount_fkey"
-            columns: ["costOfGoodsSoldAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_currencyTranslationAccount_fkey"
-            columns: ["currencyTranslationAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_currencyTranslationAccount_fkey"
-            columns: ["currencyTranslationAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_customerPaymentDiscountAccount_fkey"
-            columns: ["customerPaymentDiscountAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_customerPaymentDiscountAccount_fkey"
-            columns: ["customerPaymentDiscountAccount"]
+            foreignKeyName: "accountDefault_customerPrepaymentAccountId_fkey"
+            columns: ["customerPrepaymentAccountId"]
             isOneToOne: false
             referencedRelation: "accounts"
             referencedColumns: ["id"]
@@ -682,97 +525,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "accountDefault_fkey"
-            columns: ["companyId"]
-            isOneToOne: true
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "accountDefault_goodsReceivedNotInvoicedAccount_fkey"
-            columns: ["goodsReceivedNotInvoicedAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_goodsReceivedNotInvoicedAccount_fkey"
-            columns: ["goodsReceivedNotInvoicedAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_indirectCostAccount_fkey"
-            columns: ["indirectCostAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_indirectCostAccount_fkey"
-            columns: ["indirectCostAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_interestAccount_fkey"
-            columns: ["interestAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_interestAccount_fkey"
-            columns: ["interestAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_inventoryAccount_fkey"
-            columns: ["inventoryAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_inventoryAccount_fkey"
-            columns: ["inventoryAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_inventoryAdjustmentVarianceAccount_fkey"
-            columns: ["inventoryAdjustmentVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_inventoryAdjustmentVarianceAccount_fkey"
-            columns: ["inventoryAdjustmentVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_inventoryShippedNotInvoicedAccount_fkey"
-            columns: ["inventoryShippedNotInvoicedAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_inventoryShippedNotInvoicedAccount_fkey"
-            columns: ["inventoryShippedNotInvoicedAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "accountDefault_laborAbsorptionAccount_fkey"
             columns: ["laborAbsorptionAccount"]
             isOneToOne: false
@@ -782,62 +534,6 @@ export type Database = {
           {
             foreignKeyName: "accountDefault_laborAbsorptionAccount_fkey"
             columns: ["laborAbsorptionAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_laborAndMachineVarianceAccount_fkey"
-            columns: ["laborAndMachineVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_laborAndMachineVarianceAccount_fkey"
-            columns: ["laborAndMachineVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_lotSizeVarianceAccount_fkey"
-            columns: ["lotSizeVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_lotSizeVarianceAccount_fkey"
-            columns: ["lotSizeVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_maintenanceAccount_fkey"
-            columns: ["maintenanceAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_maintenanceAccount_fkey"
-            columns: ["maintenanceAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_materialVarianceAccount_fkey"
-            columns: ["materialVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_materialVarianceAccount_fkey"
-            columns: ["materialVarianceAccount"]
             isOneToOne: false
             referencedRelation: "accounts"
             referencedColumns: ["id"]
@@ -857,197 +553,29 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "accountDefault_payablesAccount_fkey"
-            columns: ["payablesAccount"]
+            foreignKeyName: "accountDefault_retentionReceivableAccountId_fkey"
+            columns: ["retentionReceivableAccountId"]
             isOneToOne: false
             referencedRelation: "account"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "accountDefault_payablesAccount_fkey"
-            columns: ["payablesAccount"]
+            foreignKeyName: "accountDefault_retentionReceivableAccountId_fkey"
+            columns: ["retentionReceivableAccountId"]
             isOneToOne: false
             referencedRelation: "accounts"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "accountDefault_prepaymentAccount_fkey"
-            columns: ["prepaymentAccount"]
+            foreignKeyName: "accountDefault_scrapAccountId_fkey"
+            columns: ["scrapAccountId"]
             isOneToOne: false
             referencedRelation: "account"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "accountDefault_prepaymentAccount_fkey"
-            columns: ["prepaymentAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_purchaseTaxPayableAccount_fkey"
-            columns: ["purchaseTaxPayableAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_purchaseTaxPayableAccount_fkey"
-            columns: ["purchaseTaxPayableAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_purchaseVarianceAccount_fkey"
-            columns: ["purchaseVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_purchaseVarianceAccount_fkey"
-            columns: ["purchaseVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_receivablesAccount_fkey"
-            columns: ["receivablesAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_receivablesAccount_fkey"
-            columns: ["receivablesAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_retainedEarningsAccount_fkey"
-            columns: ["retainedEarningsAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_retainedEarningsAccount_fkey"
-            columns: ["retainedEarningsAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_reverseChargeSalesTaxPayableAccount_fkey"
-            columns: ["reverseChargeSalesTaxPayableAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_reverseChargeSalesTaxPayableAccount_fkey"
-            columns: ["reverseChargeSalesTaxPayableAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_roundingAccount_fkey"
-            columns: ["roundingAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_roundingAccount_fkey"
-            columns: ["roundingAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_salesAccount_fkey"
-            columns: ["salesAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_salesAccount_fkey"
-            columns: ["salesAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_salesDiscountAccount_fkey"
-            columns: ["salesDiscountAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_salesDiscountAccount_fkey"
-            columns: ["salesDiscountAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_salesTaxPayableAccount_fkey"
-            columns: ["salesTaxPayableAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_salesTaxPayableAccount_fkey"
-            columns: ["salesTaxPayableAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_serviceChargeAccount_fkey"
-            columns: ["serviceChargeAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_serviceChargeAccount_fkey"
-            columns: ["serviceChargeAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_subcontractingVarianceAccount_fkey"
-            columns: ["subcontractingVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_subcontractingVarianceAccount_fkey"
-            columns: ["subcontractingVarianceAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_supplierPaymentDiscountAccount_fkey"
-            columns: ["supplierPaymentDiscountAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_supplierPaymentDiscountAccount_fkey"
-            columns: ["supplierPaymentDiscountAccount"]
+            foreignKeyName: "accountDefault_scrapAccountId_fkey"
+            columns: ["scrapAccountId"]
             isOneToOne: false
             referencedRelation: "accounts"
             referencedColumns: ["id"]
@@ -1087,20 +615,6 @@ export type Database = {
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
           },
-          {
-            foreignKeyName: "accountDefault_workInProgressAccount_fkey"
-            columns: ["workInProgressAccount"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accountDefault_workInProgressAccount_fkey"
-            columns: ["workInProgressAccount"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
         ]
       }
       accountingPeriod: {
@@ -1112,6 +626,8 @@ export type Database = {
           createdBy: string
           endDate: string
           id: string
+          lockedAt: string | null
+          lockedBy: string | null
           startDate: string
           status: Database["public"]["Enums"]["accountingPeriodStatus"]
           updatedAt: string | null
@@ -1125,6 +641,8 @@ export type Database = {
           createdBy: string
           endDate: string
           id?: string
+          lockedAt?: string | null
+          lockedBy?: string | null
           startDate: string
           status?: Database["public"]["Enums"]["accountingPeriodStatus"]
           updatedAt?: string | null
@@ -1138,6 +656,8 @@ export type Database = {
           createdBy?: string
           endDate?: string
           id?: string
+          lockedAt?: string | null
+          lockedBy?: string | null
           startDate?: string
           status?: Database["public"]["Enums"]["accountingPeriodStatus"]
           updatedAt?: string | null
@@ -1236,11 +756,39 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "accountingPeriod_fkey"
-            columns: ["companyId"]
+            foreignKeyName: "accountingPeriod_lockedBy_fkey"
+            columns: ["lockedBy"]
             isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accountingPeriod_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accountingPeriod_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accountingPeriod_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accountingPeriod_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
           },
           {
             foreignKeyName: "accountingPeriod_updatedBy_fkey"
@@ -1339,18 +887,1212 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "address_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "address_countryCode_fkey"
             columns: ["countryCode"]
             isOneToOne: false
             referencedRelation: "country"
             referencedColumns: ["alpha2"]
+          },
+        ]
+      }
+      aiDrawingExtraction: {
+        Row: {
+          companyId: string
+          completedAt: string | null
+          contentHash: string | null
+          createdAt: string
+          createdBy: string
+          documentId: string
+          errorCategory: string | null
+          errorCode: string | null
+          errorMessage: string | null
+          extraction: Json
+          extractorSchemaVersion: string | null
+          id: string
+          itemId: string
+          modelName: string | null
+          modelProvider: string | null
+          pageCount: number | null
+          promptVersion: string | null
+          rendererVersion: string | null
+          startedAt: string | null
+          status: Database["public"]["Enums"]["aiDrawingExtractionStatus"]
+          updatedAt: string | null
+          updatedBy: string | null
+          warnings: Json
+        }
+        Insert: {
+          companyId: string
+          completedAt?: string | null
+          contentHash?: string | null
+          createdAt?: string
+          createdBy: string
+          documentId: string
+          errorCategory?: string | null
+          errorCode?: string | null
+          errorMessage?: string | null
+          extraction?: Json
+          extractorSchemaVersion?: string | null
+          id?: string
+          itemId: string
+          modelName?: string | null
+          modelProvider?: string | null
+          pageCount?: number | null
+          promptVersion?: string | null
+          rendererVersion?: string | null
+          startedAt?: string | null
+          status?: Database["public"]["Enums"]["aiDrawingExtractionStatus"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+          warnings?: Json
+        }
+        Update: {
+          companyId?: string
+          completedAt?: string | null
+          contentHash?: string | null
+          createdAt?: string
+          createdBy?: string
+          documentId?: string
+          errorCategory?: string | null
+          errorCode?: string | null
+          errorMessage?: string | null
+          extraction?: Json
+          extractorSchemaVersion?: string | null
+          id?: string
+          itemId?: string
+          modelName?: string | null
+          modelProvider?: string | null
+          pageCount?: number | null
+          promptVersion?: string | null
+          rendererVersion?: string | null
+          startedAt?: string | null
+          status?: Database["public"]["Enums"]["aiDrawingExtractionStatus"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+          warnings?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aiDrawingExtraction_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_documentId_fkey"
+            columns: ["documentId"]
+            isOneToOne: false
+            referencedRelation: "document"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_documentId_fkey"
+            columns: ["documentId"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiDrawingExtraction_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      aiRoutingDraft: {
+        Row: {
+          acceptedAt: string | null
+          acceptedBy: string | null
+          acceptedMakeMethodId: string | null
+          companyId: string
+          confidence: number | null
+          createdAt: string
+          createdBy: string
+          customFields: Json | null
+          id: string
+          itemId: string
+          rationale: Json | null
+          referenceSamples: Json
+          rejectedAt: string | null
+          rejectedBy: string | null
+          source: string
+          status: Database["public"]["Enums"]["aiRoutingDraftStatus"]
+          suggestedOperations: Json
+          targetMakeMethodId: string | null
+          updatedAt: string | null
+          updatedBy: string | null
+          warnings: string[]
+        }
+        Insert: {
+          acceptedAt?: string | null
+          acceptedBy?: string | null
+          acceptedMakeMethodId?: string | null
+          companyId: string
+          confidence?: number | null
+          createdAt?: string
+          createdBy: string
+          customFields?: Json | null
+          id?: string
+          itemId: string
+          rationale?: Json | null
+          referenceSamples?: Json
+          rejectedAt?: string | null
+          rejectedBy?: string | null
+          source?: string
+          status?: Database["public"]["Enums"]["aiRoutingDraftStatus"]
+          suggestedOperations?: Json
+          targetMakeMethodId?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+          warnings?: string[]
+        }
+        Update: {
+          acceptedAt?: string | null
+          acceptedBy?: string | null
+          acceptedMakeMethodId?: string | null
+          companyId?: string
+          confidence?: number | null
+          createdAt?: string
+          createdBy?: string
+          customFields?: Json | null
+          id?: string
+          itemId?: string
+          rationale?: Json | null
+          referenceSamples?: Json
+          rejectedAt?: string | null
+          rejectedBy?: string | null
+          source?: string
+          status?: Database["public"]["Enums"]["aiRoutingDraftStatus"]
+          suggestedOperations?: Json
+          targetMakeMethodId?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+          warnings?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedBy_fkey"
+            columns: ["acceptedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedBy_fkey"
+            columns: ["acceptedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedBy_fkey"
+            columns: ["acceptedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedBy_fkey"
+            columns: ["acceptedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedBy_fkey"
+            columns: ["acceptedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedMakeMethodId_fkey"
+            columns: ["acceptedMakeMethodId"]
+            isOneToOne: false
+            referencedRelation: "activeMakeMethods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedMakeMethodId_fkey"
+            columns: ["acceptedMakeMethodId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["makeMethodId"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedMakeMethodId_fkey"
+            columns: ["acceptedMakeMethodId"]
+            isOneToOne: false
+            referencedRelation: "makeMethod"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_acceptedMakeMethodId_fkey"
+            columns: ["acceptedMakeMethodId"]
+            isOneToOne: false
+            referencedRelation: "quoteOperationsWithMakeMethods"
+            referencedColumns: ["makeMethodId"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_rejectedBy_fkey"
+            columns: ["rejectedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_rejectedBy_fkey"
+            columns: ["rejectedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_rejectedBy_fkey"
+            columns: ["rejectedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_rejectedBy_fkey"
+            columns: ["rejectedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_rejectedBy_fkey"
+            columns: ["rejectedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_targetMakeMethodId_fkey"
+            columns: ["targetMakeMethodId"]
+            isOneToOne: false
+            referencedRelation: "activeMakeMethods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_targetMakeMethodId_fkey"
+            columns: ["targetMakeMethodId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["makeMethodId"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_targetMakeMethodId_fkey"
+            columns: ["targetMakeMethodId"]
+            isOneToOne: false
+            referencedRelation: "makeMethod"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_targetMakeMethodId_fkey"
+            columns: ["targetMakeMethodId"]
+            isOneToOne: false
+            referencedRelation: "quoteOperationsWithMakeMethods"
+            referencedColumns: ["makeMethodId"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingDraft_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      aiRoutingEvaluationRun: {
+        Row: {
+          caseResults: Json
+          companyId: string
+          completedAt: string | null
+          createdAt: string
+          createdBy: string
+          errorCode: string | null
+          errorMessage: string | null
+          evaluationSampleIds: string[]
+          extractorSchemaVersion: string
+          generatorVersion: string
+          id: string
+          metrics: Json
+          modelName: string | null
+          modelProvider: string | null
+          promptVersion: string | null
+          startedAt: string | null
+          status: Database["public"]["Enums"]["aiRoutingEvaluationRunStatus"]
+          trainingSampleIds: string[]
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          caseResults?: Json
+          companyId: string
+          completedAt?: string | null
+          createdAt?: string
+          createdBy: string
+          errorCode?: string | null
+          errorMessage?: string | null
+          evaluationSampleIds?: string[]
+          extractorSchemaVersion: string
+          generatorVersion: string
+          id?: string
+          metrics?: Json
+          modelName?: string | null
+          modelProvider?: string | null
+          promptVersion?: string | null
+          startedAt?: string | null
+          status?: Database["public"]["Enums"]["aiRoutingEvaluationRunStatus"]
+          trainingSampleIds?: string[]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          caseResults?: Json
+          companyId?: string
+          completedAt?: string | null
+          createdAt?: string
+          createdBy?: string
+          errorCode?: string | null
+          errorMessage?: string | null
+          evaluationSampleIds?: string[]
+          extractorSchemaVersion?: string
+          generatorVersion?: string
+          id?: string
+          metrics?: Json
+          modelName?: string | null
+          modelProvider?: string | null
+          promptVersion?: string | null
+          startedAt?: string | null
+          status?: Database["public"]["Enums"]["aiRoutingEvaluationRunStatus"]
+          trainingSampleIds?: string[]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingEvaluationRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      aiRoutingFeedback: {
+        Row: {
+          changeSummary: string | null
+          companyId: string
+          confirmedRouteSnapshot: Json | null
+          createdAt: string
+          createdBy: string
+          customFields: Json | null
+          draftId: string
+          id: string
+          itemId: string
+          originalSuggestion: Json
+          outcomeStatus: string | null
+          productionOutcome: Json | null
+          qualityOutcome: Json | null
+          reason: string | null
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          changeSummary?: string | null
+          companyId: string
+          confirmedRouteSnapshot?: Json | null
+          createdAt?: string
+          createdBy: string
+          customFields?: Json | null
+          draftId: string
+          id?: string
+          itemId: string
+          originalSuggestion?: Json
+          outcomeStatus?: string | null
+          productionOutcome?: Json | null
+          qualityOutcome?: Json | null
+          reason?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          changeSummary?: string | null
+          companyId?: string
+          confirmedRouteSnapshot?: Json | null
+          createdAt?: string
+          createdBy?: string
+          customFields?: Json | null
+          draftId?: string
+          id?: string
+          itemId?: string
+          originalSuggestion?: Json
+          outcomeStatus?: string | null
+          productionOutcome?: Json | null
+          qualityOutcome?: Json | null
+          reason?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aiRoutingFeedback_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_draftId_companyId_fkey"
+            columns: ["draftId", "companyId"]
+            isOneToOne: false
+            referencedRelation: "aiRoutingDraft"
+            referencedColumns: ["id", "companyId"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingFeedback_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      aiRoutingSample: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          customFields: Json | null
+          datasetRole: Database["public"]["Enums"]["aiRoutingDatasetRole"]
+          drawingDocumentIds: string[]
+          drawingSnapshot: Json
+          featureTags: string[]
+          id: string
+          itemId: string
+          itemSnapshot: Json
+          lockedAt: string | null
+          lockedBy: string | null
+          makeMethodId: string | null
+          materialTags: string[]
+          ontologySnapshot: Json | null
+          operationSnapshot: Json
+          outcomeSnapshot: Json | null
+          processTags: string[]
+          qualitySnapshot: Json | null
+          resourceTags: string[]
+          sampleVersion: number
+          source: string
+          status: Database["public"]["Enums"]["aiRoutingSampleStatus"]
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          customFields?: Json | null
+          datasetRole?: Database["public"]["Enums"]["aiRoutingDatasetRole"]
+          drawingDocumentIds?: string[]
+          drawingSnapshot?: Json
+          featureTags?: string[]
+          id?: string
+          itemId: string
+          itemSnapshot?: Json
+          lockedAt?: string | null
+          lockedBy?: string | null
+          makeMethodId?: string | null
+          materialTags?: string[]
+          ontologySnapshot?: Json | null
+          operationSnapshot?: Json
+          outcomeSnapshot?: Json | null
+          processTags?: string[]
+          qualitySnapshot?: Json | null
+          resourceTags?: string[]
+          sampleVersion?: number
+          source?: string
+          status?: Database["public"]["Enums"]["aiRoutingSampleStatus"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          customFields?: Json | null
+          datasetRole?: Database["public"]["Enums"]["aiRoutingDatasetRole"]
+          drawingDocumentIds?: string[]
+          drawingSnapshot?: Json
+          featureTags?: string[]
+          id?: string
+          itemId?: string
+          itemSnapshot?: Json
+          lockedAt?: string | null
+          lockedBy?: string | null
+          makeMethodId?: string | null
+          materialTags?: string[]
+          ontologySnapshot?: Json | null
+          operationSnapshot?: Json
+          outcomeSnapshot?: Json | null
+          processTags?: string[]
+          qualitySnapshot?: Json | null
+          resourceTags?: string[]
+          sampleVersion?: number
+          source?: string
+          status?: Database["public"]["Enums"]["aiRoutingSampleStatus"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aiRoutingSample_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_makeMethodId_fkey"
+            columns: ["makeMethodId"]
+            isOneToOne: false
+            referencedRelation: "activeMakeMethods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_makeMethodId_fkey"
+            columns: ["makeMethodId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["makeMethodId"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_makeMethodId_fkey"
+            columns: ["makeMethodId"]
+            isOneToOne: false
+            referencedRelation: "makeMethod"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_makeMethodId_fkey"
+            columns: ["makeMethodId"]
+            isOneToOne: false
+            referencedRelation: "quoteOperationsWithMakeMethods"
+            referencedColumns: ["makeMethodId"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aiRoutingSample_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
           },
         ]
       }
@@ -1417,13 +2159,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "apiKey_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -1561,13 +2296,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "approvalRequest_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -1778,13 +2506,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "approvalRule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "approvalRule_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -1933,6 +2654,45 @@ export type Database = {
         }
         Relationships: []
       }
+      auditLog_d8s9bh4f8gm357312pbg: {
+        Row: {
+          actorId: string | null
+          createdAt: string
+          diff: Json | null
+          entityId: string
+          entityType: string
+          id: string
+          metadata: Json | null
+          operation: string
+          recordId: string | null
+          tableName: string
+        }
+        Insert: {
+          actorId?: string | null
+          createdAt?: string
+          diff?: Json | null
+          entityId: string
+          entityType: string
+          id?: string
+          metadata?: Json | null
+          operation: string
+          recordId?: string | null
+          tableName: string
+        }
+        Update: {
+          actorId?: string | null
+          createdAt?: string
+          diff?: Json | null
+          entityId?: string
+          entityType?: string
+          id?: string
+          metadata?: Json | null
+          operation?: string
+          recordId?: string | null
+          tableName?: string
+        }
+        Relationships: []
+      }
       auditLogArchive: {
         Row: {
           archivePath: string
@@ -1984,13 +2744,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "auditLogArchive_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
         ]
@@ -2067,13 +2820,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "balloon_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -2229,13 +2975,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "batchProperty_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -2426,6 +3165,7 @@ export type Database = {
           companyGroupId: string | null
           countryCode: string | null
           createdAt: string
+          digitalQuoteEnabled: boolean
           email: string | null
           eori: string | null
           fax: string | null
@@ -2437,6 +3177,7 @@ export type Database = {
           logoLightIcon: string | null
           logoWatermark: string | null
           name: string
+          ownerId: string | null
           parentCompanyId: string | null
           phone: string | null
           postalCode: string | null
@@ -2458,6 +3199,7 @@ export type Database = {
           companyGroupId?: string | null
           countryCode?: string | null
           createdAt?: string
+          digitalQuoteEnabled?: boolean
           email?: string | null
           eori?: string | null
           fax?: string | null
@@ -2469,6 +3211,7 @@ export type Database = {
           logoLightIcon?: string | null
           logoWatermark?: string | null
           name: string
+          ownerId?: string | null
           parentCompanyId?: string | null
           phone?: string | null
           postalCode?: string | null
@@ -2490,6 +3233,7 @@ export type Database = {
           companyGroupId?: string | null
           countryCode?: string | null
           createdAt?: string
+          digitalQuoteEnabled?: boolean
           email?: string | null
           eori?: string | null
           fax?: string | null
@@ -2501,6 +3245,7 @@ export type Database = {
           logoLightIcon?: string | null
           logoWatermark?: string | null
           name?: string
+          ownerId?: string | null
           parentCompanyId?: string | null
           phone?: string | null
           postalCode?: string | null
@@ -2583,13 +3328,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "company_parentCompanyId_fkey"
-            columns: ["parentCompanyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       companyAccountsPayableBillingAddress: {
@@ -2660,13 +3398,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "companyAccountsPayableBillingAddress_id_fkey"
-            columns: ["id"]
-            isOneToOne: true
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       companyAccountsReceivableBillingAddress: {
@@ -2735,13 +3466,6 @@ export type Database = {
             columns: ["id"]
             isOneToOne: true
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "companyAccountsReceivableBillingAddress_id_fkey"
-            columns: ["id"]
-            isOneToOne: true
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
         ]
@@ -2930,24 +3654,10 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "companyIntegration_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "companyIntegration_id_fkey"
             columns: ["id"]
             isOneToOne: false
             referencedRelation: "integration"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "companyIntegration_id_fkey"
-            columns: ["id"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["id"]
           },
         ]
@@ -3018,13 +3728,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "fk_companyPlan_company"
-            columns: ["id"]
-            isOneToOne: true
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "fk_companyPlan_plan"
             columns: ["planId"]
             isOneToOne: false
@@ -3035,6 +3738,7 @@ export type Database = {
       }
       companySettings: {
         Row: {
+          accountingCutoverDate: string | null
           accountingEnabled: boolean
           accountsPayableAddress: boolean | null
           accountsPayableEmail: string | null
@@ -3051,8 +3755,11 @@ export type Database = {
           enforceInspectionFourEyes: boolean
           gaugeCalibrationExpiredNotificationGroup: string[]
           id: string
+          includeThumbnailsOnPurchasingPdfs: boolean
+          includeThumbnailsOnSalesPdfs: boolean
           inventoryJobCompletedNotificationGroup: string[]
           inventoryShelfLife: Json
+          jobTravelerIncludeWorkInstructions: boolean
           kanbanOutput: Database["public"]["Enums"]["kanbanOutput"]
           maintenanceAdvanceDays: number
           maintenanceDispatchNotificationGroup: string[] | null
@@ -3072,12 +3779,14 @@ export type Database = {
           shelfLabelSize: string | null
           showCustomerReadableId: boolean
           showSupplierReadableId: boolean
+          supplierApproval: boolean
           supplierQuoteNotificationGroup: string[]
           timeCardEnabled: boolean
           updateLeadTimesOnReceipt: boolean
           useMetric: boolean
         }
         Insert: {
+          accountingCutoverDate?: string | null
           accountingEnabled?: boolean
           accountsPayableAddress?: boolean | null
           accountsPayableEmail?: string | null
@@ -3094,8 +3803,11 @@ export type Database = {
           enforceInspectionFourEyes?: boolean
           gaugeCalibrationExpiredNotificationGroup?: string[]
           id: string
+          includeThumbnailsOnPurchasingPdfs?: boolean
+          includeThumbnailsOnSalesPdfs?: boolean
           inventoryJobCompletedNotificationGroup?: string[]
           inventoryShelfLife?: Json
+          jobTravelerIncludeWorkInstructions?: boolean
           kanbanOutput?: Database["public"]["Enums"]["kanbanOutput"]
           maintenanceAdvanceDays?: number
           maintenanceDispatchNotificationGroup?: string[] | null
@@ -3115,12 +3827,14 @@ export type Database = {
           shelfLabelSize?: string | null
           showCustomerReadableId?: boolean
           showSupplierReadableId?: boolean
+          supplierApproval?: boolean
           supplierQuoteNotificationGroup?: string[]
           timeCardEnabled?: boolean
           updateLeadTimesOnReceipt?: boolean
           useMetric?: boolean
         }
         Update: {
+          accountingCutoverDate?: string | null
           accountingEnabled?: boolean
           accountsPayableAddress?: boolean | null
           accountsPayableEmail?: string | null
@@ -3137,8 +3851,11 @@ export type Database = {
           enforceInspectionFourEyes?: boolean
           gaugeCalibrationExpiredNotificationGroup?: string[]
           id?: string
+          includeThumbnailsOnPurchasingPdfs?: boolean
+          includeThumbnailsOnSalesPdfs?: boolean
           inventoryJobCompletedNotificationGroup?: string[]
           inventoryShelfLife?: Json
+          jobTravelerIncludeWorkInstructions?: boolean
           kanbanOutput?: Database["public"]["Enums"]["kanbanOutput"]
           maintenanceAdvanceDays?: number
           maintenanceDispatchNotificationGroup?: string[] | null
@@ -3158,6 +3875,7 @@ export type Database = {
           shelfLabelSize?: string | null
           showCustomerReadableId?: boolean
           showSupplierReadableId?: boolean
+          supplierApproval?: boolean
           supplierQuoteNotificationGroup?: string[]
           timeCardEnabled?: boolean
           updateLeadTimesOnReceipt?: boolean
@@ -3183,13 +3901,6 @@ export type Database = {
             columns: ["id"]
             isOneToOne: true
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "companySettings_companyId_fkey"
-            columns: ["id"]
-            isOneToOne: true
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
         ]
@@ -3245,13 +3956,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "fk_companyUsage_company"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
         ]
@@ -3343,13 +4047,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "configurationParameter_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -3528,13 +4225,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "configurationParameterGroup_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "configurationParameterGroup_itemId_fkey"
             columns: ["itemId"]
             isOneToOne: false
@@ -3623,13 +4313,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "configurationRule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -3806,13 +4489,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "consumable_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "consumable_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -3952,13 +4628,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "contact_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       contractor: {
@@ -4018,13 +4687,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "contractor_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -4244,13 +4906,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "costCenter_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "costCenter_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -4451,13 +5106,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "costLedger_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "costLedger_supplierId_fkey"
             columns: ["supplierId"]
             isOneToOne: false
@@ -4483,13 +5131,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "costLedger_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -4524,6 +5165,8 @@ export type Database = {
           exchangeRate: number
           historicalExchangeRate: number | null
           id: string
+          name: string | null
+          symbol: string | null
           tags: string[] | null
           updatedAt: string | null
           updatedBy: string | null
@@ -4539,6 +5182,8 @@ export type Database = {
           exchangeRate?: number
           historicalExchangeRate?: number | null
           id?: string
+          name?: string | null
+          symbol?: string | null
           tags?: string[] | null
           updatedAt?: string | null
           updatedBy?: string | null
@@ -4554,6 +5199,8 @@ export type Database = {
           exchangeRate?: number
           historicalExchangeRate?: number | null
           id?: string
+          name?: string | null
+          symbol?: string | null
           tags?: string[] | null
           updatedAt?: string | null
           updatedBy?: string | null
@@ -4637,7 +5284,6 @@ export type Database = {
           customerTypeId: string | null
           customFields: Json | null
           defaultCc: string[] | null
-          embedding: unknown
           fax: string | null
           id: string
           intercompanyCompanyId: string | null
@@ -4663,7 +5309,6 @@ export type Database = {
           customerTypeId?: string | null
           customFields?: Json | null
           defaultCc?: string[] | null
-          embedding?: unknown
           fax?: string | null
           id?: string
           intercompanyCompanyId?: string | null
@@ -4689,7 +5334,6 @@ export type Database = {
           customerTypeId?: string | null
           customFields?: Json | null
           defaultCc?: string[] | null
-          embedding?: unknown
           fax?: string | null
           id?: string
           intercompanyCompanyId?: string | null
@@ -4797,13 +5441,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "customer_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "customer_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -4878,13 +5515,6 @@ export type Database = {
             columns: ["intercompanyCompanyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "customer_intercompanyCompanyId_fkey"
-            columns: ["intercompanyCompanyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -4970,13 +5600,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "customerAccount_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -5210,13 +5833,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "customerItemPriceOverride_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "customerItemPriceOverride_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -5418,13 +6034,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "customerItemPriceOverrideBreak_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "customerItemPriceOverrideBreak_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -5607,13 +6216,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "customerPartToItem_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "customerPartToItem_customerId_fkey"
             columns: ["customerId"]
             isOneToOne: false
@@ -5729,13 +6331,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "customerPayment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -5898,13 +6493,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "customerShipping_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -6071,13 +6659,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "customerStatus_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "customerStatus_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -6218,13 +6799,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "customerTax_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "customerTax_customerId_fkey"
             columns: ["customerId"]
             isOneToOne: true
@@ -6339,13 +6913,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "customerType_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -6492,13 +7059,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "customField_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "customField_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -6593,21 +7153,193 @@ export type Database = {
       }
       customFieldTable: {
         Row: {
-          module: Database["public"]["Enums"]["module"]
+          module: Database["public"]["Enums"]["module_old"]
           name: string
           table: string
         }
         Insert: {
-          module: Database["public"]["Enums"]["module"]
+          module: Database["public"]["Enums"]["module_old"]
           name: string
           table: string
         }
         Update: {
-          module?: Database["public"]["Enums"]["module"]
+          module?: Database["public"]["Enums"]["module_old"]
           name?: string
           table?: string
         }
         Relationships: []
+      }
+      deletionArchive: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          entityId: string
+          entityType: string
+          id: string
+          payload: Json
+          reason: string
+          restoredAt: string | null
+          restoredBy: string | null
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          entityId: string
+          entityType: string
+          id?: string
+          payload: Json
+          reason: string
+          restoredAt?: string | null
+          restoredBy?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          entityId?: string
+          entityType?: string
+          id?: string
+          payload?: Json
+          reason?: string
+          restoredAt?: string | null
+          restoredBy?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deletionArchive_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "deletionArchive_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "deletionArchive_restoredBy_fkey"
+            columns: ["restoredBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_restoredBy_fkey"
+            columns: ["restoredBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_restoredBy_fkey"
+            columns: ["restoredBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_restoredBy_fkey"
+            columns: ["restoredBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_restoredBy_fkey"
+            columns: ["restoredBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "deletionArchive_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deletionArchive_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
       }
       demandActual: {
         Row: {
@@ -6669,13 +7401,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "demandActual_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -6872,13 +7597,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "demandForecast_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "demandForecast_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -7072,13 +7790,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "demandForecastSource_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "demandForecastSource_demandProjectionId_fkey"
             columns: ["demandProjectionId"]
             isOneToOne: false
@@ -7138,7 +7849,21 @@ export type Database = {
             foreignKeyName: "demandForecastSource_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandForecastSource_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandForecastSource_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -7293,13 +8018,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "demandProjection_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -7490,13 +8208,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "department_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "department_parentDepartmentId_fkey"
             columns: ["parentDepartmentId"]
             isOneToOne: false
@@ -7559,13 +8270,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "depreciationRun_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -7688,13 +8392,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "depreciationRunLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -7977,6 +8674,7 @@ export type Database = {
           createdBy: string
           description: string | null
           extension: string | null
+          favorite: boolean
           id: string
           name: string
           path: string
@@ -7998,6 +8696,7 @@ export type Database = {
           createdBy: string
           description?: string | null
           extension?: string | null
+          favorite?: boolean
           id?: string
           name: string
           path: string
@@ -8019,6 +8718,7 @@ export type Database = {
           createdBy?: string
           description?: string | null
           extension?: string | null
+          favorite?: boolean
           id?: string
           name?: string
           path?: string
@@ -8299,13 +8999,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "documentSection_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "documentSection_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -8443,13 +9136,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "documentTemplate_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -8643,13 +9329,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "employee_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "employee_employeeTypeId_fkey"
             columns: ["employeeTypeId"]
             isOneToOne: false
@@ -8719,13 +9398,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "employeeAbilities_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "employeeAbilities_employeeId_fkey"
             columns: ["employeeId", "companyId"]
             isOneToOne: false
@@ -8751,13 +9423,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "employeeAbility_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
         ]
@@ -8825,13 +9490,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "employeeJob_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -9093,13 +9751,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "employeeType_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       employeeTypePermission: {
@@ -9108,7 +9759,7 @@ export type Database = {
           createdAt: string
           delete: string[]
           employeeTypeId: string
-          module: Database["public"]["Enums"]["module"]
+          module: Database["public"]["Enums"]["module_old"]
           update: string[]
           updatedAt: string | null
           view: string[]
@@ -9118,7 +9769,7 @@ export type Database = {
           createdAt?: string
           delete?: string[]
           employeeTypeId: string
-          module: Database["public"]["Enums"]["module"]
+          module: Database["public"]["Enums"]["module_old"]
           update?: string[]
           updatedAt?: string | null
           view?: string[]
@@ -9128,7 +9779,7 @@ export type Database = {
           createdAt?: string
           delete?: string[]
           employeeTypeId?: string
-          module?: Database["public"]["Enums"]["module"]
+          module?: Database["public"]["Enums"]["module_old"]
           update?: string[]
           updatedAt?: string | null
           view?: string[]
@@ -9200,13 +9851,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "eventSystemSubscription_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
         ]
@@ -9331,13 +9975,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "externalIntegrationMapping_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "externalIntegrationMapping_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -9435,13 +10072,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "externalLink_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "externalLinks_companyId_fkey"
             columns: ["companyId"]
             isOneToOne: false
@@ -9460,13 +10090,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "externalLinks_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -9591,13 +10214,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: true
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "fiscalYearSettings_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: true
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -9779,13 +10395,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "fixedAsset_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -10020,13 +10629,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "fixedAssetClass_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "fixedAssetClass_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -10217,13 +10819,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "fixedAssetDisposal_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "fixedAssetDisposal_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -10332,13 +10927,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "fixedAssetUsageLog_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -10483,13 +11071,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "fixture_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -10681,13 +11262,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "fulfillment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "fulfillment_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -10733,7 +11307,21 @@ export type Database = {
             foreignKeyName: "fulfillment_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fulfillment_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fulfillment_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -10865,13 +11453,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "gauge_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "gauge_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -10953,13 +11534,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gauge_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -11124,13 +11698,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "gaugeCalibrationRecord_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "gaugeCalibrationRecord_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -11205,13 +11772,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gaugeCalibrationRecord_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -11302,13 +11862,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "gaugeType_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -11445,13 +11998,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "group_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       holiday: {
@@ -11514,13 +12060,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "holiday_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -11597,90 +12136,53 @@ export type Database = {
       }
       inboundInspection: {
         Row: {
-          acceptanceNumber: number
-          aql: number | null
-          codeLetter: string | null
           companyId: string
           createdAt: string
           createdBy: string
-          dispositionedAt: string | null
-          dispositionedBy: string | null
           id: string
-          inboundInspectionId: string
-          inspectionLevel: Database["public"]["Enums"]["inspectionLevel"] | null
+          inspectedAt: string | null
+          inspectedBy: string | null
           itemId: string
           itemReadableId: string | null
-          lotSize: number
           notes: string | null
           receiptId: string
           receiptLineId: string
-          rejectionNumber: number
-          sampleSize: number
-          samplingPlanType: Database["public"]["Enums"]["samplingPlanType"]
-          samplingStandard: Database["public"]["Enums"]["samplingStandard"]
-          severity: Database["public"]["Enums"]["inspectionSeverity"] | null
           status: Database["public"]["Enums"]["inboundInspectionStatus"]
-          supplierId: string | null
+          trackedEntityId: string
           updatedAt: string | null
           updatedBy: string | null
         }
         Insert: {
-          acceptanceNumber: number
-          aql?: number | null
-          codeLetter?: string | null
           companyId: string
           createdAt?: string
           createdBy: string
-          dispositionedAt?: string | null
-          dispositionedBy?: string | null
           id?: string
-          inboundInspectionId: string
-          inspectionLevel?:
-            | Database["public"]["Enums"]["inspectionLevel"]
-            | null
+          inspectedAt?: string | null
+          inspectedBy?: string | null
           itemId: string
           itemReadableId?: string | null
-          lotSize: number
           notes?: string | null
           receiptId: string
           receiptLineId: string
-          rejectionNumber: number
-          sampleSize: number
-          samplingPlanType: Database["public"]["Enums"]["samplingPlanType"]
-          samplingStandard: Database["public"]["Enums"]["samplingStandard"]
-          severity?: Database["public"]["Enums"]["inspectionSeverity"] | null
           status?: Database["public"]["Enums"]["inboundInspectionStatus"]
-          supplierId?: string | null
+          trackedEntityId: string
           updatedAt?: string | null
           updatedBy?: string | null
         }
         Update: {
-          acceptanceNumber?: number
-          aql?: number | null
-          codeLetter?: string | null
           companyId?: string
           createdAt?: string
           createdBy?: string
-          dispositionedAt?: string | null
-          dispositionedBy?: string | null
           id?: string
-          inboundInspectionId?: string
-          inspectionLevel?:
-            | Database["public"]["Enums"]["inspectionLevel"]
-            | null
+          inspectedAt?: string | null
+          inspectedBy?: string | null
           itemId?: string
           itemReadableId?: string | null
-          lotSize?: number
           notes?: string | null
           receiptId?: string
           receiptLineId?: string
-          rejectionNumber?: number
-          sampleSize?: number
-          samplingPlanType?: Database["public"]["Enums"]["samplingPlanType"]
-          samplingStandard?: Database["public"]["Enums"]["samplingStandard"]
-          severity?: Database["public"]["Enums"]["inspectionSeverity"] | null
           status?: Database["public"]["Enums"]["inboundInspectionStatus"]
-          supplierId?: string | null
+          trackedEntityId?: string
           updatedAt?: string | null
           updatedBy?: string | null
         }
@@ -11704,13 +12206,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "inboundInspection_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -11749,36 +12244,36 @@ export type Database = {
             referencedColumns: ["userId"]
           },
           {
-            foreignKeyName: "inboundInspection_dispositionedBy_fkey"
-            columns: ["dispositionedBy"]
+            foreignKeyName: "inboundInspection_inspectedBy_fkey"
+            columns: ["inspectedBy"]
             isOneToOne: false
             referencedRelation: "employees"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "inboundInspection_dispositionedBy_fkey"
-            columns: ["dispositionedBy"]
+            foreignKeyName: "inboundInspection_inspectedBy_fkey"
+            columns: ["inspectedBy"]
             isOneToOne: false
             referencedRelation: "employeesAcrossCompanies"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "inboundInspection_dispositionedBy_fkey"
-            columns: ["dispositionedBy"]
+            foreignKeyName: "inboundInspection_inspectedBy_fkey"
+            columns: ["inspectedBy"]
             isOneToOne: false
             referencedRelation: "employeeSummary"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "inboundInspection_dispositionedBy_fkey"
-            columns: ["dispositionedBy"]
+            foreignKeyName: "inboundInspection_inspectedBy_fkey"
+            columns: ["inspectedBy"]
             isOneToOne: false
             referencedRelation: "user"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "inboundInspection_dispositionedBy_fkey"
-            columns: ["dispositionedBy"]
+            foreignKeyName: "inboundInspection_inspectedBy_fkey"
+            columns: ["inspectedBy"]
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
@@ -11842,50 +12337,22 @@ export type Database = {
           {
             foreignKeyName: "inboundInspection_receiptLineId_fkey"
             columns: ["receiptLineId"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "receiptLine"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "inboundInspection_receiptLineId_fkey"
             columns: ["receiptLineId"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "receiptLines"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "inboundInspection_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "contractors"
-            referencedColumns: ["supplierId"]
-          },
-          {
-            foreignKeyName: "inboundInspection_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "partners"
-            referencedColumns: ["supplierId"]
-          },
-          {
-            foreignKeyName: "inboundInspection_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "purchaseOrderSuppliers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "inboundInspection_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "inboundInspection_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
+            foreignKeyName: "inboundInspection_trackedEntityId_fkey"
+            columns: ["trackedEntityId"]
+            isOneToOne: true
+            referencedRelation: "trackedEntity"
             referencedColumns: ["id"]
           },
           {
@@ -12004,13 +12471,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "inboundInspectionHistory_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "inboundInspectionHistory_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -12044,13 +12504,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "inboundInspectionHistory_inboundInspectionId_fkey"
-            columns: ["inboundInspectionId"]
-            isOneToOne: false
-            referencedRelation: "inboundInspection"
-            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "inboundInspectionHistory_itemId_fkey"
@@ -12122,13 +12575,6 @@ export type Database = {
             referencedRelation: "supplier"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "inboundInspectionHistory_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
         ]
       }
       inboundInspectionSample: {
@@ -12194,13 +12640,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "inboundInspectionSample_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -12396,13 +12835,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "inspectionDocument_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -12629,13 +13061,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "inspectionFeature_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "inspectionFeature_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -12838,13 +13263,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "intercompanyTransaction_sourceCompanyId_fkey"
-            columns: ["sourceCompanyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "intercompanyTransaction_sourceJournalLineId_fkey"
             columns: ["sourceJournalLineId"]
             isOneToOne: false
@@ -12870,13 +13288,6 @@ export type Database = {
             columns: ["targetCompanyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "intercompanyTransaction_targetCompanyId_fkey"
-            columns: ["targetCompanyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -12948,13 +13359,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "invite_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "invite_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -13000,7 +13404,6 @@ export type Database = {
           createdBy: string
           defaultMethodType: Database["public"]["Enums"]["methodType"] | null
           description: string | null
-          embedding: unknown
           id: string
           itemTrackingType: Database["public"]["Enums"]["itemTrackingType"]
           modelUploadId: string | null
@@ -13011,6 +13414,7 @@ export type Database = {
           replenishmentSystem: Database["public"]["Enums"]["itemReplenishmentSystem"]
           requiresInspection: boolean
           revision: string | null
+          sourcingType: Database["public"]["Enums"]["sourcingType"]
           thumbnailPath: string | null
           trackingMethod: string | null
           type: Database["public"]["Enums"]["itemType"]
@@ -13026,7 +13430,6 @@ export type Database = {
           createdBy: string
           defaultMethodType?: Database["public"]["Enums"]["methodType"] | null
           description?: string | null
-          embedding?: unknown
           id?: string
           itemTrackingType: Database["public"]["Enums"]["itemTrackingType"]
           modelUploadId?: string | null
@@ -13037,6 +13440,7 @@ export type Database = {
           replenishmentSystem?: Database["public"]["Enums"]["itemReplenishmentSystem"]
           requiresInspection?: boolean
           revision?: string | null
+          sourcingType?: Database["public"]["Enums"]["sourcingType"]
           thumbnailPath?: string | null
           trackingMethod?: string | null
           type: Database["public"]["Enums"]["itemType"]
@@ -13052,7 +13456,6 @@ export type Database = {
           createdBy?: string
           defaultMethodType?: Database["public"]["Enums"]["methodType"] | null
           description?: string | null
-          embedding?: unknown
           id?: string
           itemTrackingType?: Database["public"]["Enums"]["itemTrackingType"]
           modelUploadId?: string | null
@@ -13063,6 +13466,7 @@ export type Database = {
           replenishmentSystem?: Database["public"]["Enums"]["itemReplenishmentSystem"]
           requiresInspection?: boolean
           revision?: string | null
+          sourcingType?: Database["public"]["Enums"]["sourcingType"]
           thumbnailPath?: string | null
           trackingMethod?: string | null
           type?: Database["public"]["Enums"]["itemType"]
@@ -13125,13 +13529,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "item_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -13303,13 +13700,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "itemCost_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "itemCost_itemId_fkey"
             columns: ["itemId"]
             isOneToOne: false
@@ -13447,6 +13837,7 @@ export type Database = {
           id: string
           itemId: string
           locationId: string | null
+          operatorId: string | null
           postingDate: string
           quantity: number
           storageUnitId: string | null
@@ -13471,6 +13862,7 @@ export type Database = {
           id?: string
           itemId: string
           locationId?: string | null
+          operatorId?: string | null
           postingDate?: string
           quantity: number
           storageUnitId?: string | null
@@ -13495,6 +13887,7 @@ export type Database = {
           id?: string
           itemId?: string
           locationId?: string | null
+          operatorId?: string | null
           postingDate?: string
           quantity?: number
           storageUnitId?: string | null
@@ -13589,6 +13982,41 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "itemLedger_operatorId_fkey"
+            columns: ["operatorId"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itemLedger_operatorId_fkey"
+            columns: ["operatorId"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itemLedger_operatorId_fkey"
+            columns: ["operatorId"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itemLedger_operatorId_fkey"
+            columns: ["operatorId"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itemLedger_operatorId_fkey"
+            columns: ["operatorId"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
             foreignKeyName: "itemLedger_storageUnitId_fkey"
             columns: ["storageUnitId"]
             isOneToOne: false
@@ -13621,13 +14049,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "partLeger_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
         ]
@@ -13719,13 +14140,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "itemPlanning_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -13912,13 +14326,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "itemPostingGroup_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "itemPostingGroup_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -14071,13 +14478,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "itemReplenishment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "itemReplenishment_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -14180,13 +14580,6 @@ export type Database = {
             columns: ["preferredSupplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "itemReplenishment_preferredSupplierId_fkey"
-            columns: ["preferredSupplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -14296,13 +14689,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "itemSamplingPlan_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -14482,13 +14868,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "itemShelfLife_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -14691,13 +15070,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "itemUnitSalePrice_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "itemUnitSalePrice_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -14828,9 +15200,13 @@ export type Database = {
       job: {
         Row: {
           actualTime: number | null
+          archivedAt: string | null
+          archivedBy: string | null
+          archiveReason: string | null
           assignee: string | null
           companyId: string
           completedDate: string | null
+          completionReason: string | null
           configuration: Json | null
           createdAt: string
           createdBy: string
@@ -14844,6 +15220,9 @@ export type Database = {
           jobId: string
           locationId: string
           modelUploadId: string | null
+          mrpCheckedAt: string | null
+          mrpCheckMessage: string | null
+          mrpCheckStatus: string
           notes: Json | null
           priority: number
           productionQuantity: number | null
@@ -14858,6 +15237,7 @@ export type Database = {
           salesOrderLineId: string | null
           scrapQuantity: number
           secondsToComplete: number | null
+          shelfId: string | null
           source: Database["public"]["Enums"]["jobSource"]
           startDate: string | null
           status: Database["public"]["Enums"]["jobStatus"]
@@ -14869,9 +15249,13 @@ export type Database = {
         }
         Insert: {
           actualTime?: number | null
+          archivedAt?: string | null
+          archivedBy?: string | null
+          archiveReason?: string | null
           assignee?: string | null
           companyId: string
           completedDate?: string | null
+          completionReason?: string | null
           configuration?: Json | null
           createdAt?: string
           createdBy: string
@@ -14885,6 +15269,9 @@ export type Database = {
           jobId: string
           locationId: string
           modelUploadId?: string | null
+          mrpCheckedAt?: string | null
+          mrpCheckMessage?: string | null
+          mrpCheckStatus?: string
           notes?: Json | null
           priority?: number
           productionQuantity?: number | null
@@ -14899,6 +15286,7 @@ export type Database = {
           salesOrderLineId?: string | null
           scrapQuantity?: number
           secondsToComplete?: number | null
+          shelfId?: string | null
           source?: Database["public"]["Enums"]["jobSource"]
           startDate?: string | null
           status?: Database["public"]["Enums"]["jobStatus"]
@@ -14910,9 +15298,13 @@ export type Database = {
         }
         Update: {
           actualTime?: number | null
+          archivedAt?: string | null
+          archivedBy?: string | null
+          archiveReason?: string | null
           assignee?: string | null
           companyId?: string
           completedDate?: string | null
+          completionReason?: string | null
           configuration?: Json | null
           createdAt?: string
           createdBy?: string
@@ -14926,6 +15318,9 @@ export type Database = {
           jobId?: string
           locationId?: string
           modelUploadId?: string | null
+          mrpCheckedAt?: string | null
+          mrpCheckMessage?: string | null
+          mrpCheckStatus?: string
           notes?: Json | null
           priority?: number
           productionQuantity?: number | null
@@ -14940,6 +15335,7 @@ export type Database = {
           salesOrderLineId?: string | null
           scrapQuantity?: number
           secondsToComplete?: number | null
+          shelfId?: string | null
           source?: Database["public"]["Enums"]["jobSource"]
           startDate?: string | null
           status?: Database["public"]["Enums"]["jobStatus"]
@@ -15004,13 +15400,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "job_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -15257,7 +15646,21 @@ export type Database = {
             foreignKeyName: "jobFavorites_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobFavorites_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobFavorites_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -15382,13 +15785,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "jobMakeMethod_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "jobMakeMethod_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -15476,7 +15872,21 @@ export type Database = {
             foreignKeyName: "jobMakeMethod_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMakeMethod_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMakeMethod_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -15665,13 +16075,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "jobMaterial_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "jobMaterial_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -15759,7 +16162,21 @@ export type Database = {
             foreignKeyName: "jobMaterial_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMaterial_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMaterial_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -15859,6 +16276,134 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
+          },
+        ]
+      }
+      jobMrpCheck: {
+        Row: {
+          checkedBy: string
+          companyId: string
+          createdAt: string
+          errorCount: number
+          id: string
+          issues: Json
+          jobId: string
+          status: string
+          warningCount: number
+        }
+        Insert: {
+          checkedBy: string
+          companyId: string
+          createdAt?: string
+          errorCount?: number
+          id?: string
+          issues?: Json
+          jobId: string
+          status: string
+          warningCount?: number
+        }
+        Update: {
+          checkedBy?: string
+          companyId?: string
+          createdAt?: string
+          errorCount?: number
+          id?: string
+          issues?: Json
+          jobId?: string
+          status?: string
+          warningCount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobMrpCheck_checkedBy_fkey"
+            columns: ["checkedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_checkedBy_fkey"
+            columns: ["checkedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_checkedBy_fkey"
+            columns: ["checkedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_checkedBy_fkey"
+            columns: ["checkedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_checkedBy_fkey"
+            columns: ["checkedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "job"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMrpCheck_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "openProductionOrders"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -16062,13 +16607,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "jobOperation_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "jobOperation_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -16114,7 +16652,21 @@ export type Database = {
             foreignKeyName: "jobOperation_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobOperation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobOperation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -16290,13 +16842,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "jobOperationDependency_companyId_fk"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "jobOperationDependency_dependsOnId_fk"
             columns: ["dependsOnId"]
             isOneToOne: false
@@ -16328,7 +16873,21 @@ export type Database = {
             foreignKeyName: "jobOperationDependency_jobId_fk"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobOperationDependency_jobId_fk"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobOperationDependency_jobId_fk"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -16415,13 +16974,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "jobOperationNote_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -16794,13 +17346,6 @@ export type Database = {
             referencedRelation: "nonConformanceActionTask"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "jobOperationStep_nonConformanceActionId_fkey"
-            columns: ["nonConformanceActionId"]
-            isOneToOne: false
-            referencedRelation: "qualityActions"
-            referencedColumns: ["id"]
-          },
         ]
       }
       jobOperationStepRecord: {
@@ -16866,13 +17411,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "jobOperationAttributeRecord_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -17046,13 +17584,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "jobOperationTool_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "jobOperationTool_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -17187,6 +17718,248 @@ export type Database = {
           },
         ]
       }
+      jobRevenueProfile: {
+        Row: {
+          approvedBy: string | null
+          changeReason: string | null
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          jobId: string
+          lockedAt: string | null
+          lockedBy: string | null
+          method: Database["public"]["Enums"]["revenueRecognitionMethod"]
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          approvedBy?: string | null
+          changeReason?: string | null
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          jobId: string
+          lockedAt?: string | null
+          lockedBy?: string | null
+          method: Database["public"]["Enums"]["revenueRecognitionMethod"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          approvedBy?: string | null
+          changeReason?: string | null
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          jobId?: string
+          lockedAt?: string | null
+          lockedBy?: string | null
+          method?: Database["public"]["Enums"]["revenueRecognitionMethod"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobRevenueProfile_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "job"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "openProductionOrders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_lockedBy_fkey"
+            columns: ["lockedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobRevenueProfile_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
       journal: {
         Row: {
           accountingPeriodId: string | null
@@ -17281,13 +18054,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "journal_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -17497,20 +18263,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "journalLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "journalLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "journalLine_companyId_fkey"
             columns: ["companyId"]
             isOneToOne: false
@@ -17532,13 +18284,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "journalLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "journalLine_intercompanyPartnerId_fkey"
             columns: ["intercompanyPartnerId"]
             isOneToOne: false
@@ -17557,13 +18302,6 @@ export type Database = {
             columns: ["intercompanyPartnerId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "journalLine_intercompanyPartnerId_fkey"
-            columns: ["intercompanyPartnerId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -17662,13 +18400,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "journalLineDimension_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -17778,13 +18509,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "kanban_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "kanban_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -17872,7 +18596,21 @@ export type Database = {
             foreignKeyName: "kanban_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kanban_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kanban_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -17929,13 +18667,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "kanban_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -18115,13 +18846,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "location_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       maintenanceDispatch: {
@@ -18277,13 +19001,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "maintenanceDispatch_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "maintenanceDispatch_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -18330,13 +19047,6 @@ export type Database = {
             columns: ["maintenanceScheduleId"]
             isOneToOne: false
             referencedRelation: "maintenanceSchedule"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_maintenanceScheduleId_fkey"
-            columns: ["maintenanceScheduleId"]
-            isOneToOne: false
-            referencedRelation: "maintenanceSchedules"
             referencedColumns: ["id"]
           },
           {
@@ -18493,13 +19203,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "maintenanceDispatchComment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "maintenanceDispatchComment_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -18533,13 +19236,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatchComment_maintenanceDispatchId_fkey"
-            columns: ["maintenanceDispatchId"]
-            isOneToOne: false
-            referencedRelation: "activeMaintenanceDispatchesByLocation"
-            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "maintenanceDispatchComment_maintenanceDispatchId_fkey"
@@ -18654,13 +19350,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "maintenanceDispatchEvent_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "maintenanceDispatchEvent_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -18729,13 +19418,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatchEvent_maintenanceDispatchId_fkey"
-            columns: ["maintenanceDispatchId"]
-            isOneToOne: false
-            referencedRelation: "activeMaintenanceDispatchesByLocation"
-            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "maintenanceDispatchEvent_maintenanceDispatchId_fkey"
@@ -18875,13 +19557,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "maintenanceDispatchItem_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "maintenanceDispatchItem_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -18956,13 +19631,6 @@ export type Database = {
             columns: ["itemId"]
             isOneToOne: false
             referencedRelation: "tools"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatchItem_maintenanceDispatchId_fkey"
-            columns: ["maintenanceDispatchId"]
-            isOneToOne: false
-            referencedRelation: "activeMaintenanceDispatchesByLocation"
             referencedColumns: ["id"]
           },
           {
@@ -19063,13 +19731,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatchItemTrackedEntity_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -19212,13 +19873,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "maintenanceDispatchWorkCenter_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "maintenanceDispatchWorkCenter_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -19252,13 +19906,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatchWorkCenter_maintenanceDispatchId_fkey"
-            columns: ["maintenanceDispatchId"]
-            isOneToOne: false
-            referencedRelation: "activeMaintenanceDispatchesByLocation"
-            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "maintenanceDispatchWorkCenter_maintenanceDispatchId_fkey"
@@ -19383,13 +20030,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "maintenanceFailureMode_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -19566,13 +20206,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -19756,13 +20389,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "maintenanceScheduleItem_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "maintenanceScheduleItem_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -19844,13 +20470,6 @@ export type Database = {
             columns: ["maintenanceScheduleId"]
             isOneToOne: false
             referencedRelation: "maintenanceSchedule"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceScheduleItem_maintenanceScheduleId_fkey"
-            columns: ["maintenanceScheduleId"]
-            isOneToOne: false
-            referencedRelation: "maintenanceSchedules"
             referencedColumns: ["id"]
           },
           {
@@ -19950,13 +20569,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "method_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -20151,13 +20763,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "material_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "material_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -20344,13 +20949,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "materialDimensions_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "materialDimensions_materialFormId_fkey"
             columns: ["materialFormId"]
             isOneToOne: false
@@ -20398,13 +20996,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "materialFinish_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -20473,13 +21064,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "materialForm_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -20596,13 +21180,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "materialGrade_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "materialGrade_materialSubstanceId_fkey"
             columns: ["materialSubstanceId"]
             isOneToOne: false
@@ -20668,13 +21245,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "materialSubstance_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -20797,13 +21367,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "materialType_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "materialType_materialFormId_fkey"
             columns: ["materialFormId"]
             isOneToOne: false
@@ -20908,6 +21471,7 @@ export type Database = {
           productionQuantity: number | null
           quantity: number
           scrapQuantity: number
+          shelfIds: Json
           sourcingType: Database["public"]["Enums"]["sourcingType"]
           storageUnitIds: Json
           tags: string[] | null
@@ -20932,6 +21496,7 @@ export type Database = {
           productionQuantity?: number | null
           quantity: number
           scrapQuantity?: number
+          shelfIds?: Json
           sourcingType?: Database["public"]["Enums"]["sourcingType"]
           storageUnitIds?: Json
           tags?: string[] | null
@@ -20956,6 +21521,7 @@ export type Database = {
           productionQuantity?: number | null
           quantity?: number
           scrapQuantity?: number
+          shelfIds?: Json
           sourcingType?: Database["public"]["Enums"]["sourcingType"]
           storageUnitIds?: Json
           tags?: string[] | null
@@ -20983,13 +21549,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "methodMaterial_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -21287,13 +21846,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "methodOperation_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "methodOperation_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -21452,13 +22004,6 @@ export type Database = {
             columns: ["operationSupplierProcessId"]
             isOneToOne: false
             referencedRelation: "supplierProcess"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "quoteOperation_operationSupplierProcessId_fkey"
-            columns: ["operationSupplierProcessId"]
-            isOneToOne: false
-            referencedRelation: "supplierProcesses"
             referencedColumns: ["id"]
           },
         ]
@@ -21772,13 +22317,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "methodOperationTool_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "methodOperationTool_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -21962,13 +22500,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "modelUpload_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "modelUpload_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -22033,6 +22564,958 @@ export type Database = {
           },
           {
             foreignKeyName: "modelUpload_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      mrpAllocation: {
+        Row: {
+          allocatedQuantity: number
+          companyId: string
+          consumedQuantity: number
+          createdAt: string
+          createdBy: string
+          id: string
+          itemId: string
+          jobId: string
+          jobMaterialId: string
+          locationId: string | null
+          mrpRunId: string
+          requiredQuantity: number
+          sourceId: string | null
+          sourceType: Database["public"]["Enums"]["mrpAllocationSourceType"]
+          status: Database["public"]["Enums"]["mrpAllocationStatus"]
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          allocatedQuantity: number
+          companyId: string
+          consumedQuantity?: number
+          createdAt?: string
+          createdBy: string
+          id?: string
+          itemId: string
+          jobId: string
+          jobMaterialId: string
+          locationId?: string | null
+          mrpRunId: string
+          requiredQuantity: number
+          sourceId?: string | null
+          sourceType: Database["public"]["Enums"]["mrpAllocationSourceType"]
+          status?: Database["public"]["Enums"]["mrpAllocationStatus"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          allocatedQuantity?: number
+          companyId?: string
+          consumedQuantity?: number
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          itemId?: string
+          jobId?: string
+          jobMaterialId?: string
+          locationId?: string | null
+          mrpRunId?: string
+          requiredQuantity?: number
+          sourceId?: string | null
+          sourceType?: Database["public"]["Enums"]["mrpAllocationSourceType"]
+          status?: Database["public"]["Enums"]["mrpAllocationStatus"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mrpAllocation_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "job"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "openProductionOrders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_jobMaterialId_fkey"
+            columns: ["jobMaterialId"]
+            isOneToOne: false
+            referencedRelation: "jobMaterial"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_jobMaterialId_fkey"
+            columns: ["jobMaterialId"]
+            isOneToOne: false
+            referencedRelation: "jobMaterialWithMakeMethodId"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_jobMaterialId_fkey"
+            columns: ["jobMaterialId"]
+            isOneToOne: false
+            referencedRelation: "openJobMaterialLines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_mrpRunId_companyId_fkey"
+            columns: ["mrpRunId", "companyId"]
+            isOneToOne: false
+            referencedRelation: "mrpRun"
+            referencedColumns: ["id", "companyId"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      mrpRun: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          parameters: Json | null
+          rootJobId: string
+          status: string
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          parameters?: Json | null
+          rootJobId: string
+          status?: string
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          parameters?: Json | null
+          rootJobId?: string
+          status?: string
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mrpRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "mrpRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "mrpRun_rootJobId_fkey"
+            columns: ["rootJobId"]
+            isOneToOne: false
+            referencedRelation: "job"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_rootJobId_fkey"
+            columns: ["rootJobId"]
+            isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_rootJobId_fkey"
+            columns: ["rootJobId"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_rootJobId_fkey"
+            columns: ["rootJobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_rootJobId_fkey"
+            columns: ["rootJobId"]
+            isOneToOne: false
+            referencedRelation: "openProductionOrders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      mrpTraceCheck: {
+        Row: {
+          actual: number | null
+          companyId: string
+          createdAt: string
+          createdBy: string
+          delta: number | null
+          expected: number | null
+          id: string
+          message: string | null
+          nodeId: string | null
+          ruleCode: string
+          runId: string
+          severity: Database["public"]["Enums"]["mrpTraceCheckSeverity"]
+        }
+        Insert: {
+          actual?: number | null
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          delta?: number | null
+          expected?: number | null
+          id: string
+          message?: string | null
+          nodeId?: string | null
+          ruleCode: string
+          runId: string
+          severity: Database["public"]["Enums"]["mrpTraceCheckSeverity"]
+        }
+        Update: {
+          actual?: number | null
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          delta?: number | null
+          expected?: number | null
+          id?: string
+          message?: string | null
+          nodeId?: string | null
+          ruleCode?: string
+          runId?: string
+          severity?: Database["public"]["Enums"]["mrpTraceCheckSeverity"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mrpTraceCheck_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceCheck_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceCheck_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "mrpTraceCheck_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceCheck_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceCheck_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceCheck_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceCheck_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "mrpTraceCheck_runId_companyId_fkey"
+            columns: ["runId", "companyId"]
+            isOneToOne: false
+            referencedRelation: "mrpTraceRun"
+            referencedColumns: ["id", "companyId"]
+          },
+        ]
+      }
+      mrpTraceEdge: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          fromNodeId: string
+          id: string
+          quantity: number
+          relation: Database["public"]["Enums"]["mrpTraceRelation"]
+          runId: string
+          toNodeId: string
+          unitOfMeasureCode: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          fromNodeId: string
+          id: string
+          quantity?: number
+          relation: Database["public"]["Enums"]["mrpTraceRelation"]
+          runId: string
+          toNodeId: string
+          unitOfMeasureCode?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          fromNodeId?: string
+          id?: string
+          quantity?: number
+          relation?: Database["public"]["Enums"]["mrpTraceRelation"]
+          runId?: string
+          toNodeId?: string
+          unitOfMeasureCode?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mrpTraceEdge_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceEdge_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceEdge_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "mrpTraceEdge_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceEdge_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceEdge_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceEdge_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceEdge_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "mrpTraceEdge_runId_companyId_fkey"
+            columns: ["runId", "companyId"]
+            isOneToOne: false
+            referencedRelation: "mrpTraceRun"
+            referencedColumns: ["id", "companyId"]
+          },
+        ]
+      }
+      mrpTraceMaterial: {
+        Row: {
+          category: string
+          companyId: string
+          createdAt: string
+          createdBy: string | null
+          delta: number
+          demandQuantity: number
+          detail: Json
+          id: string
+          inventoryQuantity: number
+          itemId: string | null
+          itemName: string | null
+          itemReadableId: string | null
+          itemType: string | null
+          otherQuantity: number
+          producedQuantity: number
+          purchasedQuantity: number
+          runId: string
+          status: string
+          unitOfMeasureCode: string | null
+        }
+        Insert: {
+          category?: string
+          companyId: string
+          createdAt?: string
+          createdBy?: string | null
+          delta?: number
+          demandQuantity?: number
+          detail?: Json
+          id?: string
+          inventoryQuantity?: number
+          itemId?: string | null
+          itemName?: string | null
+          itemReadableId?: string | null
+          itemType?: string | null
+          otherQuantity?: number
+          producedQuantity?: number
+          purchasedQuantity?: number
+          runId: string
+          status?: string
+          unitOfMeasureCode?: string | null
+        }
+        Update: {
+          category?: string
+          companyId?: string
+          createdAt?: string
+          createdBy?: string | null
+          delta?: number
+          demandQuantity?: number
+          detail?: Json
+          id?: string
+          inventoryQuantity?: number
+          itemId?: string | null
+          itemName?: string | null
+          itemReadableId?: string | null
+          itemType?: string | null
+          otherQuantity?: number
+          producedQuantity?: number
+          purchasedQuantity?: number
+          runId?: string
+          status?: string
+          unitOfMeasureCode?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mrpTraceMaterial_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceMaterial_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceMaterial_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "mrpTraceMaterial_runId_companyId_fkey"
+            columns: ["runId", "companyId"]
+            isOneToOne: false
+            referencedRelation: "mrpTraceRun"
+            referencedColumns: ["id", "companyId"]
+          },
+        ]
+      }
+      mrpTraceNode: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          itemId: string | null
+          itemReadableId: string | null
+          level: number
+          metadata: Json | null
+          nodeType: Database["public"]["Enums"]["mrpTraceNodeType"]
+          parentNodeId: string | null
+          quantity: number
+          refId: string | null
+          refReadableId: string | null
+          runId: string
+          sortOrder: number
+          status: string | null
+          unitOfMeasureCode: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id: string
+          itemId?: string | null
+          itemReadableId?: string | null
+          level?: number
+          metadata?: Json | null
+          nodeType: Database["public"]["Enums"]["mrpTraceNodeType"]
+          parentNodeId?: string | null
+          quantity?: number
+          refId?: string | null
+          refReadableId?: string | null
+          runId: string
+          sortOrder?: number
+          status?: string | null
+          unitOfMeasureCode?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          itemId?: string | null
+          itemReadableId?: string | null
+          level?: number
+          metadata?: Json | null
+          nodeType?: Database["public"]["Enums"]["mrpTraceNodeType"]
+          parentNodeId?: string | null
+          quantity?: number
+          refId?: string | null
+          refReadableId?: string | null
+          runId?: string
+          sortOrder?: number
+          status?: string | null
+          unitOfMeasureCode?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mrpTraceNode_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceNode_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceNode_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "mrpTraceNode_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceNode_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceNode_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceNode_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceNode_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "mrpTraceNode_runId_companyId_fkey"
+            columns: ["runId", "companyId"]
+            isOneToOne: false
+            referencedRelation: "mrpTraceRun"
+            referencedColumns: ["id", "companyId"]
+          },
+        ]
+      }
+      mrpTraceRun: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          errorCount: number
+          id: string
+          mrpRunId: string | null
+          nodeCount: number
+          passCount: number
+          rootJobId: string | null
+          salesOrderId: string | null
+          status: string
+          updatedAt: string | null
+          updatedBy: string | null
+          warningCount: number
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          errorCount?: number
+          id?: string
+          mrpRunId?: string | null
+          nodeCount?: number
+          passCount?: number
+          rootJobId?: string | null
+          salesOrderId?: string | null
+          status?: string
+          updatedAt?: string | null
+          updatedBy?: string | null
+          warningCount?: number
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          errorCount?: number
+          id?: string
+          mrpRunId?: string | null
+          nodeCount?: number
+          passCount?: number
+          rootJobId?: string | null
+          salesOrderId?: string | null
+          status?: string
+          updatedAt?: string | null
+          updatedBy?: string | null
+          warningCount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mrpTraceRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mrpTraceRun_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
             referencedRelation: "userDefaults"
@@ -22190,13 +23673,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformance_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformance_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -22329,13 +23805,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "nonConformanceActionProcess_actionTaskId_fkey"
-            columns: ["actionTaskId"]
-            isOneToOne: false
-            referencedRelation: "qualityActions"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "nonConformanceActionProcess_companyId_fkey"
             columns: ["companyId"]
             isOneToOne: false
@@ -22354,13 +23823,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionProcess_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -22569,13 +24031,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceActionTask_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceActionTask_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -22650,13 +24105,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -22812,13 +24260,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceApprovalTask_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceApprovalTask_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -22955,13 +24396,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceCustomer_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -23119,13 +24553,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceInboundInspection_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceInboundInspection_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -23161,13 +24588,6 @@ export type Database = {
             referencedColumns: ["userId"]
           },
           {
-            foreignKeyName: "nonConformanceInboundInspection_inboundInspectionId_fkey"
-            columns: ["inboundInspectionId"]
-            isOneToOne: false
-            referencedRelation: "inboundInspection"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "nonConformanceInboundInspection_nonConformanceId_fkey"
             columns: ["nonConformanceId"]
             isOneToOne: false
@@ -23180,6 +24600,131 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "nonConformance"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      nonConformanceInvestigationType: {
+        Row: {
+          active: boolean
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          name: string
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          active?: boolean
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          name: string
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          active?: boolean
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          name?: string
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nonConformanceInvestigationType_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceInvestigationType_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
           },
         ]
       }
@@ -23240,13 +24785,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceItem_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -23437,13 +24975,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nciTrackedEntity_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nciTrackedEntity_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -23603,13 +25134,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceJobOperation_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceJobOperation_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -23655,7 +25179,21 @@ export type Database = {
             foreignKeyName: "nonConformanceJobOperation_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceJobOperation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformanceJobOperation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -23797,13 +25335,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformancePurchaseOrderLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformancePurchaseOrderLine_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -23856,6 +25387,13 @@ export type Database = {
             foreignKeyName: "nonConformancePurchaseOrderLine_purchaseOrderId_fkey"
             columns: ["purchaseOrderId"]
             isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformancePurchaseOrderLine_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
             referencedRelation: "purchaseOrder"
             referencedColumns: ["id"]
           },
@@ -23872,6 +25410,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "purchaseOrders"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonConformancePurchaseOrderLine_purchaseOrderLineId_fkey"
+            columns: ["purchaseOrderLineId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["purchaseOrderLineId"]
           },
           {
             foreignKeyName: "nonConformancePurchaseOrderLine_purchaseOrderLineId_fkey"
@@ -23988,13 +25533,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceReceiptLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -24174,13 +25712,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceRequiredAction_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceRequiredAction_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -24353,13 +25884,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceReviewer_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceReviewer_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -24502,13 +26026,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceSalesOrderLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -24699,13 +26216,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceShipmentLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceShipmentLine_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -24869,13 +26379,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceSupplier_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceSupplier_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -24957,13 +26460,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceSupplier_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -25054,13 +26550,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceTrackedEntity_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -25207,13 +26696,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceType_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -25369,13 +26851,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "nonConformanceWorkflow_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "nonConformanceWorkflow_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -25498,13 +26973,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "noQuoteReason_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -25636,13 +27104,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "notes_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "notes_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -25751,13 +27212,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "notification_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -25925,13 +27379,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "oauthCode_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "oauthCode_userId_fkey"
             columns: ["userId"]
             isOneToOne: false
@@ -26032,13 +27479,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "oauthToken_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "oauthToken_userId_fkey"
             columns: ["userId"]
             isOneToOne: false
@@ -26120,13 +27560,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "opportunity_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "opportunity_customerId_fkey"
             columns: ["customerId"]
             isOneToOne: false
@@ -26159,10 +27592,13 @@ export type Database = {
           customFields: Json | null
           fromDate: string | null
           id: string
+          kmaCode: string | null
+          matl: string | null
           tags: string[] | null
           toDate: string | null
           updatedAt: string | null
           updatedBy: string | null
+          wt: string | null
         }
         Insert: {
           approved?: boolean
@@ -26173,10 +27609,13 @@ export type Database = {
           customFields?: Json | null
           fromDate?: string | null
           id?: string
+          kmaCode?: string | null
+          matl?: string | null
           tags?: string[] | null
           toDate?: string | null
           updatedAt?: string | null
           updatedBy?: string | null
+          wt?: string | null
         }
         Update: {
           approved?: boolean
@@ -26187,10 +27626,13 @@ export type Database = {
           customFields?: Json | null
           fromDate?: string | null
           id?: string
+          kmaCode?: string | null
+          matl?: string | null
           tags?: string[] | null
           toDate?: string | null
           updatedAt?: string | null
           updatedBy?: string | null
+          wt?: string | null
         }
         Relationships: [
           {
@@ -26247,13 +27689,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "part_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -26395,13 +27830,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "partner_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -26639,13 +28067,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "paymentTerm_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "paymentTerm_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -26845,13 +28266,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "pickingList_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "pickingList_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -27014,13 +28428,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "pickingListLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "pickingListLine_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -27108,7 +28515,21 @@ export type Database = {
             foreignKeyName: "pickingListLine_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pickingListLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pickingListLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -27318,13 +28739,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "pickMethod_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -27584,13 +28998,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "pricingRule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "pricingRule_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -27732,13 +29139,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "printerRoute_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "printerRoute_locationId_fkey"
             columns: ["locationId"]
             isOneToOne: false
@@ -27828,13 +29228,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "printJob_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -27981,13 +29374,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "procedure_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "procedure_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -28127,13 +29513,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "procedureParameter_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -28303,13 +29682,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "procedureStep_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "procedureStep_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -28471,13 +29843,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "process_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "process_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -28621,13 +29986,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "productionEvent_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -28858,13 +30216,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "productionQuantity_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "productionQuantity_jobOperationId_fkey"
             columns: ["jobOperationId"]
             isOneToOne: false
@@ -28939,6 +30290,7 @@ export type Database = {
           paymentTermId: string | null
           postingDate: string | null
           status: Database["public"]["Enums"]["purchaseInvoiceStatus"]
+          status_temp: string | null
           subtotal: number
           supplierId: string | null
           supplierInteractionId: string
@@ -28973,6 +30325,7 @@ export type Database = {
           paymentTermId?: string | null
           postingDate?: string | null
           status?: Database["public"]["Enums"]["purchaseInvoiceStatus"]
+          status_temp?: string | null
           subtotal?: number
           supplierId?: string | null
           supplierInteractionId: string
@@ -29007,6 +30360,7 @@ export type Database = {
           paymentTermId?: string | null
           postingDate?: string | null
           status?: Database["public"]["Enums"]["purchaseInvoiceStatus"]
+          status_temp?: string | null
           subtotal?: number
           supplierId?: string | null
           supplierInteractionId?: string
@@ -29073,13 +30427,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoice_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -29160,13 +30507,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "purchaseInvoice_invoiceSupplierId_fkey"
-            columns: ["invoiceSupplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "purchaseInvoice_invoiceSupplierLocationId_fkey"
             columns: ["invoiceSupplierLocationId"]
             isOneToOne: false
@@ -29213,13 +30553,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoice_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -29307,6 +30640,13 @@ export type Database = {
           updatedBy?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "purchaseInvoiceDelivery_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "payableAging"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchaseInvoiceDelivery_id_fkey"
             columns: ["id"]
@@ -29417,7 +30757,6 @@ export type Database = {
           supplierUnitPrice: number
           tags: string[] | null
           taxAmount: number | null
-          taxPercent: number | null
           totalAmount: number | null
           unitPrice: number | null
           updatedAt: string | null
@@ -29460,7 +30799,6 @@ export type Database = {
           supplierUnitPrice?: number
           tags?: string[] | null
           taxAmount?: number | null
-          taxPercent?: number | null
           totalAmount?: number | null
           unitPrice?: number | null
           updatedAt?: string | null
@@ -29503,27 +30841,12 @@ export type Database = {
           supplierUnitPrice?: number
           tags?: string[] | null
           taxAmount?: number | null
-          taxPercent?: number | null
           totalAmount?: number | null
           unitPrice?: number | null
           updatedAt?: string | null
           updatedBy?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "purchaseInvoiceLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "purchaseInvoiceLine_costCenterId_fkey"
             columns: ["costCenterId"]
@@ -29637,13 +30960,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchaseInvoiceLines_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "purchaseInvoiceLines_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -29684,6 +31000,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "unitOfMeasure"
             referencedColumns: ["code", "companyId"]
+          },
+          {
+            foreignKeyName: "purchaseInvoiceLines_invoiceId_fkey"
+            columns: ["invoiceId"]
+            isOneToOne: false
+            referencedRelation: "payableAging"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchaseInvoiceLines_invoiceId_fkey"
@@ -29752,6 +31075,13 @@ export type Database = {
             foreignKeyName: "purchaseInvoiceLines_purchaseOrderId_fkey"
             columns: ["purchaseOrderId"]
             isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseInvoiceLines_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
             referencedRelation: "purchaseOrder"
             referencedColumns: ["id"]
           },
@@ -29768,6 +31098,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "purchaseOrders"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseInvoiceLines_purchaseOrderLineId_fkey"
+            columns: ["purchaseOrderLineId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["purchaseOrderLineId"]
           },
           {
             foreignKeyName: "purchaseInvoiceLines_purchaseOrderLineId_fkey"
@@ -29855,6 +31192,13 @@ export type Database = {
             foreignKeyName: "purchasePayments_invoiceId_fkey"
             columns: ["invoiceId"]
             isOneToOne: false
+            referencedRelation: "payableAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchasePayments_invoiceId_fkey"
+            columns: ["invoiceId"]
+            isOneToOne: false
             referencedRelation: "purchaseInvoice"
             referencedColumns: ["id"]
           },
@@ -29910,6 +31254,13 @@ export type Database = {
             foreignKeyName: "purchaseInvoicePriceChange_invoiceId_fkey"
             columns: ["invoiceId"]
             isOneToOne: false
+            referencedRelation: "payableAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseInvoicePriceChange_invoiceId_fkey"
+            columns: ["invoiceId"]
+            isOneToOne: false
             referencedRelation: "purchaseInvoice"
             referencedColumns: ["id"]
           },
@@ -29925,13 +31276,6 @@ export type Database = {
             columns: ["invoiceLineId"]
             isOneToOne: false
             referencedRelation: "purchaseInvoiceLine"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoicePriceChange_invoiceLineId_fkey"
-            columns: ["invoiceLineId"]
-            isOneToOne: false
-            referencedRelation: "purchaseInvoiceLines"
             referencedColumns: ["id"]
           },
           {
@@ -29995,6 +31339,13 @@ export type Database = {
             foreignKeyName: "purchaseInvoiceStatusHistory_invoiceId_fkey"
             columns: ["invoiceId"]
             isOneToOne: false
+            referencedRelation: "payableAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseInvoiceStatusHistory_invoiceId_fkey"
+            columns: ["invoiceId"]
+            isOneToOne: false
             referencedRelation: "purchaseInvoice"
             referencedColumns: ["id"]
           },
@@ -30030,8 +31381,8 @@ export type Database = {
           revisionId: number
           status: Database["public"]["Enums"]["purchaseOrderStatus"]
           supplierContactId: string | null
-          supplierId: string
-          supplierInteractionId: string
+          supplierId: string | null
+          supplierInteractionId: string | null
           supplierLocationId: string | null
           supplierReference: string | null
           tags: string[] | null
@@ -30060,8 +31411,8 @@ export type Database = {
           revisionId?: number
           status?: Database["public"]["Enums"]["purchaseOrderStatus"]
           supplierContactId?: string | null
-          supplierId: string
-          supplierInteractionId: string
+          supplierId?: string | null
+          supplierInteractionId?: string | null
           supplierLocationId?: string | null
           supplierReference?: string | null
           tags?: string[] | null
@@ -30090,8 +31441,8 @@ export type Database = {
           revisionId?: number
           status?: Database["public"]["Enums"]["purchaseOrderStatus"]
           supplierContactId?: string | null
-          supplierId?: string
-          supplierInteractionId?: string
+          supplierId?: string | null
+          supplierInteractionId?: string | null
           supplierLocationId?: string | null
           supplierReference?: string | null
           tags?: string[] | null
@@ -30191,13 +31542,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchaseOrder_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "purchaseOrder_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -30250,7 +31594,21 @@ export type Database = {
             foreignKeyName: "purchaseOrder_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -30293,13 +31651,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseOrder_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -30453,6 +31804,13 @@ export type Database = {
             foreignKeyName: "purchaseOrderDelivery_id_fkey"
             columns: ["id"]
             isOneToOne: true
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderDelivery_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
             referencedRelation: "purchaseOrder"
             referencedColumns: ["id"]
           },
@@ -30542,6 +31900,13 @@ export type Database = {
           userId?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "purchaseOrderFavorites_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchaseOrderFavorites_purchaseOrderId_fkey"
             columns: ["purchaseOrderId"]
@@ -30762,20 +32127,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "purchaseOrderLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseOrderLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "purchaseOrderLine_assetId_fkey"
             columns: ["assetId"]
             isOneToOne: false
@@ -30884,7 +32235,21 @@ export type Database = {
             foreignKeyName: "purchaseOrderLine_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -30970,6 +32335,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchaseOrderLine_purchaseOrderId_fkey"
@@ -31088,6 +32460,13 @@ export type Database = {
             foreignKeyName: "purchaseOrderPayment_id_fkey"
             columns: ["id"]
             isOneToOne: true
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderPayment_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
             referencedRelation: "purchaseOrder"
             referencedColumns: ["id"]
           },
@@ -31138,13 +32517,6 @@ export type Database = {
             columns: ["invoiceSupplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseOrderPayment_invoiceSupplierId_fkey"
-            columns: ["invoiceSupplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -31225,6 +32597,13 @@ export type Database = {
             foreignKeyName: "purchaseOrderStatusHistory_purchaseOrderId_fkey"
             columns: ["purchaseOrderId"]
             isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderStatusHistory_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
             referencedRelation: "purchaseOrder"
             referencedColumns: ["id"]
           },
@@ -31267,6 +32646,13 @@ export type Database = {
           userId?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "purchaseOrderTransaction_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchaseOrderTransaction_purchaseOrderId_fkey"
             columns: ["purchaseOrderId"]
@@ -31394,13 +32780,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchasePayment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "purchasePayment_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -31471,13 +32850,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "purchasePayment_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "purchasePayment_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
@@ -31507,6 +32879,554 @@ export type Database = {
           },
           {
             foreignKeyName: "purchasePayment_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      purchaseRequirement: {
+        Row: {
+          buyerId: string | null
+          companyId: string
+          conversionFactor: number
+          createdAt: string
+          createdBy: string
+          id: string
+          itemId: string
+          jobId: string | null
+          jobMaterialId: string | null
+          locationId: string
+          mrpRunId: string | null
+          notes: string | null
+          quantity: number
+          requiredDate: string | null
+          requirementId: string
+          requirementKey: string
+          sourceDocumentId: string | null
+          sourceLineId: string | null
+          sourceType: Database["public"]["Enums"]["purchaseRequirementSourceType"]
+          status: Database["public"]["Enums"]["purchaseRequirementStatus"]
+          suggestedSupplierId: string | null
+          unitOfMeasureCode: string | null
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          buyerId?: string | null
+          companyId: string
+          conversionFactor?: number
+          createdAt?: string
+          createdBy: string
+          id?: string
+          itemId: string
+          jobId?: string | null
+          jobMaterialId?: string | null
+          locationId: string
+          mrpRunId?: string | null
+          notes?: string | null
+          quantity: number
+          requiredDate?: string | null
+          requirementId?: string
+          requirementKey: string
+          sourceDocumentId?: string | null
+          sourceLineId?: string | null
+          sourceType?: Database["public"]["Enums"]["purchaseRequirementSourceType"]
+          status?: Database["public"]["Enums"]["purchaseRequirementStatus"]
+          suggestedSupplierId?: string | null
+          unitOfMeasureCode?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          buyerId?: string | null
+          companyId?: string
+          conversionFactor?: number
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          itemId?: string
+          jobId?: string | null
+          jobMaterialId?: string | null
+          locationId?: string
+          mrpRunId?: string | null
+          notes?: string | null
+          quantity?: number
+          requiredDate?: string | null
+          requirementId?: string
+          requirementKey?: string
+          sourceDocumentId?: string | null
+          sourceLineId?: string | null
+          sourceType?: Database["public"]["Enums"]["purchaseRequirementSourceType"]
+          status?: Database["public"]["Enums"]["purchaseRequirementStatus"]
+          suggestedSupplierId?: string | null
+          unitOfMeasureCode?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchaseRequirement_buyerId_fkey"
+            columns: ["buyerId"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_buyerId_fkey"
+            columns: ["buyerId"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_buyerId_fkey"
+            columns: ["buyerId"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_buyerId_fkey"
+            columns: ["buyerId"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_buyerId_fkey"
+            columns: ["buyerId"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "job"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "openProductionOrders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_locationId_fkey"
+            columns: ["locationId"]
+            isOneToOne: false
+            referencedRelation: "location"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_suggestedSupplierId_fkey"
+            columns: ["suggestedSupplierId"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["supplierId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_suggestedSupplierId_fkey"
+            columns: ["suggestedSupplierId"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["supplierId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_suggestedSupplierId_fkey"
+            columns: ["suggestedSupplierId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrderSuppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_suggestedSupplierId_fkey"
+            columns: ["suggestedSupplierId"]
+            isOneToOne: false
+            referencedRelation: "supplier"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirement_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      purchaseRequirementAllocation: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          purchaseOrderId: string
+          purchaseOrderLineId: string
+          quantity: number
+          requirementId: string
+          status: Database["public"]["Enums"]["purchaseRequirementAllocationStatus"]
+          supplierId: string | null
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          purchaseOrderId: string
+          purchaseOrderLineId: string
+          quantity: number
+          requirementId: string
+          status?: Database["public"]["Enums"]["purchaseRequirementAllocationStatus"]
+          supplierId?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          purchaseOrderId?: string
+          purchaseOrderLineId?: string
+          quantity?: number
+          requirementId?: string
+          status?: Database["public"]["Enums"]["purchaseRequirementAllocationStatus"]
+          supplierId?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchaseRequirementAllocation_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrderLocations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_purchaseOrderLineId_fkey"
+            columns: ["purchaseOrderLineId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["purchaseOrderLineId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_purchaseOrderLineId_fkey"
+            columns: ["purchaseOrderLineId"]
+            isOneToOne: false
+            referencedRelation: "openPurchaseOrderLines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_purchaseOrderLineId_fkey"
+            columns: ["purchaseOrderLineId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrderLine"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_purchaseOrderLineId_fkey"
+            columns: ["purchaseOrderLineId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrderLines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_requirementId_companyId_fkey"
+            columns: ["requirementId", "companyId"]
+            isOneToOne: false
+            referencedRelation: "purchaseRequirement"
+            referencedColumns: ["id", "companyId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["supplierId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["supplierId"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrderSuppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "supplier"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseRequirementAllocation_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
             referencedRelation: "userDefaults"
@@ -31627,13 +33547,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "purchasingRfq_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -31896,13 +33809,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchasingRfqLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "purchasingRfqLine_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -32092,13 +33998,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchasingRfqSupplier_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "purchasingRfqSupplier_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -32175,13 +34074,6 @@ export type Database = {
             referencedRelation: "supplier"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "purchasingRfqSupplier_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
         ]
       }
       purchasingRfqToPurchaseOrder: {
@@ -32223,11 +34115,11 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchasingRfqToPurchaseOrder_companyId_fkey"
-            columns: ["companyId"]
+            foreignKeyName: "purchasingRfqToPurchaseOrder_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
             isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchasingRfqToPurchaseOrder_purchaseOrderId_fkey"
@@ -32302,13 +34194,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "purchasingRfqToSupplierQuote_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -32442,13 +34327,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "qualityDocument_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -32601,13 +34479,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "qualityDocumentStep_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -32867,13 +34738,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "quote_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -33179,7 +35043,6 @@ export type Database = {
           locationId: string | null
           methodType: Database["public"]["Enums"]["methodType"]
           modelUploadId: string | null
-          noQuoteReason: string | null
           priceTrace: Json | null
           pricingRuleId: string | null
           quantity: number[] | null
@@ -33212,7 +35075,6 @@ export type Database = {
           locationId?: string | null
           methodType?: Database["public"]["Enums"]["methodType"]
           modelUploadId?: string | null
-          noQuoteReason?: string | null
           priceTrace?: Json | null
           pricingRuleId?: string | null
           quantity?: number[] | null
@@ -33245,7 +35107,6 @@ export type Database = {
           locationId?: string | null
           methodType?: Database["public"]["Enums"]["methodType"]
           modelUploadId?: string | null
-          noQuoteReason?: string | null
           priceTrace?: Json | null
           pricingRuleId?: string | null
           quantity?: number[] | null
@@ -33280,13 +35141,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "quoteLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -33752,13 +35606,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "quoteMakeMethod_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "quoteMakeMethod_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -34027,13 +35874,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "quoteMaterial_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -34360,13 +36200,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "quoteOperation_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "quoteOperation_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -34406,13 +36239,6 @@ export type Database = {
             columns: ["operationSupplierProcessId"]
             isOneToOne: false
             referencedRelation: "supplierProcess"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "quoteOperation_operationSupplierProcessId_fkey"
-            columns: ["operationSupplierProcessId"]
-            isOneToOne: false
-            referencedRelation: "supplierProcesses"
             referencedColumns: ["id"]
           },
           {
@@ -34887,13 +36713,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "quoteOperationTool_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "quoteOperationTool_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -35078,13 +36897,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "quotePayment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "quotePayment_id_fkey"
             columns: ["id"]
             isOneToOne: true
@@ -35212,13 +37024,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "quoteShipment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "quoteShipment_id_fkey"
             columns: ["id"]
             isOneToOne: true
@@ -35307,6 +37112,7 @@ export type Database = {
           createdAt: string
           createdBy: string
           customFields: Json | null
+          deliveryNoteId: string | null
           externalDocumentId: string | null
           id: string
           internalNotes: Json | null
@@ -35318,11 +37124,11 @@ export type Database = {
           postingDate: string | null
           qualityInspectionNotes: string | null
           qualityInspectionResult: string | null
+          receiptId: string
           receiverContactName: string | null
           receiverContactPhone: string | null
           receiverSignature: string | null
           receivingDepartment: string | null
-          receiptId: string
           senderContactName: string | null
           senderContactPhone: string | null
           senderSignature: string | null
@@ -35350,6 +37156,7 @@ export type Database = {
           createdAt?: string
           createdBy: string
           customFields?: Json | null
+          deliveryNoteId?: string | null
           externalDocumentId?: string | null
           id?: string
           internalNotes?: Json | null
@@ -35361,11 +37168,11 @@ export type Database = {
           postingDate?: string | null
           qualityInspectionNotes?: string | null
           qualityInspectionResult?: string | null
+          receiptId: string
           receiverContactName?: string | null
           receiverContactPhone?: string | null
           receiverSignature?: string | null
           receivingDepartment?: string | null
-          receiptId: string
           senderContactName?: string | null
           senderContactPhone?: string | null
           senderSignature?: string | null
@@ -35393,6 +37200,7 @@ export type Database = {
           createdAt?: string
           createdBy?: string
           customFields?: Json | null
+          deliveryNoteId?: string | null
           externalDocumentId?: string | null
           id?: string
           internalNotes?: Json | null
@@ -35404,11 +37212,11 @@ export type Database = {
           postingDate?: string | null
           qualityInspectionNotes?: string | null
           qualityInspectionResult?: string | null
+          receiptId?: string
           receiverContactName?: string | null
           receiverContactPhone?: string | null
           receiverSignature?: string | null
           receivingDepartment?: string | null
-          receiptId?: string
           senderContactName?: string | null
           senderContactPhone?: string | null
           senderSignature?: string | null
@@ -35482,13 +37290,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "receipt_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -35569,6 +37370,13 @@ export type Database = {
             referencedColumns: ["userId"]
           },
           {
+            foreignKeyName: "receipt_shippingMethodId_fkey"
+            columns: ["shippingMethodId"]
+            isOneToOne: false
+            referencedRelation: "shippingMethod"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "receipt_supplierId_fkey"
             columns: ["supplierId"]
             isOneToOne: false
@@ -35594,13 +37402,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "receipt_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -35707,13 +37508,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "receiptFixedAssetLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "receiptFixedAssetLine_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -35747,6 +37541,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "receiptFixedAssetLine_purchaseOrderLineId_fkey"
+            columns: ["purchaseOrderLineId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["purchaseOrderLineId"]
           },
           {
             foreignKeyName: "receiptFixedAssetLine_purchaseOrderLineId_fkey"
@@ -35998,6 +37799,320 @@ export type Database = {
           },
         ]
       }
+      revenueRecognition: {
+        Row: {
+          accountingPeriodId: string
+          approvedAt: string | null
+          approvedBy: string | null
+          billedToDate: number
+          cogsRecognizedToDate: number
+          cogsThisPeriod: number
+          companyId: string
+          contractAsset: number
+          contractLiability: number
+          contractValue: number
+          createdAt: string
+          createdBy: string
+          cumulativeActualCost: number
+          estimatedTotalCost: number
+          id: string
+          isComplete: boolean
+          jobId: string
+          journalId: string | null
+          method: Database["public"]["Enums"]["revenueRecognitionMethod"]
+          notes: string | null
+          percentComplete: number
+          postedAt: string | null
+          postedBy: string | null
+          recognitionDate: string
+          revenueRecognizedToDate: number
+          revenueThisPeriod: number
+          status: Database["public"]["Enums"]["revenueRecognitionStatus"]
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          accountingPeriodId: string
+          approvedAt?: string | null
+          approvedBy?: string | null
+          billedToDate?: number
+          cogsRecognizedToDate?: number
+          cogsThisPeriod?: number
+          companyId: string
+          contractAsset?: number
+          contractLiability?: number
+          contractValue?: number
+          createdAt?: string
+          createdBy: string
+          cumulativeActualCost?: number
+          estimatedTotalCost?: number
+          id?: string
+          isComplete?: boolean
+          jobId: string
+          journalId?: string | null
+          method: Database["public"]["Enums"]["revenueRecognitionMethod"]
+          notes?: string | null
+          percentComplete?: number
+          postedAt?: string | null
+          postedBy?: string | null
+          recognitionDate: string
+          revenueRecognizedToDate?: number
+          revenueThisPeriod?: number
+          status?: Database["public"]["Enums"]["revenueRecognitionStatus"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          accountingPeriodId?: string
+          approvedAt?: string | null
+          approvedBy?: string | null
+          billedToDate?: number
+          cogsRecognizedToDate?: number
+          cogsThisPeriod?: number
+          companyId?: string
+          contractAsset?: number
+          contractLiability?: number
+          contractValue?: number
+          createdAt?: string
+          createdBy?: string
+          cumulativeActualCost?: number
+          estimatedTotalCost?: number
+          id?: string
+          isComplete?: boolean
+          jobId?: string
+          journalId?: string | null
+          method?: Database["public"]["Enums"]["revenueRecognitionMethod"]
+          notes?: string | null
+          percentComplete?: number
+          postedAt?: string | null
+          postedBy?: string | null
+          recognitionDate?: string
+          revenueRecognizedToDate?: number
+          revenueThisPeriod?: number
+          status?: Database["public"]["Enums"]["revenueRecognitionStatus"]
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "revenueRecognition_accountingPeriodId_fkey"
+            columns: ["accountingPeriodId"]
+            isOneToOne: false
+            referencedRelation: "accountingPeriod"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_approvedBy_fkey"
+            columns: ["approvedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "job"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "openProductionOrders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_journalId_fkey"
+            columns: ["journalId"]
+            isOneToOne: false
+            referencedRelation: "journal"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_journalId_fkey"
+            columns: ["journalId"]
+            isOneToOne: false
+            referencedRelation: "journalEntries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_postedBy_fkey"
+            columns: ["postedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_postedBy_fkey"
+            columns: ["postedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_postedBy_fkey"
+            columns: ["postedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_postedBy_fkey"
+            columns: ["postedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_postedBy_fkey"
+            columns: ["postedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "revenueRecognition_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
       rework: {
         Row: {
           companyId: string
@@ -36061,13 +38176,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "rework_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "rework_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
@@ -36078,7 +38186,21 @@ export type Database = {
             foreignKeyName: "rework_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rework_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rework_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -36280,13 +38402,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "riskRegister_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -36532,13 +38647,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "salesInvoice_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -36824,20 +38932,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "salesInvoiceLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesInvoiceLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "salesInvoiceLine_assetId_fkey"
             columns: ["assetId"]
             isOneToOne: false
@@ -36863,13 +38957,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "salesInvoiceLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -36906,6 +38993,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "salesInvoiceLine_invoiceId_fkey"
+            columns: ["invoiceId"]
+            isOneToOne: false
+            referencedRelation: "receivableAging"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "salesInvoiceLine_invoiceId_fkey"
@@ -37160,13 +39254,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "salesInvoiceShipment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "salesInvoiceShipment_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -37200,6 +39287,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "salesInvoiceShipment_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "receivableAging"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "salesInvoiceShipment_id_fkey"
@@ -37446,13 +39540,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "salesOrder_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "salesOrder_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -37683,6 +39770,7 @@ export type Database = {
           methodType: Database["public"]["Enums"]["methodType"]
           modelUploadId: string | null
           nonTaxableAddOnCost: number
+          notes: Json | null
           priceTrace: Json | null
           pricingRuleId: string | null
           promisedDate: string | null
@@ -37730,6 +39818,7 @@ export type Database = {
           methodType?: Database["public"]["Enums"]["methodType"]
           modelUploadId?: string | null
           nonTaxableAddOnCost?: number
+          notes?: Json | null
           priceTrace?: Json | null
           pricingRuleId?: string | null
           promisedDate?: string | null
@@ -37777,6 +39866,7 @@ export type Database = {
           methodType?: Database["public"]["Enums"]["methodType"]
           modelUploadId?: string | null
           nonTaxableAddOnCost?: number
+          notes?: Json | null
           priceTrace?: Json | null
           pricingRuleId?: string | null
           promisedDate?: string | null
@@ -37802,20 +39892,6 @@ export type Database = {
           updatedBy?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "salesOrderLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesOrderLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "salesOrderLine_assetId_fkey"
             columns: ["assetId"]
@@ -38039,13 +40115,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "salesOrderPayment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "salesOrderPayment_id_fkey"
             columns: ["id"]
             isOneToOne: true
@@ -38238,13 +40307,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "salesOrderShipment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -38662,13 +40724,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "salesRfq_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "salesRfq_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -38990,13 +41045,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "salesRfqLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "salesRfqLine_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -39152,6 +41200,93 @@ export type Database = {
           },
         ]
       }
+      salesRfqToQuote: {
+        Row: {
+          companyId: string
+          quoteId: string
+          salesRfqId: string
+        }
+        Insert: {
+          companyId: string
+          quoteId: string
+          salesRfqId: string
+        }
+        Update: {
+          companyId?: string
+          quoteId?: string
+          salesRfqId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salesRfqToQuote_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesRfqToQuote_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesRfqToQuote_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "salesRfqToQuote_quoteId_fkey"
+            columns: ["quoteId"]
+            isOneToOne: false
+            referencedRelation: "quote"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesRfqToQuote_quoteId_fkey"
+            columns: ["quoteId"]
+            isOneToOne: false
+            referencedRelation: "quoteCustomerDetails"
+            referencedColumns: ["quoteId"]
+          },
+          {
+            foreignKeyName: "salesRfqToQuote_quoteId_fkey"
+            columns: ["quoteId"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesRfqToQuote_salesRfqId_fkey"
+            columns: ["salesRfqId"]
+            isOneToOne: false
+            referencedRelation: "salesRfq"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesRfqToQuote_salesRfqId_fkey"
+            columns: ["salesRfqId"]
+            isOneToOne: false
+            referencedRelation: "salesRfqs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schema_migrations: {
+        Row: {
+          version: string
+        }
+        Insert: {
+          version: string
+        }
+        Update: {
+          version?: string
+        }
+        Relationships: []
+      }
       scrapReason: {
         Row: {
           companyId: string
@@ -39203,13 +41338,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "scrapReason_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -39284,7 +41412,7 @@ export type Database = {
           },
         ]
       }
-      searchIndex_d8nlqei680h02ctl3jt0: {
+      searchIndex_68Fe66b1ZdnH2X94ZfoQLh: {
         Row: {
           createdAt: string
           description: string | null
@@ -39326,7 +41454,595 @@ export type Database = {
         }
         Relationships: []
       }
-      searchIndex_Lk5DVhpLGA5fxtFQYdhWY3: {
+      searchIndex_Bfuq4Vuc3MZ3UJ7C4zRztU: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_Cdbogg4gDt1H2rouz423Ar: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_Ce59Np17KHCgAF9P5UVxFk: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_d8s8fccf8gm9pa312p7g: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_d8s9bh4f8gm357312pbg: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_DnsLZFeH6Qgp9qH1EC6HV3: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_GLeZMYSjGxBgi4khBU4bAd: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_Lpc2hJ8FqRSZZTQdnFNqNt: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_M5fzpCakG26S7GyMGgSuyU: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_NQpgpkPAoNmAB7y29kMfWN: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_PXETQJYe7yjz4KhxGRjwjh: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_Q1WnZY1fhQBpDXsCmLN2fG: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_TJ94J3S8XV3ih8pd7ptYY8: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_U5gM2BY6ntaYzPGvgCuC4J: {
+        Row: {
+          createdAt: string
+          description: string | null
+          entityId: string
+          entityType: string
+          id: number
+          link: string
+          metadata: Json | null
+          searchVector: unknown
+          tags: string[] | null
+          title: string
+          updatedAt: string | null
+        }
+        Insert: {
+          createdAt?: string
+          description?: string | null
+          entityId: string
+          entityType: string
+          id?: number
+          link: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title: string
+          updatedAt?: string | null
+        }
+        Update: {
+          createdAt?: string
+          description?: string | null
+          entityId?: string
+          entityType?: string
+          id?: number
+          link?: string
+          metadata?: Json | null
+          searchVector?: unknown
+          tags?: string[] | null
+          title?: string
+          updatedAt?: string | null
+        }
+        Relationships: []
+      }
+      searchIndex_V9jpdRNxfMcdMYphwk77tT: {
         Row: {
           createdAt: string
           description: string | null
@@ -39406,13 +42122,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "searchIndexRegistry_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: true
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       sequence: {
@@ -39475,13 +42184,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "sequence_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -39625,13 +42327,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "service_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -39835,13 +42530,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "shifts_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -40075,13 +42763,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "shipment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "shipment_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -40222,13 +42903,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "shipment_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "shipment_supplierInteractionId_fkey"
             columns: ["supplierInteractionId"]
             isOneToOne: false
@@ -40329,13 +43003,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "shipmentFixedAssetLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -40658,20 +43325,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "shippingMethod_carrierAccountId_fkey"
-            columns: ["carrierAccountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "shippingMethod_carrierAccountId_fkey"
-            columns: ["carrierAccountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "shippingMethod_companyId_fkey"
             columns: ["companyId"]
             isOneToOne: false
@@ -40690,13 +43343,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "shippingMethod_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -40828,13 +43474,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "shippingTerm_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "shippingTerm_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -40963,13 +43602,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "slackDocumentThread_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -41151,13 +43783,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "stockTransfer_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "stockTransfer_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -41320,13 +43945,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "stockTransferLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "stockTransferLine_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -41421,7 +44039,21 @@ export type Database = {
             foreignKeyName: "stockTransferLine_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stockTransferLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stockTransferLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -41510,6 +44142,170 @@ export type Database = {
           },
         ]
       }
+      storageContainer: {
+        Row: {
+          active: boolean
+          companyId: string
+          containerType: Database["public"]["Enums"]["storageContainerType"]
+          createdAt: string
+          createdBy: string
+          customFields: Json | null
+          id: string
+          locationId: string
+          name: string
+          parentId: string | null
+          storageTypeIds: string[]
+          updatedAt: string | null
+          updatedBy: string | null
+          warehouseId: string | null
+        }
+        Insert: {
+          active?: boolean
+          companyId: string
+          containerType: Database["public"]["Enums"]["storageContainerType"]
+          createdAt?: string
+          createdBy: string
+          customFields?: Json | null
+          id?: string
+          locationId: string
+          name: string
+          parentId?: string | null
+          storageTypeIds?: string[]
+          updatedAt?: string | null
+          updatedBy?: string | null
+          warehouseId?: string | null
+        }
+        Update: {
+          active?: boolean
+          companyId?: string
+          containerType?: Database["public"]["Enums"]["storageContainerType"]
+          createdAt?: string
+          createdBy?: string
+          customFields?: Json | null
+          id?: string
+          locationId?: string
+          name?: string
+          parentId?: string | null
+          storageTypeIds?: string[]
+          updatedAt?: string | null
+          updatedBy?: string | null
+          warehouseId?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storageContainer_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "storageContainer_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "storageContainer_locationId_fkey"
+            columns: ["locationId"]
+            isOneToOne: false
+            referencedRelation: "location"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_parentId_fkey"
+            columns: ["parentId"]
+            isOneToOne: false
+            referencedRelation: "storageContainer"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageContainer_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "storageContainer_warehouseId_fkey"
+            columns: ["warehouseId"]
+            isOneToOne: false
+            referencedRelation: "warehouse"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       storageRule: {
         Row: {
           active: boolean
@@ -41594,13 +44390,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "storageRule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -41717,13 +44506,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "storageRuleItemAssignment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -41857,13 +44639,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "storageRuleWorkCenterAssignment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "storageRuleWorkCenterAssignment_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -41989,13 +44764,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "storageType_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "storageType_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -42070,6 +44838,7 @@ export type Database = {
       storageUnit: {
         Row: {
           active: boolean
+          allowsStorage: boolean
           companyId: string
           createdAt: string
           createdBy: string
@@ -42077,8 +44846,11 @@ export type Database = {
           id: string
           isWorkCenterDefault: boolean
           locationId: string
+          movable: boolean
           name: string
           parentId: string | null
+          placedAt: string | null
+          placedBy: string | null
           storageTypeIds: string[]
           tags: string[] | null
           updatedAt: string | null
@@ -42088,6 +44860,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          allowsStorage?: boolean
           companyId: string
           createdAt?: string
           createdBy: string
@@ -42095,8 +44868,11 @@ export type Database = {
           id?: string
           isWorkCenterDefault?: boolean
           locationId: string
+          movable?: boolean
           name: string
           parentId?: string | null
+          placedAt?: string | null
+          placedBy?: string | null
           storageTypeIds?: string[]
           tags?: string[] | null
           updatedAt?: string | null
@@ -42106,6 +44882,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          allowsStorage?: boolean
           companyId?: string
           createdAt?: string
           createdBy?: string
@@ -42113,8 +44890,11 @@ export type Database = {
           id?: string
           isWorkCenterDefault?: boolean
           locationId?: string
+          movable?: boolean
           name?: string
           parentId?: string | null
+          placedAt?: string | null
+          placedBy?: string | null
           storageTypeIds?: string[]
           tags?: string[] | null
           updatedAt?: string | null
@@ -42142,13 +44922,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "storageUnit_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -42199,6 +44972,41 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "storageUnit"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageUnit_placedBy_fkey"
+            columns: ["placedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageUnit_placedBy_fkey"
+            columns: ["placedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageUnit_placedBy_fkey"
+            columns: ["placedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageUnit_placedBy_fkey"
+            columns: ["placedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storageUnit_placedBy_fkey"
+            columns: ["placedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
           },
           {
             foreignKeyName: "storageUnit_updatedBy_fkey"
@@ -42329,13 +45137,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "suggestion_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "suggestion_userId_fkey"
             columns: ["userId"]
             isOneToOne: false
@@ -42382,7 +45183,6 @@ export type Database = {
           currencyCode: string | null
           customFields: Json | null
           defaultCc: string[] | null
-          embedding: unknown
           fax: string | null
           id: string
           intercompanyCompanyId: string | null
@@ -42410,7 +45210,6 @@ export type Database = {
           currencyCode?: string | null
           customFields?: Json | null
           defaultCc?: string[] | null
-          embedding?: unknown
           fax?: string | null
           id?: string
           intercompanyCompanyId?: string | null
@@ -42438,7 +45237,6 @@ export type Database = {
           currencyCode?: string | null
           customFields?: Json | null
           defaultCc?: string[] | null
-          embedding?: unknown
           fax?: string | null
           id?: string
           intercompanyCompanyId?: string | null
@@ -42550,13 +45348,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplier_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplier_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -42617,13 +45408,6 @@ export type Database = {
             columns: ["intercompanyCompanyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplier_intercompanyCompanyId_fkey"
-            columns: ["intercompanyCompanyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -42719,13 +45503,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierAccount_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierAccount_id_fkey"
             columns: ["id"]
             isOneToOne: false
@@ -42786,13 +45563,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierAccount_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -42859,13 +45629,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierContact_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -42951,13 +45714,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierInteraction_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierInteraction_supplierId_fkey"
             columns: ["supplierId"]
             isOneToOne: false
@@ -42983,13 +45739,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierInteraction_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -43060,13 +45809,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierLedger_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierLedger_supplierId_fkey"
             columns: ["supplierId"]
             isOneToOne: false
@@ -43092,13 +45834,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierLedger_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -43162,13 +45897,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierLocation_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -43251,13 +45979,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "buyMethod_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -43366,13 +46087,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "buyMethod_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "buyMethod_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
@@ -43469,13 +46183,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplierPartPrice_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -43617,13 +46324,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierPayment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierPayment_invoiceSupplierContactId_fkey"
             columns: ["invoiceSupplierContactId"]
             isOneToOne: false
@@ -43656,13 +46356,6 @@ export type Database = {
             columns: ["invoiceSupplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierPayment_invoiceSupplierId_fkey"
-            columns: ["invoiceSupplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -43705,13 +46398,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: true
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierPayment_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: true
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -43817,13 +46503,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierProcess_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierProcess_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -43898,13 +46577,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -44087,13 +46759,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierQuote_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierQuote_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -44175,13 +46840,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierQuote_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -44416,13 +47074,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplierQuoteLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -44840,13 +47491,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierShipping_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierShipping_shippingMethodId_fkey"
             columns: ["shippingMethodId"]
             isOneToOne: false
@@ -44889,13 +47533,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "supplierShipping_shippingSupplierId_fkey"
-            columns: ["shippingSupplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "supplierShipping_shippingSupplierLocationId_fkey"
             columns: ["shippingSupplierLocationId"]
             isOneToOne: false
@@ -44935,13 +47572,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: true
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierShipping_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: true
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -45050,13 +47680,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierTax_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierTax_supplierId_fkey"
             columns: ["supplierId"]
             isOneToOne: true
@@ -45082,13 +47705,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: true
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierTax_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: true
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -45185,13 +47801,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplierType_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -45326,13 +47935,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplyActual_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -45529,13 +48131,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplyForecast_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -45741,13 +48336,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "tableView_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "tableView_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -45864,13 +48452,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "tag_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "tag_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -45901,6 +48482,131 @@ export type Database = {
           {
             foreignKeyName: "tag_createdBy_fkey"
             columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      task: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          status: string
+          type: string
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          status: string
+          type: string
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          status?: string
+          type?: string
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "task_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "task_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_updatedBy_fkey"
+            columns: ["updatedBy"]
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
@@ -45949,13 +48655,6 @@ export type Database = {
             columns: ["id"]
             isOneToOne: true
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "terms_id_fkey"
-            columns: ["id"]
-            isOneToOne: true
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -46069,13 +48768,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "timeCardEntry_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -46280,13 +48972,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "tool_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "tool_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -46415,13 +49100,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "trackedActivity_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "trackedActivity_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -46503,13 +49181,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "trackedActivityInput_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -46608,13 +49279,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "trackedActivityOutput_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -46734,13 +49398,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "trackedEntity_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -46938,13 +49595,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "training_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "training_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -47081,13 +49731,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "trainingAssignment_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -47236,13 +49879,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "trainingCompletion_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -47440,13 +50076,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "trainingQuestion_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "trainingQuestion_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -47532,6 +50161,360 @@ export type Database = {
           },
         ]
       }
+      u8WorkOrder: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          customerCode: string | null
+          customerName: string | null
+          departmentName: string | null
+          dueDate: string | null
+          id: string
+          itemCode: string | null
+          itemName: string | null
+          jobId: string
+          moCode: string
+          payloadHash: string | null
+          personInCharge: string | null
+          plannedQuantity: number
+          plannedStartDate: string | null
+          salesOrderCode: string | null
+          sourceMoDId: string
+          sourceQualifiedQuantity: number
+          sourceStatus: string | null
+          sourceUpdatedAt: string | null
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          customerCode?: string | null
+          customerName?: string | null
+          departmentName?: string | null
+          dueDate?: string | null
+          id?: string
+          itemCode?: string | null
+          itemName?: string | null
+          jobId: string
+          moCode: string
+          payloadHash?: string | null
+          personInCharge?: string | null
+          plannedQuantity?: number
+          plannedStartDate?: string | null
+          salesOrderCode?: string | null
+          sourceMoDId: string
+          sourceQualifiedQuantity?: number
+          sourceStatus?: string | null
+          sourceUpdatedAt?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          customerCode?: string | null
+          customerName?: string | null
+          departmentName?: string | null
+          dueDate?: string | null
+          id?: string
+          itemCode?: string | null
+          itemName?: string | null
+          jobId?: string
+          moCode?: string
+          payloadHash?: string | null
+          personInCharge?: string | null
+          plannedQuantity?: number
+          plannedStartDate?: string | null
+          salesOrderCode?: string | null
+          sourceMoDId?: string
+          sourceQualifiedQuantity?: number
+          sourceStatus?: string | null
+          sourceUpdatedAt?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "u8WorkOrder_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "job"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "openProductionOrders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrder_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      u8WorkOrderImportConfig: {
+        Row: {
+          companyId: string
+          configVersion: number
+          createdAt: string
+          createdBy: string
+          customerNames: string[]
+          enabled: boolean
+          endDate: string | null
+          id: string
+          intervalMinutes: number
+          lastRunAt: string | null
+          moCodes: string[]
+          nextRunAt: string | null
+          soCodes: string[]
+          startDate: string | null
+          updatedAt: string | null
+          updatedBy: string | null
+        }
+        Insert: {
+          companyId: string
+          configVersion?: number
+          createdAt?: string
+          createdBy: string
+          customerNames?: string[]
+          enabled?: boolean
+          endDate?: string | null
+          id?: string
+          intervalMinutes?: number
+          lastRunAt?: string | null
+          moCodes?: string[]
+          nextRunAt?: string | null
+          soCodes?: string[]
+          startDate?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Update: {
+          companyId?: string
+          configVersion?: number
+          createdAt?: string
+          createdBy?: string
+          customerNames?: string[]
+          enabled?: boolean
+          endDate?: string | null
+          id?: string
+          intervalMinutes?: number
+          lastRunAt?: string | null
+          moCodes?: string[]
+          nextRunAt?: string | null
+          soCodes?: string[]
+          startDate?: string | null
+          updatedAt?: string | null
+          updatedBy?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: true
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: true
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "u8WorkOrderImportConfig_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
       unitOfMeasure: {
         Row: {
           active: boolean
@@ -47592,13 +50575,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "unitOfMeasure_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -47677,6 +50653,7 @@ export type Database = {
         Row: {
           about: string
           acknowledgedITAR: boolean
+          acknowledgedUniversity: boolean
           active: boolean | null
           admin: boolean | null
           avatarUrl: string | null
@@ -47695,6 +50672,7 @@ export type Database = {
         Insert: {
           about?: string
           acknowledgedITAR?: boolean
+          acknowledgedUniversity?: boolean
           active?: boolean | null
           admin?: boolean | null
           avatarUrl?: string | null
@@ -47713,6 +50691,7 @@ export type Database = {
         Update: {
           about?: string
           acknowledgedITAR?: boolean
+          acknowledgedUniversity?: boolean
           active?: boolean | null
           admin?: boolean | null
           avatarUrl?: string | null
@@ -47920,13 +50899,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "userAttributeCategory_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -48248,13 +51220,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "userModulePreference_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "userModulePreference_userId_fkey"
             columns: ["userId"]
             isOneToOne: false
@@ -48381,13 +51346,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "userToCompany_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "userToCompany_userId_fkey"
             columns: ["userId"]
             isOneToOne: false
@@ -48493,13 +51451,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "warehouse_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -48656,13 +51607,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "warehouseTransfer_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -48832,13 +51776,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "warehouseTransferLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -49078,13 +52015,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "webhook_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "webhook_table_fkey"
             columns: ["table"]
             isOneToOne: false
@@ -49095,21 +52025,2025 @@ export type Database = {
       }
       webhookTable: {
         Row: {
-          module: Database["public"]["Enums"]["module"]
+          module: Database["public"]["Enums"]["module_old"]
           name: string
           table: string
         }
         Insert: {
-          module: Database["public"]["Enums"]["module"]
+          module: Database["public"]["Enums"]["module_old"]
           name: string
           table: string
         }
         Update: {
-          module?: Database["public"]["Enums"]["module"]
+          module?: Database["public"]["Enums"]["module_old"]
           name?: string
           table?: string
         }
         Relationships: []
+      }
+      wodiMESAssignment: {
+        Row: {
+          assignedAt: string | null
+          assignedQuantity: number
+          companyId: string
+          completedQuantity: number
+          createdAt: string
+          createdBy: string
+          employeeId: string | null
+          id: string
+          isRework: boolean
+          jobOperationId: string | null
+          originalSourceId: string | null
+          payload: Json
+          priority: string
+          resourceId: string | null
+          sourceId: string
+          status: string
+          updatedAt: string | null
+        }
+        Insert: {
+          assignedAt?: string | null
+          assignedQuantity?: number
+          companyId: string
+          completedQuantity?: number
+          createdAt?: string
+          createdBy: string
+          employeeId?: string | null
+          id?: string
+          isRework?: boolean
+          jobOperationId?: string | null
+          originalSourceId?: string | null
+          payload?: Json
+          priority?: string
+          resourceId?: string | null
+          sourceId: string
+          status?: string
+          updatedAt?: string | null
+        }
+        Update: {
+          assignedAt?: string | null
+          assignedQuantity?: number
+          companyId?: string
+          completedQuantity?: number
+          createdAt?: string
+          createdBy?: string
+          employeeId?: string | null
+          id?: string
+          isRework?: boolean
+          jobOperationId?: string | null
+          originalSourceId?: string | null
+          payload?: Json
+          priority?: string
+          resourceId?: string | null
+          sourceId?: string
+          status?: string
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESAssignment_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithDependencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESAssignment_resourceId_fkey"
+            columns: ["resourceId"]
+            isOneToOne: false
+            referencedRelation: "wodiMESResource"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESExternalEntity: {
+        Row: {
+          carbonEntityId: string | null
+          companyId: string
+          createdAt: string
+          createdBy: string
+          entityType: string
+          externalKey: string
+          id: string
+          payloadHash: string | null
+          sourceCollection: string
+          sourceId: string
+          updatedAt: string | null
+        }
+        Insert: {
+          carbonEntityId?: string | null
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          entityType: string
+          externalKey: string
+          id?: string
+          payloadHash?: string | null
+          sourceCollection: string
+          sourceId: string
+          updatedAt?: string | null
+        }
+        Update: {
+          carbonEntityId?: string | null
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          entityType?: string
+          externalKey?: string
+          id?: string
+          payloadHash?: string | null
+          sourceCollection?: string
+          sourceId?: string
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESExternalEntity_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESExternalEntity_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESExternalEntity_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESExternalEntity_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESExternalEntity_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESExternalEntity_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESExternalEntity_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESExternalEntity_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      wodiMESFeedback: {
+        Row: {
+          assignee: string | null
+          assignmentId: string | null
+          companyId: string
+          content: string
+          createdAt: string
+          createdBy: string
+          id: string
+          jobOperationId: string | null
+          payload: Json
+          reportedBy: string | null
+          resolution: string | null
+          sourceId: string
+          status: string
+          type: string
+          updatedAt: string | null
+        }
+        Insert: {
+          assignee?: string | null
+          assignmentId?: string | null
+          companyId: string
+          content: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          jobOperationId?: string | null
+          payload?: Json
+          reportedBy?: string | null
+          resolution?: string | null
+          sourceId: string
+          status?: string
+          type?: string
+          updatedAt?: string | null
+        }
+        Update: {
+          assignee?: string | null
+          assignmentId?: string | null
+          companyId?: string
+          content?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          jobOperationId?: string | null
+          payload?: Json
+          reportedBy?: string | null
+          resolution?: string | null
+          sourceId?: string
+          status?: string
+          type?: string
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESFeedback_assignmentId_fkey"
+            columns: ["assignmentId"]
+            isOneToOne: false
+            referencedRelation: "wodiMESAssignment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithDependencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESFeedback_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESInspection: {
+        Row: {
+          acceptedQuantity: number
+          companyId: string
+          createdAt: string
+          createdBy: string
+          criteriaSnapshot: Json
+          id: string
+          inspectedAt: string | null
+          inspectorId: string | null
+          jobOperationId: string | null
+          payload: Json
+          reason: string | null
+          rejectedQuantity: number
+          reportId: string | null
+          result: string | null
+          sampledQuantity: number | null
+          sourceId: string
+          status: string
+          submittedQuantity: number
+          updatedAt: string | null
+        }
+        Insert: {
+          acceptedQuantity?: number
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          criteriaSnapshot?: Json
+          id?: string
+          inspectedAt?: string | null
+          inspectorId?: string | null
+          jobOperationId?: string | null
+          payload?: Json
+          reason?: string | null
+          rejectedQuantity?: number
+          reportId?: string | null
+          result?: string | null
+          sampledQuantity?: number | null
+          sourceId: string
+          status?: string
+          submittedQuantity?: number
+          updatedAt?: string | null
+        }
+        Update: {
+          acceptedQuantity?: number
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          criteriaSnapshot?: Json
+          id?: string
+          inspectedAt?: string | null
+          inspectorId?: string | null
+          jobOperationId?: string | null
+          payload?: Json
+          reason?: string | null
+          rejectedQuantity?: number
+          reportId?: string | null
+          result?: string | null
+          sampledQuantity?: number | null
+          sourceId?: string
+          status?: string
+          submittedQuantity?: number
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESInspection_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithDependencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInspection_reportId_fkey"
+            columns: ["reportId"]
+            isOneToOne: false
+            referencedRelation: "wodiMESReport"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESInventorySnapshot: {
+        Row: {
+          capturedAt: string | null
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          itemId: string | null
+          locationId: string | null
+          payload: Json
+          quantity: number
+          sourceId: string
+          sourceLocation: string | null
+          updatedAt: string | null
+        }
+        Insert: {
+          capturedAt?: string | null
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          itemId?: string | null
+          locationId?: string | null
+          payload?: Json
+          quantity?: number
+          sourceId: string
+          sourceLocation?: string | null
+          updatedAt?: string | null
+        }
+        Update: {
+          capturedAt?: string | null
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          itemId?: string | null
+          locationId?: string | null
+          payload?: Json
+          quantity?: number
+          sourceId?: string
+          sourceLocation?: string | null
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESInventorySnapshot_locationId_fkey"
+            columns: ["locationId"]
+            isOneToOne: false
+            referencedRelation: "location"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESLegacyRecord: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          payload: Json
+          sourceCollection: string
+          sourceId: string
+          sourceUpdatedAt: string | null
+          syncRunId: string | null
+          updatedAt: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          payload: Json
+          sourceCollection: string
+          sourceId: string
+          sourceUpdatedAt?: string | null
+          syncRunId?: string | null
+          updatedAt?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          payload?: Json
+          sourceCollection?: string
+          sourceId?: string
+          sourceUpdatedAt?: string | null
+          syncRunId?: string | null
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESLegacyRecord_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESLegacyRecord_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESLegacyRecord_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESLegacyRecord_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESLegacyRecord_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESLegacyRecord_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESLegacyRecord_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESLegacyRecord_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESLegacyRecord_syncRunId_fkey"
+            columns: ["syncRunId"]
+            isOneToOne: false
+            referencedRelation: "wodiMESSyncRun"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESMaterialSupplement: {
+        Row: {
+          approver: string | null
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          itemId: string | null
+          jobId: string | null
+          jobOperationId: string | null
+          payload: Json
+          quantity: number
+          reason: string | null
+          requester: string | null
+          sourceId: string
+          unitOfMeasureCode: string | null
+          updatedAt: string | null
+        }
+        Insert: {
+          approver?: string | null
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          itemId?: string | null
+          jobId?: string | null
+          jobOperationId?: string | null
+          payload?: Json
+          quantity?: number
+          reason?: string | null
+          requester?: string | null
+          sourceId: string
+          unitOfMeasureCode?: string | null
+          updatedAt?: string | null
+        }
+        Update: {
+          approver?: string | null
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          itemId?: string | null
+          jobId?: string | null
+          jobOperationId?: string | null
+          payload?: Json
+          quantity?: number
+          reason?: string | null
+          requester?: string | null
+          sourceId?: string
+          unitOfMeasureCode?: string | null
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "job"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "openProductionOrders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithDependencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESMaterialSupplement_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESProcHour: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          jobOperationId: string | null
+          moCode: string | null
+          moDId: string | null
+          operationId: string | null
+          opSeq: string | null
+          payload: Json
+          prepHour: number | null
+          sourceId: string
+          updatedAt: string | null
+          workHour: number | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          jobOperationId?: string | null
+          moCode?: string | null
+          moDId?: string | null
+          operationId?: string | null
+          opSeq?: string | null
+          payload?: Json
+          prepHour?: number | null
+          sourceId: string
+          updatedAt?: string | null
+          workHour?: number | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          jobOperationId?: string | null
+          moCode?: string | null
+          moDId?: string | null
+          operationId?: string | null
+          opSeq?: string | null
+          payload?: Json
+          prepHour?: number | null
+          sourceId?: string
+          updatedAt?: string | null
+          workHour?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESProcHour_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithDependencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESProcHour_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESReport: {
+        Row: {
+          acceptedQuantity: number
+          actualHours: number | null
+          assignmentId: string | null
+          cancelled: boolean
+          cancelledAt: string | null
+          cancelReason: string | null
+          companyId: string
+          createdAt: string
+          createdBy: string
+          employeeId: string | null
+          id: string
+          inspectedAt: string | null
+          inspectorId: string | null
+          jobOperationId: string | null
+          payload: Json
+          qcReason: string | null
+          rejectedQuantity: number
+          reportedAt: string | null
+          reportedQuantity: number
+          sourceId: string
+          status: string
+          updatedAt: string | null
+        }
+        Insert: {
+          acceptedQuantity?: number
+          actualHours?: number | null
+          assignmentId?: string | null
+          cancelled?: boolean
+          cancelledAt?: string | null
+          cancelReason?: string | null
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          employeeId?: string | null
+          id?: string
+          inspectedAt?: string | null
+          inspectorId?: string | null
+          jobOperationId?: string | null
+          payload?: Json
+          qcReason?: string | null
+          rejectedQuantity?: number
+          reportedAt?: string | null
+          reportedQuantity?: number
+          sourceId: string
+          status?: string
+          updatedAt?: string | null
+        }
+        Update: {
+          acceptedQuantity?: number
+          actualHours?: number | null
+          assignmentId?: string | null
+          cancelled?: boolean
+          cancelledAt?: string | null
+          cancelReason?: string | null
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          employeeId?: string | null
+          id?: string
+          inspectedAt?: string | null
+          inspectorId?: string | null
+          jobOperationId?: string | null
+          payload?: Json
+          qcReason?: string | null
+          rejectedQuantity?: number
+          reportedAt?: string | null
+          reportedQuantity?: number
+          sourceId?: string
+          status?: string
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESReport_assignmentId_fkey"
+            columns: ["assignmentId"]
+            isOneToOne: false
+            referencedRelation: "wodiMESAssignment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithDependencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESReport_jobOperationId_fkey"
+            columns: ["jobOperationId"]
+            isOneToOne: false
+            referencedRelation: "jobOperationsWithMakeMethods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESResource: {
+        Row: {
+          code: string
+          companyId: string
+          createdAt: string
+          createdBy: string
+          id: string
+          ipAddress: string | null
+          locationId: string | null
+          macAddress: string | null
+          model: string | null
+          name: string
+          payload: Json
+          resourceType: string
+          sourceCollection: string
+          sourceId: string
+          status: string | null
+          updatedAt: string | null
+          workCenterId: string | null
+        }
+        Insert: {
+          code: string
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          id?: string
+          ipAddress?: string | null
+          locationId?: string | null
+          macAddress?: string | null
+          model?: string | null
+          name: string
+          payload?: Json
+          resourceType: string
+          sourceCollection: string
+          sourceId: string
+          status?: string | null
+          updatedAt?: string | null
+          workCenterId?: string | null
+        }
+        Update: {
+          code?: string
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          id?: string
+          ipAddress?: string | null
+          locationId?: string | null
+          macAddress?: string | null
+          model?: string | null
+          name?: string
+          payload?: Json
+          resourceType?: string
+          sourceCollection?: string
+          sourceId?: string
+          status?: string | null
+          updatedAt?: string | null
+          workCenterId?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESResource_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_locationId_fkey"
+            columns: ["locationId"]
+            isOneToOne: false
+            referencedRelation: "location"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_workCenterId_fkey"
+            columns: ["workCenterId"]
+            isOneToOne: false
+            referencedRelation: "riskRegisters"
+            referencedColumns: ["workCenterId"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_workCenterId_fkey"
+            columns: ["workCenterId"]
+            isOneToOne: false
+            referencedRelation: "workCenter"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_workCenterId_fkey"
+            columns: ["workCenterId"]
+            isOneToOne: false
+            referencedRelation: "workCenters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResource_workCenterId_fkey"
+            columns: ["workCenterId"]
+            isOneToOne: false
+            referencedRelation: "workCentersWithBlockingStatus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESResourcePresence: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          deviceId: string | null
+          hostname: string | null
+          id: string
+          ipAddress: string | null
+          lastSeenAt: string | null
+          macAddress: string | null
+          payload: Json
+          resourceId: string
+          updatedAt: string | null
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          deviceId?: string | null
+          hostname?: string | null
+          id?: string
+          ipAddress?: string | null
+          lastSeenAt?: string | null
+          macAddress?: string | null
+          payload?: Json
+          resourceId: string
+          updatedAt?: string | null
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          deviceId?: string | null
+          hostname?: string | null
+          id?: string
+          ipAddress?: string | null
+          lastSeenAt?: string | null
+          macAddress?: string | null
+          payload?: Json
+          resourceId?: string
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESResourcePresence_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResourcePresence_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResourcePresence_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESResourcePresence_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResourcePresence_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResourcePresence_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResourcePresence_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESResourcePresence_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESResourcePresence_resourceId_fkey"
+            columns: ["resourceId"]
+            isOneToOne: false
+            referencedRelation: "wodiMESResource"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESSyncError: {
+        Row: {
+          companyId: string
+          createdAt: string
+          createdBy: string
+          errorCode: string
+          id: string
+          message: string
+          payload: Json | null
+          retryStatus: string
+          sourceCollection: string
+          sourceId: string | null
+          syncRunId: string
+        }
+        Insert: {
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          errorCode: string
+          id?: string
+          message: string
+          payload?: Json | null
+          retryStatus?: string
+          sourceCollection: string
+          sourceId?: string | null
+          syncRunId: string
+        }
+        Update: {
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          errorCode?: string
+          id?: string
+          message?: string
+          payload?: Json | null
+          retryStatus?: string
+          sourceCollection?: string
+          sourceId?: string | null
+          syncRunId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESSyncError_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncError_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncError_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncError_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncError_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncError_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncError_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncError_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncError_syncRunId_fkey"
+            columns: ["syncRunId"]
+            isOneToOne: false
+            referencedRelation: "wodiMESSyncRun"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wodiMESSyncRun: {
+        Row: {
+          companyId: string
+          configVersion: number | null
+          createdAt: string
+          createdBy: string
+          errorCount: number
+          filterSnapshot: Json
+          finishedAt: string | null
+          heartbeatAt: string | null
+          id: string
+          insertedCount: number
+          message: string | null
+          scannedCount: number
+          skippedCount: number
+          source: string
+          sourceCounts: Json
+          startedAt: string
+          status: string
+          targetCounts: Json
+          triggerType: string
+          updatedCount: number
+        }
+        Insert: {
+          companyId: string
+          configVersion?: number | null
+          createdAt?: string
+          createdBy: string
+          errorCount?: number
+          filterSnapshot?: Json
+          finishedAt?: string | null
+          heartbeatAt?: string | null
+          id?: string
+          insertedCount?: number
+          message?: string | null
+          scannedCount?: number
+          skippedCount?: number
+          source?: string
+          sourceCounts?: Json
+          startedAt?: string
+          status?: string
+          targetCounts?: Json
+          triggerType?: string
+          updatedCount?: number
+        }
+        Update: {
+          companyId?: string
+          configVersion?: number | null
+          createdAt?: string
+          createdBy?: string
+          errorCount?: number
+          filterSnapshot?: Json
+          finishedAt?: string | null
+          heartbeatAt?: string | null
+          id?: string
+          insertedCount?: number
+          message?: string | null
+          scannedCount?: number
+          skippedCount?: number
+          source?: string
+          sourceCounts?: Json
+          startedAt?: string
+          status?: string
+          targetCounts?: Json
+          triggerType?: string
+          updatedCount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESSyncRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncRun_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESSyncRun_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      wodiMESWorker: {
+        Row: {
+          active: boolean
+          companyId: string
+          createdAt: string
+          createdBy: string
+          employeeId: string | null
+          id: string
+          name: string
+          payload: Json
+          phone: string | null
+          role: string
+          sourceId: string
+          updatedAt: string | null
+          username: string
+        }
+        Insert: {
+          active?: boolean
+          companyId: string
+          createdAt?: string
+          createdBy: string
+          employeeId?: string | null
+          id?: string
+          name: string
+          payload?: Json
+          phone?: string | null
+          role: string
+          sourceId: string
+          updatedAt?: string | null
+          username: string
+        }
+        Update: {
+          active?: boolean
+          companyId?: string
+          createdAt?: string
+          createdBy?: string
+          employeeId?: string | null
+          id?: string
+          name?: string
+          payload?: Json
+          phone?: string | null
+          role?: string
+          sourceId?: string
+          updatedAt?: string | null
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wodiMESWorker_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESWorker_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESWorker_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "wodiMESWorker_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESWorker_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESWorker_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESWorker_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wodiMESWorker_createdBy_fkey"
+            columns: ["createdBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+        ]
+      }
+      workbenchActivity: {
+        Row: {
+          action: string
+          activityType: string
+          actorId: string
+          companyId: string
+          createdAt: string
+          entityId: string
+          entityLabel: string
+          entityType: string
+          id: string
+          idempotencyKey: string
+          metadata: Json
+          module: string
+          occurredAt: string
+          result: string
+          source: string
+          sourceId: string
+          sourceType: string
+          updatedAt: string | null
+        }
+        Insert: {
+          action: string
+          activityType: string
+          actorId: string
+          companyId: string
+          createdAt?: string
+          entityId: string
+          entityLabel: string
+          entityType: string
+          id?: string
+          idempotencyKey: string
+          metadata?: Json
+          module: string
+          occurredAt: string
+          result: string
+          source: string
+          sourceId: string
+          sourceType: string
+          updatedAt?: string | null
+        }
+        Update: {
+          action?: string
+          activityType?: string
+          actorId?: string
+          companyId?: string
+          createdAt?: string
+          entityId?: string
+          entityLabel?: string
+          entityType?: string
+          id?: string
+          idempotencyKey?: string
+          metadata?: Json
+          module?: string
+          occurredAt?: string
+          result?: string
+          source?: string
+          sourceId?: string
+          sourceType?: string
+          updatedAt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workbenchActivity_actorId_fkey"
+            columns: ["actorId"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workbenchActivity_actorId_fkey"
+            columns: ["actorId"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workbenchActivity_actorId_fkey"
+            columns: ["actorId"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workbenchActivity_actorId_fkey"
+            columns: ["actorId"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workbenchActivity_actorId_fkey"
+            columns: ["actorId"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "workbenchActivity_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workbenchActivity_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workbenchActivity_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+        ]
       }
       workCenter: {
         Row: {
@@ -49192,13 +54126,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "workCenter_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -49342,13 +54269,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "workCenterProcess_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -49522,13 +54442,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "workCenterReplacementPart_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -49786,20 +54699,6 @@ export type Database = {
             referencedColumns: ["userId"]
           },
           {
-            foreignKeyName: "account_parentId_fkey"
-            columns: ["parentId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "account_parentId_fkey"
-            columns: ["parentId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "account_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
@@ -49833,258 +54732,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
-          },
-        ]
-      }
-      activeMaintenanceDispatchesByLocation: {
-        Row: {
-          actualEndTime: string | null
-          actualFailureModeId: string | null
-          actualFailureModeName: string | null
-          actualStartTime: string | null
-          assignee: string | null
-          assigneeAvatarUrl: string | null
-          assigneeName: string | null
-          companyId: string | null
-          completedAt: string | null
-          content: Json | null
-          createdAt: string | null
-          createdBy: string | null
-          duration: number | null
-          id: string | null
-          locationId: string | null
-          locationName: string | null
-          maintenanceDispatchId: string | null
-          maintenanceScheduleId: string | null
-          nonConformanceId: string | null
-          oeeImpact: Database["public"]["Enums"]["oeeImpact"] | null
-          plannedEndTime: string | null
-          plannedStartTime: string | null
-          priority:
-            | Database["public"]["Enums"]["maintenanceDispatchPriority"]
-            | null
-          severity: Database["public"]["Enums"]["maintenanceSeverity"] | null
-          source: Database["public"]["Enums"]["maintenanceSource"] | null
-          status:
-            | Database["public"]["Enums"]["maintenanceDispatchStatus"]
-            | null
-          suspectedFailureModeId: string | null
-          suspectedFailureModeName: string | null
-          updatedAt: string | null
-          updatedBy: string | null
-          workCenterId: string | null
-          workCenterName: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "maintenanceDispatch_actualFailureModeId_fkey"
-            columns: ["actualFailureModeId"]
-            isOneToOne: false
-            referencedRelation: "maintenanceFailureMode"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "company"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_maintenanceScheduleId_fkey"
-            columns: ["maintenanceScheduleId"]
-            isOneToOne: false
-            referencedRelation: "maintenanceSchedule"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_maintenanceScheduleId_fkey"
-            columns: ["maintenanceScheduleId"]
-            isOneToOne: false
-            referencedRelation: "maintenanceSchedules"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_nonConformanceId_fkey"
-            columns: ["nonConformanceId"]
-            isOneToOne: false
-            referencedRelation: "issues"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_nonConformanceId_fkey"
-            columns: ["nonConformanceId"]
-            isOneToOne: false
-            referencedRelation: "nonConformance"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_suspectedFailureModeId_fkey"
-            columns: ["suspectedFailureModeId"]
-            isOneToOne: false
-            referencedRelation: "maintenanceFailureMode"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_workCenterId_fkey"
-            columns: ["workCenterId"]
-            isOneToOne: false
-            referencedRelation: "riskRegisters"
-            referencedColumns: ["workCenterId"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_workCenterId_fkey"
-            columns: ["workCenterId"]
-            isOneToOne: false
-            referencedRelation: "workCenter"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_workCenterId_fkey"
-            columns: ["workCenterId"]
-            isOneToOne: false
-            referencedRelation: "workCenters"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceDispatch_workCenterId_fkey"
-            columns: ["workCenterId"]
-            isOneToOne: false
-            referencedRelation: "workCentersWithBlockingStatus"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "workCenter_locationId_fkey"
-            columns: ["locationId"]
-            isOneToOne: false
-            referencedRelation: "location"
-            referencedColumns: ["id"]
           },
         ]
       }
@@ -50123,13 +54770,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "method_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -50211,125 +54851,6 @@ export type Database = {
           },
         ]
       }
-      approvalRequests: {
-        Row: {
-          companyId: string | null
-          createdAt: string | null
-          decisionAt: string | null
-          decisionBy: string | null
-          decisionNotes: string | null
-          documentDescription: string | null
-          documentId: string | null
-          documentReadableId: string | null
-          documentType:
-            | Database["public"]["Enums"]["approvalDocumentType"]
-            | null
-          id: string | null
-          requestedAt: string | null
-          requestedBy: string | null
-          status: Database["public"]["Enums"]["approvalStatus"] | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "approvalRequest_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "company"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "approvalRequest_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "approvalRequest_decisionBy_fkey"
-            columns: ["decisionBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_decisionBy_fkey"
-            columns: ["decisionBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_decisionBy_fkey"
-            columns: ["decisionBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_decisionBy_fkey"
-            columns: ["decisionBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_decisionBy_fkey"
-            columns: ["decisionBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "approvalRequest_requestedBy_fkey"
-            columns: ["requestedBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_requestedBy_fkey"
-            columns: ["requestedBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_requestedBy_fkey"
-            columns: ["requestedBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_requestedBy_fkey"
-            columns: ["requestedBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "approvalRequest_requestedBy_fkey"
-            columns: ["requestedBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-        ]
-      }
       companies: {
         Row: {
           active: boolean | null
@@ -50343,6 +54864,7 @@ export type Database = {
           companyId: string | null
           countryCode: string | null
           createdAt: string | null
+          digitalQuoteEnabled: boolean | null
           email: string | null
           employeeType: string | null
           eori: string | null
@@ -50441,48 +54963,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "company_parentCompanyId_fkey"
-            columns: ["parentCompanyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "companyGroup_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "companyGroup_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "companyGroup_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "companyGroup_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "companyGroup_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
             foreignKeyName: "userToCompany_companyId_fkey"
             columns: ["companyId"]
             isOneToOne: false
@@ -50501,13 +54981,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "userToCompany_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -50639,13 +55112,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "item_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -50793,13 +55259,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "contractor_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "contractor_id_fkey"
             columns: ["supplierContactId"]
             isOneToOne: true
@@ -50808,73 +55267,15 @@ export type Database = {
           },
         ]
       }
-      currencies: {
+      controlReconciliation: {
         Row: {
-          active: boolean | null
-          code: string | null
-          companyGroupId: string | null
-          createdAt: string | null
-          createdBy: string | null
-          customFields: Json | null
-          decimalPlaces: number | null
-          exchangeRate: number | null
-          id: string | null
-          name: string | null
-          tags: string[] | null
-          updatedAt: string | null
-          updatedBy: string | null
+          companyId: string | null
+          control: string | null
+          glBalance: number | null
+          subledgerBalance: number | null
+          variance: number | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "currency_companyGroupId_fkey"
-            columns: ["companyGroupId"]
-            isOneToOne: false
-            referencedRelation: "companyGroup"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "currency_currencyCode_fkey"
-            columns: ["code"]
-            isOneToOne: false
-            referencedRelation: "currencyCode"
-            referencedColumns: ["code"]
-          },
-          {
-            foreignKeyName: "currency_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "currency_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "currency_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "currency_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "currency_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-        ]
+        Relationships: []
       }
       customers: {
         Row: {
@@ -50885,27 +55286,23 @@ export type Database = {
           createdBy: string | null
           currencyCode: string | null
           customerStatusId: string | null
+          customerStatusName: string | null
           customerTypeId: string | null
+          customerTypeName: string | null
           customFields: Json | null
           defaultCc: string[] | null
-          eori: string | null
-          externalId: Json | null
           fax: string | null
           id: string | null
+          intercompanyCompanyId: string | null
           logo: string | null
           name: string | null
-          orderCount: number | null
           phone: string | null
           readableId: string | null
           salesContactId: string | null
-          status: string | null
           tags: string[] | null
-          taxId: string | null
           taxPercent: number | null
-          type: string | null
           updatedAt: string | null
           updatedBy: string | null
-          vatNumber: string | null
           website: string | null
         }
         Relationships: [
@@ -51001,13 +55398,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "customer_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "customer_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -51064,6 +55454,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "customer_intercompanyCompanyId_fkey"
+            columns: ["intercompanyCompanyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_intercompanyCompanyId_fkey"
+            columns: ["intercompanyCompanyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_intercompanyCompanyId_fkey"
+            columns: ["intercompanyCompanyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
             foreignKeyName: "customer_salesContactId_fkey"
             columns: ["salesContactId"]
             isOneToOne: false
@@ -51111,7 +55522,7 @@ export type Database = {
         Row: {
           companyId: string | null
           fields: Json | null
-          module: Database["public"]["Enums"]["module"] | null
+          module: Database["public"]["Enums"]["module_old"] | null
           name: string | null
           table: string | null
         }
@@ -51191,6 +55602,8 @@ export type Database = {
           companyId: string | null
           createdAt: string | null
           createdBy: string | null
+          createdByAvatar: string | null
+          createdByFullName: string | null
           description: string | null
           extension: string | null
           favorite: boolean | null
@@ -51208,6 +55621,8 @@ export type Database = {
           type: Database["public"]["Enums"]["documentType"] | null
           updatedAt: string | null
           updatedBy: string | null
+          updatedByAvatar: string | null
+          updatedByFullName: string | null
           writeGroups: string[] | null
         }
         Relationships: [
@@ -51321,13 +55736,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "employee_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "employee_employeeTypeId_fkey"
             columns: ["employeeTypeId"]
             isOneToOne: false
@@ -51388,13 +55796,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "employee_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
         ]
@@ -51516,13 +55917,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "gaugeCalibrationRecord_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "gaugeCalibrationRecord_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -51597,13 +55991,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gaugeCalibrationRecord_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -51759,13 +56146,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "gauge_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "gauge_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -51850,13 +56230,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "gauge_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "gauge_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
@@ -51890,6 +56263,119 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
+          },
+        ]
+      }
+      grniAging: {
+        Row: {
+          ageDays: number | null
+          amount: number | null
+          bucket: string | null
+          companyId: string | null
+          id: string | null
+          itemId: string | null
+          itemReadableId: string | null
+          orderDate: string | null
+          purchaseOrderId: string | null
+          purchaseOrderLineId: string | null
+          quantityInvoiced: number | null
+          quantityOpen: number | null
+          quantityReceived: number | null
+          supplierId: string | null
+          supplierName: string | null
+          unitPrice: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchaseOrder_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["supplierId"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["supplierId"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrderSuppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "supplier"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -51929,13 +56415,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "group_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -52047,13 +56526,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "holiday_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       inspectionDocuments: {
@@ -52095,13 +56567,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "inspectionDocument_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -52253,16 +56718,6 @@ export type Database = {
           },
         ]
       }
-      integrations: {
-        Row: {
-          active: boolean | null
-          companyId: string | null
-          id: string | null
-          jsonschema: Json | null
-          metadata: Json | null
-        }
-        Relationships: []
-      }
       issues: {
         Row: {
           approvalRequirements:
@@ -52350,13 +56805,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformance_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -52523,13 +56971,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "partLeger_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       jobMaterialWithMakeMethodId: {
@@ -52588,13 +57029,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "jobMaterial_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -52685,7 +57119,21 @@ export type Database = {
             foreignKeyName: "jobMaterial_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMaterial_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMaterial_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -52997,13 +57445,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "jobOperation_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "jobOperation_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -53049,7 +57490,21 @@ export type Database = {
             foreignKeyName: "jobOperation_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobOperation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobOperation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -53289,13 +57744,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "jobOperation_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "jobOperation_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -53341,7 +57789,21 @@ export type Database = {
             foreignKeyName: "jobOperation_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobOperation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobOperation_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -53472,14 +57934,125 @@ export type Database = {
           },
         ]
       }
+      jobProfitability: {
+        Row: {
+          actualCost: number | null
+          companyId: string | null
+          completedDate: string | null
+          dueDate: string | null
+          grossMargin: number | null
+          id: string | null
+          itemId: string | null
+          itemReadableId: string | null
+          jobId: string | null
+          quantity: number | null
+          salesOrderId: string | null
+          salesOrderReadableId: string | null
+          salesOrderValue: number | null
+          salesQuantity: number | null
+          status: Database["public"]["Enums"]["jobStatus"] | null
+          unitPrice: number | null
+          wipBalance: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_salesOrderId_fkey"
+            columns: ["salesOrderId"]
+            isOneToOne: false
+            referencedRelation: "salesOrder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_salesOrderId_fkey"
+            columns: ["salesOrderId"]
+            isOneToOne: false
+            referencedRelation: "salesOrderLocations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_salesOrderId_fkey"
+            columns: ["salesOrderId"]
+            isOneToOne: false
+            referencedRelation: "salesOrders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           active: boolean | null
           actualTime: number | null
+          archivedAt: string | null
+          archivedBy: string | null
+          archiveReason: string | null
           assignee: string | null
           autodeskUrn: string | null
           companyId: string | null
           completedDate: string | null
+          completionReason: string | null
           configuration: Json | null
           createdAt: string | null
           createdBy: string | null
@@ -53504,6 +58077,9 @@ export type Database = {
           modelPath: string | null
           modelSize: number | null
           modelUploadId: string | null
+          mrpCheckedAt: string | null
+          mrpCheckMessage: string | null
+          mrpCheckStatus: string | null
           name: string | null
           notes: Json | null
           priority: number | null
@@ -53524,6 +58100,7 @@ export type Database = {
           salesOrderReadableId: string | null
           scrapQuantity: number | null
           secondsToComplete: number | null
+          shelfId: string | null
           source: Database["public"]["Enums"]["jobSource"] | null
           startDate: string | null
           status: Database["public"]["Enums"]["jobStatus"] | null
@@ -53589,13 +58166,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "job_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -53817,6 +58387,111 @@ export type Database = {
           },
         ]
       }
+      jobWipAging: {
+        Row: {
+          ageDays: number | null
+          companyId: string | null
+          completedDate: string | null
+          dueDate: string | null
+          firstPostingDate: string | null
+          id: string | null
+          itemId: string | null
+          itemReadableId: string | null
+          jobId: string | null
+          lastPostingDate: string | null
+          quantity: number | null
+          salesOrderId: string | null
+          salesOrderReadableId: string | null
+          status: Database["public"]["Enums"]["jobStatus"] | null
+          wipBalance: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_salesOrderId_fkey"
+            columns: ["salesOrderId"]
+            isOneToOne: false
+            referencedRelation: "salesOrder"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_salesOrderId_fkey"
+            columns: ["salesOrderId"]
+            isOneToOne: false
+            referencedRelation: "salesOrderLocations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_salesOrderId_fkey"
+            columns: ["salesOrderId"]
+            isOneToOne: false
+            referencedRelation: "salesOrders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       journalEntries: {
         Row: {
           accountingPeriodId: string | null
@@ -53870,13 +58545,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "journal_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -54067,13 +58735,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "kanban_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "kanban_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -54161,7 +58822,21 @@ export type Database = {
             foreignKeyName: "kanban_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kanban_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kanban_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -54221,13 +58896,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "kanban_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "kanban_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
@@ -54261,173 +58929,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
-          },
-        ]
-      }
-      maintenanceSchedules: {
-        Row: {
-          active: boolean | null
-          companyId: string | null
-          createdAt: string | null
-          createdBy: string | null
-          description: string | null
-          estimatedDuration: number | null
-          frequency: Database["public"]["Enums"]["maintenanceFrequency"] | null
-          friday: boolean | null
-          id: string | null
-          lastGeneratedAt: string | null
-          locationId: string | null
-          locationName: string | null
-          monday: boolean | null
-          name: string | null
-          nextDueAt: string | null
-          priority:
-            | Database["public"]["Enums"]["maintenanceDispatchPriority"]
-            | null
-          saturday: boolean | null
-          skipHolidays: boolean | null
-          sunday: boolean | null
-          thursday: boolean | null
-          tuesday: boolean | null
-          updatedAt: string | null
-          updatedBy: string | null
-          wednesday: boolean | null
-          workCenterId: string | null
-          workCenterName: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "maintenanceSchedule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "company"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_workCenterId_fkey"
-            columns: ["workCenterId"]
-            isOneToOne: false
-            referencedRelation: "riskRegisters"
-            referencedColumns: ["workCenterId"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_workCenterId_fkey"
-            columns: ["workCenterId"]
-            isOneToOne: false
-            referencedRelation: "workCenter"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_workCenterId_fkey"
-            columns: ["workCenterId"]
-            isOneToOne: false
-            referencedRelation: "workCenters"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "maintenanceSchedule_workCenterId_fkey"
-            columns: ["workCenterId"]
-            isOneToOne: false
-            referencedRelation: "workCentersWithBlockingStatus"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "workCenter_locationId_fkey"
-            columns: ["locationId"]
-            isOneToOne: false
-            referencedRelation: "location"
-            referencedColumns: ["id"]
           },
         ]
       }
@@ -54460,13 +58961,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "materialDimensions_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -54509,13 +59003,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "materialFinish_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "materialFinish_materialSubstanceId_fkey"
             columns: ["materialSubstanceId"]
             isOneToOne: false
@@ -54552,13 +59039,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "materialGrade_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -54670,13 +59150,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "item_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -54833,13 +59306,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "materialType_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "materialType_materialFormId_fkey"
             columns: ["materialFormId"]
             isOneToOne: false
@@ -54933,13 +59399,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "jobMaterial_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "jobMaterial_itemId_fkey"
             columns: ["itemId"]
             isOneToOne: false
@@ -54992,7 +59451,21 @@ export type Database = {
             foreignKeyName: "jobMaterial_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMaterial_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobMaterial_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -55071,13 +59544,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "job_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -55194,13 +59660,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "purchaseOrder_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "purchaseOrderLine_itemId_fkey"
             columns: ["itemId"]
             isOneToOne: false
@@ -55240,6 +59699,13 @@ export type Database = {
             columns: ["itemId"]
             isOneToOne: false
             referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
             referencedColumns: ["id"]
           },
           {
@@ -55409,13 +59875,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "partner_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "partner_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -55452,14 +59911,14 @@ export type Database = {
           },
           {
             foreignKeyName: "partner_id_fkey"
-            columns: ["id"]
+            columns: ["supplierLocationId"]
             isOneToOne: false
             referencedRelation: "supplierLocation"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "partner_id_fkey"
-            columns: ["supplierLocationId"]
+            columns: ["id"]
             isOneToOne: false
             referencedRelation: "supplierLocation"
             referencedColumns: ["id"]
@@ -55517,6 +59976,8 @@ export type Database = {
           itemTrackingType:
             | Database["public"]["Enums"]["itemTrackingType"]
             | null
+          kmaCode: string | null
+          matl: string | null
           modelName: string | null
           modelPath: string | null
           modelSize: number | null
@@ -55529,6 +59990,7 @@ export type Database = {
             | null
           revision: string | null
           revisions: Json | null
+          sourcingType: Database["public"]["Enums"]["sourcingType"] | null
           supplierIds: string | null
           tags: string[] | null
           thumbnailPath: string | null
@@ -55536,6 +59998,7 @@ export type Database = {
           unitOfMeasureCode: string | null
           updatedAt: string | null
           updatedBy: string | null
+          wt: string | null
         }
         Relationships: [
           {
@@ -55592,13 +60055,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "item_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -55687,6 +60143,79 @@ export type Database = {
           },
         ]
       }
+      payableAging: {
+        Row: {
+          balance: number | null
+          bucket: string | null
+          companyId: string | null
+          currencyCode: string | null
+          dateDue: string | null
+          daysOverdue: number | null
+          id: string | null
+          invoiceId: string | null
+          postingDate: string | null
+          supplierId: string | null
+          supplierName: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchaseInvoice_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseInvoice_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseInvoice_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "purchaseInvoice_currencyCode_fkey"
+            columns: ["currencyCode"]
+            isOneToOne: false
+            referencedRelation: "currencyCode"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "purchaseInvoice_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["supplierId"]
+          },
+          {
+            foreignKeyName: "purchaseInvoice_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["supplierId"]
+          },
+          {
+            foreignKeyName: "purchaseInvoice_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "purchaseOrderSuppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseInvoice_supplierId_fkey"
+            columns: ["supplierId"]
+            isOneToOne: false
+            referencedRelation: "supplier"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pickingLists: {
         Row: {
           assignee: string | null
@@ -55763,13 +60292,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "pickingList_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -55921,13 +60443,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "procedure_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "procedure_processId_fkey"
             columns: ["processId"]
             isOneToOne: false
@@ -55984,13 +60499,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "process_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "process_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -56055,384 +60563,6 @@ export type Database = {
           },
           {
             foreignKeyName: "process_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-        ]
-      }
-      purchaseInvoiceLines: {
-        Row: {
-          accountId: string | null
-          accountName: string | null
-          assetId: string | null
-          assetName: string | null
-          assetReadableId: string | null
-          companyId: string | null
-          conversionFactor: number | null
-          costCenterId: string | null
-          createdAt: string | null
-          createdBy: string | null
-          customFields: Json | null
-          description: string | null
-          exchangeRate: number | null
-          extendedPrice: number | null
-          id: string | null
-          internalNotes: Json | null
-          inventoryUnitOfMeasureCode: string | null
-          invoiceId: string | null
-          invoiceLineType: Database["public"]["Enums"]["payableLineType"] | null
-          itemDescription: string | null
-          itemId: string | null
-          itemName: string | null
-          itemReadableId: string | null
-          jobOperationId: string | null
-          locationId: string | null
-          modelUploadId: string | null
-          ownerId: string | null
-          purchaseOrderId: string | null
-          purchaseOrderLineId: string | null
-          purchaseUnitOfMeasureCode: string | null
-          quantity: number | null
-          requiredDate: string | null
-          serviceId: string | null
-          shippingCost: number | null
-          sortOrder: number | null
-          storageUnitId: string | null
-          supplierExtendedPrice: number | null
-          supplierPartId: string | null
-          supplierShippingCost: number | null
-          supplierTaxAmount: number | null
-          supplierUnitPrice: number | null
-          tags: string[] | null
-          taxAmount: number | null
-          taxPercent: number | null
-          thumbnailPath: string | null
-          totalAmount: number | null
-          unitCost: number | null
-          unitPrice: number | null
-          updatedAt: string | null
-          updatedBy: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "purchaseInvoiceLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_costCenterId_fkey"
-            columns: ["costCenterId"]
-            isOneToOne: false
-            referencedRelation: "costCenter"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_jobOperationId_fkey"
-            columns: ["jobOperationId"]
-            isOneToOne: false
-            referencedRelation: "jobOperation"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_jobOperationId_fkey"
-            columns: ["jobOperationId"]
-            isOneToOne: false
-            referencedRelation: "jobOperationsWithDependencies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_jobOperationId_fkey"
-            columns: ["jobOperationId"]
-            isOneToOne: false
-            referencedRelation: "jobOperationsWithMakeMethods"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_modelUploadId_fkey"
-            columns: ["modelUploadId"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["modelId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_modelUploadId_fkey"
-            columns: ["modelUploadId"]
-            isOneToOne: false
-            referencedRelation: "modelUpload"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_modelUploadId_fkey"
-            columns: ["modelUploadId"]
-            isOneToOne: false
-            referencedRelation: "salesRfqLines"
-            referencedColumns: ["modelId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_ownerId_fkey"
-            columns: ["ownerId"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLine_storageUnitId_fkey"
-            columns: ["storageUnitId"]
-            isOneToOne: false
-            referencedRelation: "storageUnit"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "company"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_inventoryUnitOfMeasureCode_fkey"
-            columns: ["inventoryUnitOfMeasureCode", "companyId"]
-            isOneToOne: false
-            referencedRelation: "unitOfMeasure"
-            referencedColumns: ["code", "companyId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_invoiceId_fkey"
-            columns: ["invoiceId"]
-            isOneToOne: false
-            referencedRelation: "purchaseInvoice"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_invoiceId_fkey"
-            columns: ["invoiceId"]
-            isOneToOne: false
-            referencedRelation: "purchaseInvoices"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_itemId_fkey"
-            columns: ["itemId"]
-            isOneToOne: false
-            referencedRelation: "consumables"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_itemId_fkey"
-            columns: ["itemId"]
-            isOneToOne: false
-            referencedRelation: "item"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_itemId_fkey"
-            columns: ["itemId"]
-            isOneToOne: false
-            referencedRelation: "materials"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_itemId_fkey"
-            columns: ["itemId"]
-            isOneToOne: false
-            referencedRelation: "parts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_itemId_fkey"
-            columns: ["itemId"]
-            isOneToOne: false
-            referencedRelation: "services"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_itemId_fkey"
-            columns: ["itemId"]
-            isOneToOne: false
-            referencedRelation: "tools"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_locationId_fkey"
-            columns: ["locationId"]
-            isOneToOne: false
-            referencedRelation: "location"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_purchaseOrderId_fkey"
-            columns: ["purchaseOrderId"]
-            isOneToOne: false
-            referencedRelation: "purchaseOrder"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_purchaseOrderId_fkey"
-            columns: ["purchaseOrderId"]
-            isOneToOne: false
-            referencedRelation: "purchaseOrderLocations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_purchaseOrderId_fkey"
-            columns: ["purchaseOrderId"]
-            isOneToOne: false
-            referencedRelation: "purchaseOrders"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_purchaseOrderLineId_fkey"
-            columns: ["purchaseOrderLineId"]
-            isOneToOne: false
-            referencedRelation: "openPurchaseOrderLines"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_purchaseOrderLineId_fkey"
-            columns: ["purchaseOrderLineId"]
-            isOneToOne: false
-            referencedRelation: "purchaseOrderLine"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_purchaseOrderLineId_fkey"
-            columns: ["purchaseOrderLineId"]
-            isOneToOne: false
-            referencedRelation: "purchaseOrderLines"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_purchaseUnitOfMeasureCode_fkey"
-            columns: ["purchaseUnitOfMeasureCode", "companyId"]
-            isOneToOne: false
-            referencedRelation: "unitOfMeasure"
-            referencedColumns: ["code", "companyId"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoiceLines_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
             referencedRelation: "userDefaults"
@@ -56536,13 +60666,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchaseInvoice_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "purchaseInvoice_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -56620,13 +60743,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "purchaseInvoice_invoiceSupplierId_fkey"
-            columns: ["invoiceSupplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "purchaseInvoice_invoiceSupplierLocationId_fkey"
             columns: ["invoiceSupplierLocationId"]
             isOneToOne: false
@@ -56673,13 +60789,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseInvoice_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -56799,20 +60908,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "purchaseOrderLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseOrderLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "purchaseOrderLine_assetId_fkey"
             columns: ["assetId"]
             isOneToOne: false
@@ -56921,7 +61016,21 @@ export type Database = {
             foreignKeyName: "purchaseOrderLine_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -57007,6 +61116,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "purchaseOrderLine_purchaseOrderId_fkey"
+            columns: ["purchaseOrderId"]
+            isOneToOne: false
+            referencedRelation: "grniAging"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "purchaseOrderLine_purchaseOrderId_fkey"
@@ -57282,13 +61398,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchaseOrder_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "purchaseOrder_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -57341,7 +61450,21 @@ export type Database = {
             foreignKeyName: "purchaseOrder_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchaseOrder_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -57384,13 +61507,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchaseOrder_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -57500,13 +61616,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "supplier_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       purchasingRfqLines: {
@@ -57554,13 +61663,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "purchasingRfqLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -57787,13 +61889,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "purchasingRfq_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "purchasingRfq_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -57907,192 +62002,6 @@ export type Database = {
           },
         ]
       }
-      qualityActions: {
-        Row: {
-          actionType: string | null
-          actionTypeId: string | null
-          assignee: string | null
-          companyId: string | null
-          completedDate: string | null
-          createdAt: string | null
-          createdBy: string | null
-          dueDate: string | null
-          id: string | null
-          items: string[] | null
-          nonConformanceCloseDate: string | null
-          nonConformanceDueDate: string | null
-          nonConformanceId: string | null
-          nonConformanceName: string | null
-          nonConformanceOpenDate: string | null
-          nonConformanceStatus:
-            | Database["public"]["Enums"]["nonConformanceStatus"]
-            | null
-          nonConformanceTypeName: string | null
-          notes: Json | null
-          readableNonConformanceId: string | null
-          sortOrder: number | null
-          status: Database["public"]["Enums"]["nonConformanceTaskStatus"] | null
-          tags: string[] | null
-          updatedAt: string | null
-          updatedBy: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "nonConformanceActionTask_actionTypeId_fkey"
-            columns: ["actionTypeId"]
-            isOneToOne: false
-            referencedRelation: "nonConformanceRequiredAction"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "company"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_nonConformanceId_fkey"
-            columns: ["nonConformanceId"]
-            isOneToOne: false
-            referencedRelation: "issues"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_nonConformanceId_fkey"
-            columns: ["nonConformanceId"]
-            isOneToOne: false
-            referencedRelation: "nonConformance"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nonConformanceActionTask_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-        ]
-      }
       qualityDocuments: {
         Row: {
           assignee: string | null
@@ -58161,13 +62070,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "qualityDocument_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       quoteCustomerDetails: {
@@ -58223,13 +62125,15 @@ export type Database = {
           modelPath: string | null
           modelSize: number | null
           modelUploadId: string | null
-          noQuoteReason: string | null
+          priceTrace: Json | null
+          pricingRuleId: string | null
           qty: number | null
           quantity: number[] | null
           quoteCreatedAt: string | null
           quoteId: string | null
           quoteReadableId: string | null
           quoteRevisionId: number | null
+          sortOrder: number | null
           status: Database["public"]["Enums"]["quoteLineStatus"] | null
           tags: string[] | null
           taxPercent: number | null
@@ -58282,13 +62186,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "quoteLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -58432,6 +62329,13 @@ export type Database = {
             referencedColumns: ["modelId"]
           },
           {
+            foreignKeyName: "quoteLine_pricingRuleId_fkey"
+            columns: ["pricingRuleId"]
+            isOneToOne: false
+            referencedRelation: "pricingRule"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "quoteLine_quoteId_fkey"
             columns: ["quoteId"]
             isOneToOne: false
@@ -58521,7 +62425,6 @@ export type Database = {
           modelPath: string | null
           modelSize: number | null
           modelUploadId: string | null
-          noQuoteReason: string | null
           priceTrace: Json | null
           pricingRuleId: string | null
           quantity: number[] | null
@@ -58558,13 +62461,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "quoteLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -58831,13 +62727,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "quoteMaterial_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "quoteMaterial_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -59096,13 +62985,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "quoteOperation_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "quoteOperation_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -59142,13 +63024,6 @@ export type Database = {
             columns: ["operationSupplierProcessId"]
             isOneToOne: false
             referencedRelation: "supplierProcess"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "quoteOperation_operationSupplierProcessId_fkey"
-            columns: ["operationSupplierProcessId"]
-            isOneToOne: false
-            referencedRelation: "supplierProcesses"
             referencedColumns: ["id"]
           },
           {
@@ -59401,13 +63276,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "quote_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "quote_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -59629,7 +63497,6 @@ export type Database = {
           expectedQuantity: number | null
           id: string | null
           itemId: string | null
-          itemReadableId: string | null
           lineId: string | null
           locationId: string | null
           notes: string | null
@@ -59811,11 +63678,11 @@ export type Database = {
           postingDate: string | null
           qualityInspectionNotes: string | null
           qualityInspectionResult: string | null
+          receiptId: string | null
           receiverContactName: string | null
           receiverContactPhone: string | null
           receiverSignature: string | null
           receivingDepartment: string | null
-          receiptId: string | null
           senderContactName: string | null
           senderContactPhone: string | null
           senderSignature: string | null
@@ -59889,13 +63756,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "receipt_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -59976,6 +63836,13 @@ export type Database = {
             referencedColumns: ["userId"]
           },
           {
+            foreignKeyName: "receipt_shippingMethodId_fkey"
+            columns: ["shippingMethodId"]
+            isOneToOne: false
+            referencedRelation: "shippingMethod"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "receipt_supplierId_fkey"
             columns: ["supplierId"]
             isOneToOne: false
@@ -60001,13 +63868,6 @@ export type Database = {
             columns: ["supplierId"]
             isOneToOne: false
             referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "receipt_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
           {
@@ -60054,6 +63914,72 @@ export type Database = {
           },
         ]
       }
+      receivableAging: {
+        Row: {
+          balance: number | null
+          bucket: string | null
+          companyId: string | null
+          currencyCode: string | null
+          customerId: string | null
+          customerName: string | null
+          dateDue: string | null
+          daysOverdue: number | null
+          id: string | null
+          invoiceId: string | null
+          postingDate: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salesInvoice_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesInvoice_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesInvoice_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "customFieldTables"
+            referencedColumns: ["companyId"]
+          },
+          {
+            foreignKeyName: "salesInvoice_currencyCode_fkey"
+            columns: ["currencyCode"]
+            isOneToOne: false
+            referencedRelation: "currencyCode"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "salesInvoice_customerId_fkey"
+            columns: ["customerId"]
+            isOneToOne: false
+            referencedRelation: "customer"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesInvoice_customerId_fkey"
+            columns: ["customerId"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salesInvoice_customerId_fkey"
+            columns: ["customerId"]
+            isOneToOne: false
+            referencedRelation: "salesOrderCustomers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       riskRegisters: {
         Row: {
           assignee: string | null
@@ -60072,6 +63998,7 @@ export type Database = {
           title: string | null
           type: Database["public"]["Enums"]["riskRegisterType"] | null
           updatedAt: string | null
+          updatedBy: string | null
           workCenterId: string | null
           workCenterName: string | null
         }
@@ -60130,13 +64057,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "riskRegister_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -60216,6 +64136,41 @@ export type Database = {
             referencedRelation: "tools"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "riskRegister_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "riskRegister_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeesAcrossCompanies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "riskRegister_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "employeeSummary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "riskRegister_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "riskRegister_updatedBy_fkey"
+            columns: ["updatedBy"]
+            isOneToOne: false
+            referencedRelation: "userDefaults"
+            referencedColumns: ["userId"]
+          },
         ]
       }
       salesInvoiceLines: {
@@ -60223,8 +64178,6 @@ export type Database = {
           accountId: string | null
           addOnCost: number | null
           assetId: string | null
-          assetName: string | null
-          assetReadableId: string | null
           companyId: string | null
           convertedAddOnCost: number | null
           convertedNonTaxableAddOnCost: number | null
@@ -60270,20 +64223,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "salesInvoiceLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesInvoiceLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "salesInvoiceLine_assetId_fkey"
             columns: ["assetId"]
             isOneToOne: false
@@ -60309,13 +64248,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "salesInvoiceLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -60352,6 +64284,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
+          },
+          {
+            foreignKeyName: "salesInvoiceLine_invoiceId_fkey"
+            columns: ["invoiceId"]
+            isOneToOne: false
+            referencedRelation: "receivableAging"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "salesInvoiceLine_invoiceId_fkey"
@@ -60544,12 +64483,9 @@ export type Database = {
           customerCity: string | null
           customerCountryCode: string | null
           customerCountryName: string | null
-          customerEori: string | null
           customerName: string | null
           customerPostalCode: string | null
           customerStateProvince: string | null
-          customerTaxId: string | null
-          customerVatNumber: string | null
           id: string | null
           invoiceAddressLine1: string | null
           invoiceAddressLine2: string | null
@@ -60578,14 +64514,14 @@ export type Database = {
           },
           {
             foreignKeyName: "address_countryCode_fkey"
-            columns: ["shipmentCountryCode"]
+            columns: ["customerCountryCode"]
             isOneToOne: false
             referencedRelation: "country"
             referencedColumns: ["alpha2"]
           },
           {
             foreignKeyName: "address_countryCode_fkey"
-            columns: ["customerCountryCode"]
+            columns: ["shipmentCountryCode"]
             isOneToOne: false
             referencedRelation: "country"
             referencedColumns: ["alpha2"]
@@ -60653,13 +64589,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "salesInvoice_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -60853,13 +64782,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "customer_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       salesOrderLines: {
@@ -60867,8 +64789,6 @@ export type Database = {
           accountId: string | null
           addOnCost: number | null
           assetId: string | null
-          assetName: string | null
-          assetReadableId: string | null
           autodeskUrn: string | null
           companyId: string | null
           convertedAddOnCost: number | null
@@ -60897,6 +64817,7 @@ export type Database = {
           modelSize: number | null
           modelUploadId: string | null
           nonTaxableAddOnCost: number | null
+          notes: Json | null
           orderDate: string | null
           priceTrace: Json | null
           pricingRuleId: string | null
@@ -60947,20 +64868,6 @@ export type Database = {
             columns: ["customerId"]
             isOneToOne: false
             referencedRelation: "salesOrderCustomers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesOrderLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "account"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesOrderLine_accountId_fkey"
-            columns: ["accountId"]
-            isOneToOne: false
-            referencedRelation: "accounts"
             referencedColumns: ["id"]
           },
           {
@@ -61152,14 +65059,14 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "address_countryCode_fkey"
-            columns: ["customerCountryCode"]
+            columns: ["paymentCountryCode"]
             isOneToOne: false
             referencedRelation: "country"
             referencedColumns: ["alpha2"]
           },
           {
             foreignKeyName: "address_countryCode_fkey"
-            columns: ["paymentCountryCode"]
+            columns: ["customerCountryCode"]
             isOneToOne: false
             referencedRelation: "country"
             referencedColumns: ["alpha2"]
@@ -61188,8 +65095,6 @@ export type Database = {
           externalId: Json | null
           externalNotes: Json | null
           id: string | null
-          incoterm: Database["public"]["Enums"]["incoterm"] | null
-          incotermLocation: string | null
           internalNotes: Json | null
           itemType: Database["public"]["Enums"]["itemType"] | null
           jobs: Json[] | null
@@ -61303,13 +65208,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "salesOrder_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -61513,13 +65411,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "salesRfqLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -61764,13 +65655,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "salesRfq_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -62034,13 +65918,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "item_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "item_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -62169,13 +66046,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "shifts_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -62475,13 +66345,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "stockTransferLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "stockTransferLine_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -62576,7 +66439,21 @@ export type Database = {
             foreignKeyName: "stockTransferLine_jobId_fkey"
             columns: ["jobId"]
             isOneToOne: false
+            referencedRelation: "jobProfitability"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stockTransferLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stockTransferLine_jobId_fkey"
+            columns: ["jobId"]
+            isOneToOne: false
+            referencedRelation: "jobWipAging"
             referencedColumns: ["id"]
           },
           {
@@ -62665,16 +66542,38 @@ export type Database = {
           },
         ]
       }
-      storageUnits_recursive: {
+      storageContainers_recursive: {
         Row: {
           active: boolean | null
           ancestorPath: string[] | null
           companyId: string | null
+          containerType:
+            | Database["public"]["Enums"]["storageContainerType"]
+            | null
           depth: number | null
           id: string | null
           locationId: string | null
           name: string | null
           parentId: string | null
+          storageTypeIds: string[] | null
+          warehouseId: string | null
+        }
+        Relationships: []
+      }
+      storageUnits_recursive: {
+        Row: {
+          active: boolean | null
+          allowsStorage: boolean | null
+          ancestorPath: string[] | null
+          companyId: string | null
+          depth: number | null
+          id: string | null
+          locationId: string | null
+          movable: boolean | null
+          name: string | null
+          parentId: string | null
+          placedAt: string | null
+          placedBy: string | null
           storageTypeIds: string[] | null
           warehouseId: string | null
         }
@@ -62717,13 +66616,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "suggestion_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "suggestion_userId_fkey"
             columns: ["userId"]
             isOneToOne: false
@@ -62754,171 +66646,6 @@ export type Database = {
           {
             foreignKeyName: "suggestion_userId_fkey"
             columns: ["userId"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-        ]
-      }
-      supplierProcesses: {
-        Row: {
-          companyId: string | null
-          createdAt: string | null
-          createdBy: string | null
-          customFields: Json | null
-          id: string | null
-          leadTime: number | null
-          minimumCost: number | null
-          processId: string | null
-          processName: string | null
-          supplierId: string | null
-          updatedAt: string | null
-          updatedBy: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "supplierProcess_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "company"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplierProcess_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplierProcess_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "supplierProcess_processId_fkey"
-            columns: ["processId"]
-            isOneToOne: false
-            referencedRelation: "process"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_processId_fkey"
-            columns: ["processId"]
-            isOneToOne: false
-            referencedRelation: "processes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "contractors"
-            referencedColumns: ["supplierId"]
-          },
-          {
-            foreignKeyName: "supplierProcess_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "partners"
-            referencedColumns: ["supplierId"]
-          },
-          {
-            foreignKeyName: "supplierProcess_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "purchaseOrderSuppliers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "supplier"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplierProcess_updatedBy_fkey"
-            columns: ["updatedBy"]
             isOneToOne: false
             referencedRelation: "userDefaults"
             referencedColumns: ["userId"]
@@ -62992,13 +66719,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplierQuoteLine_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -63276,13 +66996,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "supplierQuote_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "supplierQuote_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -63367,13 +67080,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "supplierQuote_supplierId_fkey"
-            columns: ["supplierId"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "supplierQuote_supplierInteractionId_fkey"
             columns: ["supplierInteractionId"]
             isOneToOne: false
@@ -63417,231 +67123,6 @@ export type Database = {
           },
           {
             foreignKeyName: "supplierQuote_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-        ]
-      }
-      suppliers: {
-        Row: {
-          accountManagerId: string | null
-          assignee: string | null
-          companyId: string | null
-          createdAt: string | null
-          createdBy: string | null
-          currencyCode: string | null
-          customFields: Json | null
-          defaultCc: string[] | null
-          embedding: unknown
-          eori: string | null
-          externalId: Json | null
-          fax: string | null
-          id: string | null
-          logo: string | null
-          name: string | null
-          orderCount: number | null
-          partCount: number | null
-          phone: string | null
-          purchasingContactId: string | null
-          readableId: string | null
-          status: Database["public"]["Enums"]["supplierStatusType"] | null
-          supplierTypeId: string | null
-          tags: string[] | null
-          taxId: string | null
-          taxPercent: number | null
-          type: string | null
-          updatedAt: string | null
-          updatedBy: string | null
-          vatNumber: string | null
-          website: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "supplier_accountManagerId_fkey"
-            columns: ["accountManagerId"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_accountManagerId_fkey"
-            columns: ["accountManagerId"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_accountManagerId_fkey"
-            columns: ["accountManagerId"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_accountManagerId_fkey"
-            columns: ["accountManagerId"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_accountManagerId_fkey"
-            columns: ["accountManagerId"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "supplier_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_assignee_fkey"
-            columns: ["assignee"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "supplier_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "company"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplier_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "supplier_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_createdBy_fkey"
-            columns: ["createdBy"]
-            isOneToOne: false
-            referencedRelation: "userDefaults"
-            referencedColumns: ["userId"]
-          },
-          {
-            foreignKeyName: "supplier_currencyCode_fkey"
-            columns: ["currencyCode"]
-            isOneToOne: false
-            referencedRelation: "currencyCode"
-            referencedColumns: ["code"]
-          },
-          {
-            foreignKeyName: "supplier_purchasingContactId_fkey"
-            columns: ["purchasingContactId"]
-            isOneToOne: false
-            referencedRelation: "supplierContact"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_supplierTypeId_fkey"
-            columns: ["supplierTypeId"]
-            isOneToOne: false
-            referencedRelation: "supplierType"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeesAcrossCompanies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "employeeSummary"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_updatedBy_fkey"
-            columns: ["updatedBy"]
-            isOneToOne: false
-            referencedRelation: "user"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "supplier_updatedBy_fkey"
             columns: ["updatedBy"]
             isOneToOne: false
             referencedRelation: "userDefaults"
@@ -63727,13 +67208,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "timeCardEntry_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -63937,13 +67411,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "item_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "item_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -64101,13 +67568,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "training_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       userDefaults: {
@@ -64145,13 +67605,6 @@ export type Database = {
             referencedRelation: "customFieldTables"
             referencedColumns: ["companyId"]
           },
-          {
-            foreignKeyName: "location_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
         ]
       }
       workCenters: {
@@ -64163,7 +67616,6 @@ export type Database = {
           customFields: Json | null
           defaultStandardFactor: Database["public"]["Enums"]["factor"] | null
           departmentId: string | null
-          departmentName: string | null
           description: string | null
           id: string | null
           laborRate: number | null
@@ -64198,13 +67650,6 @@ export type Database = {
             columns: ["companyId"]
             isOneToOne: false
             referencedRelation: "customFieldTables"
-            referencedColumns: ["companyId"]
-          },
-          {
-            foreignKeyName: "workCenter_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
             referencedColumns: ["companyId"]
           },
           {
@@ -64348,13 +67793,6 @@ export type Database = {
             referencedColumns: ["companyId"]
           },
           {
-            foreignKeyName: "workCenter_companyId_fkey"
-            columns: ["companyId"]
-            isOneToOne: false
-            referencedRelation: "integrations"
-            referencedColumns: ["companyId"]
-          },
-          {
             foreignKeyName: "workCenter_createdBy_fkey"
             columns: ["createdBy"]
             isOneToOne: false
@@ -64477,6 +67915,14 @@ export type Database = {
           netChange: number
         }[]
       }
+      algorithm_sign: {
+        Args: { algorithm: string; secret: string; signables: string }
+        Returns: string
+      }
+      assert_mto_children_completed: {
+        Args: { p_job_id: string }
+        Returns: undefined
+      }
       attach_event_trigger:
         | {
             Args: { sync_functions?: string[]; table_name_text: string }
@@ -64523,6 +67969,11 @@ export type Database = {
         Args: { operation_id: string }
         Returns: boolean
       }
+      cleanup_mrp_trace: { Args: { p_days?: number }; Returns: number }
+      cleanup_workbench_activity_retention: {
+        Args: { p_company_id?: string }
+        Returns: number
+      }
       complete_job_to_inventory: {
         Args: {
           p_company_id?: string
@@ -64533,6 +67984,34 @@ export type Database = {
           p_user_id?: string
         }
         Returns: undefined
+      }
+      consume_make_to_order_allocations_for_job: {
+        Args: { p_job_id: string; p_user_id: string }
+        Returns: number
+      }
+      consume_mrp_allocations_for_job_material: {
+        Args: {
+          p_job_material_id: string
+          p_quantity: number
+          p_user_id: string
+        }
+        Returns: number
+      }
+      consume_mrp_allocations_for_purchase_line: {
+        Args: {
+          p_purchase_order_line_id: string
+          p_quantity: number
+          p_user_id: string
+        }
+        Returns: number
+      }
+      consume_mto_allocation_for_child: {
+        Args: {
+          p_child_job_id: string
+          p_parent_job_id: string
+          p_user_id: string
+        }
+        Returns: number
       }
       create_audit_log_table: {
         Args: { p_company_id: string }
@@ -64563,6 +68042,16 @@ export type Database = {
           name: string
           table: string
         }[]
+      }
+      create_purchase_order_from_requirements: {
+        Args: {
+          p_company_id: string
+          p_lines: Json
+          p_location_id: string
+          p_supplier_id: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       create_rfq_from_model_v1: {
         Args: {
@@ -64646,10 +68135,6 @@ export type Database = {
         Args: { p_company_a: string; p_company_b: string }
         Returns: string
       }
-      generateEliminationEntries: {
-        Args: { p_company_group_id: string; p_user_id: string }
-        Returns: number
-      }
       get_action_tasks_by_item_and_process: {
         Args: { p_company_id: string; p_item_id: string; p_process_id: string }
         Returns: {
@@ -64731,9 +68216,7 @@ export type Database = {
           priority: number
           processId: string
           quantityComplete: number
-          quantityReworked: number
           quantityScrapped: number
-          reworkId: string
           salesOrderId: string
           salesOrderLineId: string
           salesOrderReadableId: string
@@ -64784,32 +68267,57 @@ export type Database = {
           workCenterId: string
         }[]
       }
-      get_audit_log: {
-        Args: {
-          p_actor_id?: string
-          p_company_id: string
-          p_end_date?: string
-          p_entity_id?: string
-          p_entity_type?: string
-          p_limit?: number
-          p_offset?: number
-          p_operation?: string
-          p_search?: string
-          p_start_date?: string
-        }
-        Returns: {
-          actorId: string
-          createdAt: string
-          diff: Json
-          entityId: string
-          entityType: string
-          id: string
-          metadata: Json
-          operation: string
-          tableName: string
-          totalCount: number
-        }[]
-      }
+      get_audit_log:
+        | {
+            Args: {
+              p_actor_id?: string
+              p_company_id: string
+              p_end_date?: string
+              p_entity_type?: string
+              p_limit?: number
+              p_offset?: number
+              p_operation?: string
+              p_search?: string
+              p_start_date?: string
+            }
+            Returns: {
+              actorId: string
+              actorName: string
+              createdAt: string
+              diff: Json
+              entityId: string
+              entityType: string
+              id: string
+              metadata: Json
+              operation: string
+            }[]
+          }
+        | {
+            Args: {
+              p_actor_id?: string
+              p_company_id: string
+              p_end_date?: string
+              p_entity_id?: string
+              p_entity_type?: string
+              p_limit?: number
+              p_offset?: number
+              p_operation?: string
+              p_search?: string
+              p_start_date?: string
+            }
+            Returns: {
+              actorId: string
+              createdAt: string
+              diff: Json
+              entityId: string
+              entityType: string
+              id: string
+              metadata: Json
+              operation: string
+              tableName: string
+              totalCount: number
+            }[]
+          }
       get_audit_log_count: {
         Args: {
           p_actor_id?: string
@@ -65106,6 +68614,32 @@ export type Database = {
           unitOfMeasureCode: string
         }[]
       }
+      get_item_quantities: {
+        Args: { location_id: string }
+        Returns: {
+          active: boolean
+          companyId: string
+          dimensions: string
+          finish: string
+          grade: string
+          itemId: string
+          itemTrackingType: Database["public"]["Enums"]["itemTrackingType"]
+          locationId: string
+          locationName: string
+          materialFormId: string
+          materialSubstanceId: string
+          name: string
+          quantityAvailable: number
+          quantityOnHand: number
+          quantityOnProdOrder: number
+          quantityOnPurchaseOrder: number
+          quantityOnSalesOrder: number
+          readableId: string
+          thumbnailPath: string
+          type: Database["public"]["Enums"]["itemType"]
+          unitOfMeasureCode: string
+        }[]
+      }
       get_item_quantities_by_tracking_id: {
         Args: { company_id: string; item_id: string; location_id: string }
         Returns: {
@@ -65233,7 +68767,6 @@ export type Database = {
           quantityComplete: number
           quantityReworked: number
           quantityScrapped: number
-          reworkId: string
           setupTime: number
           setupUnit: Database["public"]["Enums"]["factor"]
           targetQuantity: number
@@ -65352,39 +68885,6 @@ export type Database = {
           status: Database["public"]["Enums"]["jobStatus"]
           tags: string[]
           thumbnailPath: string
-        }[]
-      }
-      get_maintenance_dispatches_by_location: {
-        Args: { p_company_id: string; p_location_id: string }
-        Returns: {
-          actualEndTime: string
-          actualFailureModeId: string
-          actualStartTime: string
-          assignee: string
-          companyId: string
-          completedAt: string
-          content: Json
-          createdAt: string
-          createdBy: string
-          duration: number
-          id: string
-          locationId: string
-          locationName: string
-          maintenanceDispatchId: string
-          maintenanceScheduleId: string
-          nonConformanceId: string
-          oeeImpact: Database["public"]["Enums"]["oeeImpact"]
-          plannedEndTime: string
-          plannedStartTime: string
-          priority: Database["public"]["Enums"]["maintenanceDispatchPriority"]
-          severity: Database["public"]["Enums"]["maintenanceSeverity"]
-          source: Database["public"]["Enums"]["maintenanceSource"]
-          status: Database["public"]["Enums"]["maintenanceDispatchStatus"]
-          suspectedFailureModeId: string
-          updatedAt: string
-          updatedBy: string
-          workCenterId: string
-          workCenterName: string
         }[]
       }
       get_maintenance_schedules_by_location: {
@@ -65591,46 +69091,6 @@ export type Database = {
         Returns: {
           availableQuantity: number
           pickingListLineId: string
-        }[]
-      }
-      get_picking_schedule: {
-        Args: { p_company_id: string; p_location_id: string; p_search?: string }
-        Returns: {
-          customerId: string
-          customerName: string
-          deadlineType: Database["public"]["Enums"]["deadlineType"]
-          dueDate: string
-          itemDescription: string
-          itemId: string
-          itemReadableId: string
-          jobId: string
-          jobMakeMethodId: string
-          jobOperationId: string
-          jobReadableId: string
-          laborTime: number
-          laborUnit: Database["public"]["Enums"]["factor"]
-          machineTime: number
-          machineUnit: Database["public"]["Enums"]["factor"]
-          operationDescription: string
-          operationOrder: number
-          operationQuantity: number
-          operationStatus: Database["public"]["Enums"]["jobOperationStatus"]
-          partsToPickCount: number
-          processName: string
-          quantityComplete: number
-          quantityReworked: number
-          quantityScrapped: number
-          salesOrderId: string
-          salesOrderLineId: string
-          salesOrderReadableId: string
-          setupTime: number
-          setupUnit: Database["public"]["Enums"]["factor"]
-          tags: string[]
-          targetQuantity: number
-          thumbnailPath: string
-          totalQuantityToPick: number
-          workCenterId: string
-          workCenterName: string
         }[]
       }
       get_primary_key_column: {
@@ -66251,21 +69711,6 @@ export type Database = {
         Args: { operation_id: string }
         Returns: boolean
       }
-      items_search: {
-        Args: {
-          match_count: number
-          match_threshold: number
-          p_company_id: string
-          query_embedding: string
-        }
-        Returns: {
-          description: string
-          id: string
-          name: string
-          readableId: string
-          similarity: number
-        }[]
-      }
       journalLinesByAccountNumber: {
         Args: { from_date?: string; to_date?: string }
         Returns: {
@@ -66316,6 +69761,22 @@ export type Database = {
       prevent_posted_sales_invoice_deletion: {
         Args: { p_new: Json; p_old: Json; p_operation: string; p_table: string }
         Returns: undefined
+      }
+      reconcile_mrp_allocations_for_job: {
+        Args: { p_job_id: string; p_user_id: string }
+        Returns: number
+      }
+      release_mrp_allocations_for_job: {
+        Args: { p_job_id: string; p_user_id: string }
+        Returns: number
+      }
+      release_mrp_allocations_for_purchase_order: {
+        Args: { p_purchase_order_id: string; p_user_id: string }
+        Returns: number
+      }
+      release_surplus_mrp_allocations_for_job: {
+        Args: { p_job_id: string; p_user_id: string }
+        Returns: number
       }
       resolve_shelf_life_start_for_receipt: {
         Args: { p_item_id: string; p_receipt_id: string }
@@ -66370,6 +69831,10 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      sign: {
+        Args: { algorithm?: string; payload: Json; secret: string }
+        Returns: string
+      }
       storage_unit_block_location_change_with_children: {
         Args: { p_new: Json; p_old: Json; p_operation: string; p_table: string }
         Returns: undefined
@@ -66381,19 +69846,6 @@ export type Database = {
       storage_unit_enforce_same_location: {
         Args: { p_new: Json; p_old: Json; p_operation: string; p_table: string }
         Returns: undefined
-      }
-      suppliers_search: {
-        Args: {
-          match_count: number
-          match_threshold: number
-          p_company_id: string
-          query_embedding: string
-        }
-        Returns: {
-          id: string
-          name: string
-          similarity: number
-        }[]
       }
       sync_add_customer_account_to_group: {
         Args: { p_new: Json; p_old: Json; p_operation: string; p_table: string }
@@ -66652,6 +70104,7 @@ export type Database = {
           netChange: number
         }[]
       }
+      try_cast_double: { Args: { inp: string }; Returns: number }
       update_receipt_line_batch_tracking: {
         Args: {
           p_batch_number: string
@@ -66663,17 +70116,28 @@ export type Database = {
         }
         Returns: undefined
       }
-      update_receipt_line_serial_tracking: {
-        Args: {
-          p_expiry_date?: string
-          p_index: number
-          p_receipt_id: string
-          p_receipt_line_id: string
-          p_serial_number: string
-          p_tracked_entity_id?: string
-        }
-        Returns: undefined
-      }
+      update_receipt_line_serial_tracking:
+        | {
+            Args: {
+              p_index: number
+              p_receipt_id: string
+              p_receipt_line_id: string
+              p_serial_number: string
+              p_tracked_entity_id?: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              p_expiry_date?: string
+              p_index: number
+              p_receipt_id: string
+              p_receipt_line_id: string
+              p_serial_number: string
+              p_tracked_entity_id?: string
+            }
+            Returns: undefined
+          }
       upsert_to_search_index: {
         Args: {
           p_company_id: string
@@ -66687,9 +70151,23 @@ export type Database = {
         }
         Returns: undefined
       }
+      upsert_workbench_activity_batch: {
+        Args: { p_company_id: string; p_entries: Json }
+        Returns: number
+      }
+      url_decode: { Args: { data: string }; Returns: string }
+      url_encode: { Args: { data: string }; Returns: string }
       users_for_groups: { Args: { groups: string[] }; Returns: Json }
       uuid_generate_v4: { Args: never; Returns: string }
       uuid_to_base58: { Args: { _uuid: string }; Returns: string }
+      verify: {
+        Args: { algorithm?: string; secret: string; token: string }
+        Returns: {
+          header: Json
+          payload: Json
+          valid: boolean
+        }[]
+      }
       xid: { Args: { _at?: string }; Returns: unknown }
       xid_counter: { Args: { _xid: unknown }; Returns: number }
       xid_decode: { Args: { _xid: unknown }; Returns: number[] }
@@ -66722,6 +70200,19 @@ export type Database = {
         | "Other Expense"
         | "Tax"
         | "Investments"
+      aiDrawingExtractionStatus:
+        | "Pending"
+        | "Processing"
+        | "Succeeded"
+        | "Failed"
+      aiRoutingDatasetRole: "Training" | "Evaluation"
+      aiRoutingDraftStatus: "Draft" | "Accepted" | "Rejected" | "Superseded"
+      aiRoutingEvaluationRunStatus:
+        | "Pending"
+        | "Running"
+        | "Succeeded"
+        | "Failed"
+      aiRoutingSampleStatus: "Candidate" | "Approved" | "Retired"
       approvalDocumentType: "purchaseOrder" | "qualityDocument" | "supplier"
       approvalStatus: "Pending" | "Approved" | "Rejected" | "Cancelled"
       configurationParameterDataType:
@@ -66853,12 +70344,7 @@ export type Database = {
       glConsolidatedRate: "Average" | "Current" | "Historical"
       glIncomeBalance: "Balance Sheet" | "Income Statement"
       inboundInspectionSampleStatus: "Pending" | "Passed" | "Failed"
-      inboundInspectionStatus:
-        | "Pending"
-        | "In Progress"
-        | "Passed"
-        | "Failed"
-        | "Partial"
+      inboundInspectionStatus: "Pending" | "Passed" | "Failed"
       incoterm:
         | "EXW"
         | "FCA"
@@ -66965,6 +70451,9 @@ export type Database = {
         | "Job Close"
         | "Asset Depreciation"
         | "Asset Disposal"
+        | "Opening Balance"
+        | "Revenue Recognition"
+        | "Period Close"
       journalEntryStatus: "Draft" | "Posted" | "Reversed"
       journalLineDocumentType:
         | "Receipt"
@@ -66982,6 +70471,8 @@ export type Database = {
         | "Maintenance Consumption"
         | "Production Event"
         | "Job Close"
+        | "Opening Balance"
+        | "Revenue Recognition"
       kanbanOutput: "label" | "qrcode" | "url"
       macrsConvention: "Half-Year" | "Mid-Quarter"
       macrsPropertyClass: "3" | "5" | "7" | "10" | "15" | "20" | "27.5" | "39"
@@ -67029,6 +70520,23 @@ export type Database = {
         | "Users"
         | "Quality"
         | "Printing"
+      module_old:
+        | "Accounting"
+        | "Documents"
+        | "Invoicing"
+        | "Inventory"
+        | "Items"
+        | "Messaging"
+        | "Parts"
+        | "People"
+        | "Production"
+        | "Purchasing"
+        | "Resources"
+        | "Sales"
+        | "Settings"
+        | "Users"
+        | "Quality"
+        | "Printing"
       month:
         | "January"
         | "February"
@@ -67042,6 +70550,31 @@ export type Database = {
         | "October"
         | "November"
         | "December"
+      mrpAllocationSourceType:
+        | "Inventory"
+        | "Purchase Order"
+        | "Production Order"
+      mrpAllocationStatus:
+        | "Open"
+        | "Partially Consumed"
+        | "Consumed"
+        | "Released"
+      mrpTraceCheckSeverity: "Pass" | "Warning" | "Error"
+      mrpTraceNodeType:
+        | "SalesOrderLine"
+        | "Job"
+        | "JobMaterial"
+        | "Allocation"
+        | "PurchaseOrderLine"
+        | "Inventory"
+        | "StockTransfer"
+        | "PurchaseRequirement"
+      mrpTraceRelation:
+        | "Demand"
+        | "ChildJob"
+        | "Allocation"
+        | "Supply"
+        | "Transfer"
       nonConformanceApproval: "MRB"
       nonConformancePriority: "Low" | "Medium" | "High" | "Critical"
       nonConformanceSource: "Internal" | "External"
@@ -67132,6 +70665,19 @@ export type Database = {
       purchasePriceUpdateTiming:
         | "Purchase Invoice Post"
         | "Purchase Order Finalize"
+      purchaseRequirementAllocationStatus: "Active" | "Released"
+      purchaseRequirementSourceType:
+        | "MRP"
+        | "Job"
+        | "Sales Order"
+        | "Reorder"
+        | "Manual"
+      purchaseRequirementStatus:
+        | "Open"
+        | "Partially Ordered"
+        | "Ordered"
+        | "Closed"
+        | "Cancelled"
       purchasingRfqStatus: "Draft" | "Requested" | "Closed"
       qualityDocumentStatus: "Draft" | "Active" | "Archived"
       quoteLineStatus: "Not Started" | "In Progress" | "Complete" | "No Quote"
@@ -67155,6 +70701,10 @@ export type Database = {
         | "Manufacturing Consumption"
         | "Manufacturing Output"
       receiptStatus: "Draft" | "Pending" | "Posted" | "Voided"
+      revenueRecognitionMethod:
+        | "Percentage of Completion"
+        | "Completed Contract"
+      revenueRecognitionStatus: "Draft" | "Posted"
       riskRegisterType: "Risk" | "Opportunity"
       riskSource:
         | "Customer"
@@ -67233,6 +70783,7 @@ export type Database = {
       shippingCarrier: "UPS" | "FedEx" | "USPS" | "DHL" | "Other"
       sourcingType: "Specified" | "Drop Ship" | "Ship from Inventory"
       stockTransferStatus: "Draft" | "Released" | "In Progress" | "Completed"
+      storageContainerType: "bin" | "cage" | "pallet"
       storageRuleTargetType: "item" | "workCenter"
       supplierLedgerDocumentType:
         | "Payment"
@@ -67997,6 +71548,21 @@ export const Constants = {
         "Tax",
         "Investments",
       ],
+      aiDrawingExtractionStatus: [
+        "Pending",
+        "Processing",
+        "Succeeded",
+        "Failed",
+      ],
+      aiRoutingDatasetRole: ["Training", "Evaluation"],
+      aiRoutingDraftStatus: ["Draft", "Accepted", "Rejected", "Superseded"],
+      aiRoutingEvaluationRunStatus: [
+        "Pending",
+        "Running",
+        "Succeeded",
+        "Failed",
+      ],
+      aiRoutingSampleStatus: ["Candidate", "Approved", "Retired"],
       approvalDocumentType: ["purchaseOrder", "qualityDocument", "supplier"],
       approvalStatus: ["Pending", "Approved", "Rejected", "Cancelled"],
       configurationParameterDataType: [
@@ -68141,13 +71707,7 @@ export const Constants = {
       glConsolidatedRate: ["Average", "Current", "Historical"],
       glIncomeBalance: ["Balance Sheet", "Income Statement"],
       inboundInspectionSampleStatus: ["Pending", "Passed", "Failed"],
-      inboundInspectionStatus: [
-        "Pending",
-        "In Progress",
-        "Passed",
-        "Failed",
-        "Partial",
-      ],
+      inboundInspectionStatus: ["Pending", "Passed", "Failed"],
       incoterm: [
         "EXW",
         "FCA",
@@ -68262,6 +71822,9 @@ export const Constants = {
         "Job Close",
         "Asset Depreciation",
         "Asset Disposal",
+        "Opening Balance",
+        "Revenue Recognition",
+        "Period Close",
       ],
       journalEntryStatus: ["Draft", "Posted", "Reversed"],
       journalLineDocumentType: [
@@ -68280,6 +71843,8 @@ export const Constants = {
         "Maintenance Consumption",
         "Production Event",
         "Job Close",
+        "Opening Balance",
+        "Revenue Recognition",
       ],
       kanbanOutput: ["label", "qrcode", "url"],
       macrsConvention: ["Half-Year", "Mid-Quarter"],
@@ -68333,6 +71898,24 @@ export const Constants = {
         "Quality",
         "Printing",
       ],
+      module_old: [
+        "Accounting",
+        "Documents",
+        "Invoicing",
+        "Inventory",
+        "Items",
+        "Messaging",
+        "Parts",
+        "People",
+        "Production",
+        "Purchasing",
+        "Resources",
+        "Sales",
+        "Settings",
+        "Users",
+        "Quality",
+        "Printing",
+      ],
       month: [
         "January",
         "February",
@@ -68346,6 +71929,35 @@ export const Constants = {
         "October",
         "November",
         "December",
+      ],
+      mrpAllocationSourceType: [
+        "Inventory",
+        "Purchase Order",
+        "Production Order",
+      ],
+      mrpAllocationStatus: [
+        "Open",
+        "Partially Consumed",
+        "Consumed",
+        "Released",
+      ],
+      mrpTraceCheckSeverity: ["Pass", "Warning", "Error"],
+      mrpTraceNodeType: [
+        "SalesOrderLine",
+        "Job",
+        "JobMaterial",
+        "Allocation",
+        "PurchaseOrderLine",
+        "Inventory",
+        "StockTransfer",
+        "PurchaseRequirement",
+      ],
+      mrpTraceRelation: [
+        "Demand",
+        "ChildJob",
+        "Allocation",
+        "Supply",
+        "Transfer",
       ],
       nonConformanceApproval: ["MRB"],
       nonConformancePriority: ["Low", "Medium", "High", "Critical"],
@@ -68446,6 +72058,21 @@ export const Constants = {
         "Purchase Invoice Post",
         "Purchase Order Finalize",
       ],
+      purchaseRequirementAllocationStatus: ["Active", "Released"],
+      purchaseRequirementSourceType: [
+        "MRP",
+        "Job",
+        "Sales Order",
+        "Reorder",
+        "Manual",
+      ],
+      purchaseRequirementStatus: [
+        "Open",
+        "Partially Ordered",
+        "Ordered",
+        "Closed",
+        "Cancelled",
+      ],
       purchasingRfqStatus: ["Draft", "Requested", "Closed"],
       qualityDocumentStatus: ["Draft", "Active", "Archived"],
       quoteLineStatus: ["Not Started", "In Progress", "Complete", "No Quote"],
@@ -68471,6 +72098,11 @@ export const Constants = {
         "Manufacturing Output",
       ],
       receiptStatus: ["Draft", "Pending", "Posted", "Voided"],
+      revenueRecognitionMethod: [
+        "Percentage of Completion",
+        "Completed Contract",
+      ],
+      revenueRecognitionStatus: ["Draft", "Posted"],
       riskRegisterType: ["Risk", "Opportunity"],
       riskSource: [
         "Customer",
@@ -68556,6 +72188,7 @@ export const Constants = {
       shippingCarrier: ["UPS", "FedEx", "USPS", "DHL", "Other"],
       sourcingType: ["Specified", "Drop Ship", "Ship from Inventory"],
       stockTransferStatus: ["Draft", "Released", "In Progress", "Completed"],
+      storageContainerType: ["bin", "cage", "pallet"],
       storageRuleTargetType: ["item", "workCenter"],
       supplierLedgerDocumentType: [
         "Payment",

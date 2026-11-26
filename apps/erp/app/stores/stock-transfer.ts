@@ -7,7 +7,7 @@ export type StockTransferSessionItem = {
   itemId: string; // Actual item ID
   itemReadableId: string;
   description: string;
-  action: "order" | "transfer";
+  action: "order" | "transfer" | "make";
   quantity?: number;
   requiresSerialTracking: boolean;
   requiresBatchTracking: boolean;
@@ -35,12 +35,17 @@ const $transferItems = computed($sessionStore, (session) =>
   session.items.filter((item) => item.action === "transfer")
 );
 
+const $makeItems = computed($sessionStore, (session) =>
+  session.items.filter((item) => item.action === "make")
+);
+
 export const useStockTransferSession = () =>
   useNanoStore<StockTransferSessionState>($sessionStore, "session");
 export const useStockTransferSessionItemsCount = () =>
   useValue($sessionItemsCount);
 export const useOrderItems = () => useValue($orderItems);
 export const useTransferItems = () => useValue($transferItems);
+export const useMakeItems = () => useValue($makeItems);
 
 // StockTransferSession actions
 export const addToStockTransferSession = (item: StockTransferSessionItem) => {
@@ -68,7 +73,7 @@ export const addToStockTransferSession = (item: StockTransferSessionItem) => {
 
 export const removeFromStockTransferSession = (
   itemId: string,
-  action: "order" | "transfer"
+  action: "order" | "transfer" | "make"
 ) => {
   const currentStockTransferSession = $sessionStore.get();
   const updatedItems = currentStockTransferSession.items.filter(
@@ -83,7 +88,7 @@ export const clearStockTransferSession = () => {
 
 export const isInStockTransferSession = (
   itemId: string,
-  action: "order" | "transfer"
+  action: "order" | "transfer" | "make"
 ) => {
   const currentStockTransferSession = $sessionStore.get();
   return currentStockTransferSession.items.some(

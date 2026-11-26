@@ -380,7 +380,7 @@ export async function getIssues(
 
   if (args) {
     query = setGenericQueryFilters(query, args, [
-      { column: "nonConformanceId", ascending: false }
+      { column: "createdAt", ascending: false }
     ]);
   }
 
@@ -961,9 +961,7 @@ export async function getQualityActions(
     .eq("companyId", companyId);
 
   if (args?.search) {
-    query = query.or(
-      `name.ilike.%${args.search}%`
-    );
+    query = query.or(`name.ilike.%${args.search}%`);
   }
 
   if (args) {
@@ -2263,7 +2261,7 @@ export async function getInspectionDocuments(
 
   if (args) {
     query = setGenericQueryFilters(query, args, [
-      { column: "drawingNumber", ascending: true }
+      { column: "createdAt", ascending: false }
     ]);
   }
 

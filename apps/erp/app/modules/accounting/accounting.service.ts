@@ -10,8 +10,6 @@ import type {
   accountValidator,
   costCenterValidator,
   currencyValidator,
-  defaultBalanceSheetAccountValidator,
-  defaultIncomeAcountValidator,
   defaultAccountValidator,
   depreciationMethods,
   dimensionValidator,
@@ -451,7 +449,8 @@ export async function getCurrentAccountingPeriod(
 export async function getOrCreateAccountingPeriod(
   client: SupabaseClient<Database>,
   companyId: string,
-  date: string
+  date: string,
+  options?: { allowLocked?: boolean }
 ): Promise<{ data: string | null; error: { message: string } | null }> {
   const existing = await getCurrentAccountingPeriod(client, companyId, date);
 
@@ -461,6 +460,16 @@ export async function getOrCreateAccountingPeriod(
         data: null,
         error: {
           message: "Accounting period is closed. Reopen it before posting."
+        }
+      };
+    }
+
+    if (existing.data.lockedAt && !options?.allowLocked) {
+      return {
+        data: null,
+        error: {
+          message:
+            "Accounting period is locked. Only manual accounting adjustments are allowed."
         }
       };
     }
@@ -513,6 +522,380 @@ export async function getOrCreateAccountingPeriod(
   }
 
   return { data: result.data.id, error: null };
+}
+
+export type AccountingPeriodCloseStatus = "Open" | "Locked" | "Closed";
+
+export function getAccountingPeriodCloseStatus(period: {
+  lockedAt: string | null;
+  closedAt: string | null;
+}): AccountingPeriodCloseStatus {
+  if (period.closedAt) return "Closed";
+  if (period.lockedAt) return "Locked";
+  return "Open";
+}
+
+export async function getAccountingPeriods(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  limit = 24
+) {
+  return client
+    .from("accountingPeriod")
+    .select("*")
+    .eq("companyId", companyId)
+    .order("startDate", { ascending: false })
+    .limit(limit);
+}
+
+export async function getAccountingPeriodCloseChecklist(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  periodId: string
+) {
+  const draftJournals = await client
+    .from("journal")
+    .select("id", { count: "exact", head: true })
+    .eq("companyId", companyId)
+    .eq("accountingPeriodId", periodId)
+    .eq("status", "Draft");
+
+  return {
+    draftJournals: draftJournals.count ?? 0,
+    error: draftJournals.error
+  };
+}
+
+export async function setAccountingPeriodCloseState(
+  client: SupabaseClient<Database>,
+  args: {
+    companyId: string;
+    periodId: string;
+    action: "lock" | "unlock" | "close" | "reopen";
+    userId: string;
+  }
+) {
+  const { companyId, periodId, action, userId } = args;
+  const now = new Date().toISOString();
+
+  if (action === "close") {
+    const checklist = await getAccountingPeriodCloseChecklist(
+      client,
+      companyId,
+      periodId
+    );
+    if (checklist.error) return { data: null, error: checklist.error };
+    if (checklist.draftJournals > 0) {
+      return {
+        data: null,
+        error: {
+          message: `There are ${checklist.draftJournals} draft journal entries in this period. Post or delete them before closing.`
+        }
+      };
+    }
+  }
+
+  let query = client
+    .from("accountingPeriod")
+    .update({
+      ...(action === "lock"
+        ? { lockedAt: now, lockedBy: userId, updatedBy: userId }
+        : action === "unlock"
+          ? { lockedAt: null, lockedBy: null, updatedBy: userId }
+          : action === "close"
+            ? {
+                closedAt: now,
+                closedBy: userId,
+                updatedBy: userId
+              }
+            : {
+                lockedAt: null,
+                lockedBy: null,
+                closedAt: null,
+                closedBy: null,
+                updatedBy: userId
+              }),
+      updatedAt: now
+    })
+    .eq("id", periodId)
+    .eq("companyId", companyId);
+
+  if (action === "lock") {
+    query = query.is("lockedAt", null).is("closedAt", null);
+  } else if (action === "unlock") {
+    query = query.not("lockedAt", "is", null).is("closedAt", null);
+  } else if (action === "close") {
+    query = query.not("lockedAt", "is", null).is("closedAt", null);
+  } else {
+    query = query.not("closedAt", "is", null);
+  }
+
+  const result = await query.select("id").maybeSingle();
+  if (result.error) return result;
+  if (!result.data) {
+    return {
+      data: null,
+      error: {
+        message:
+          action === "close"
+            ? "The period must be locked before it can be closed."
+            : "The period is not in a state that allows this action."
+      }
+    };
+  }
+  return result;
+}
+
+export async function getAccountingCutoverDate(
+  client: SupabaseClient<Database>,
+  companyId: string
+) {
+  return client
+    .from("companySettings")
+    .select("accountingCutoverDate")
+    .eq("id", companyId)
+    .single();
+}
+
+export async function updateAccountingCutoverDate(
+  client: SupabaseClient<Database>,
+  args: {
+    companyId: string;
+    cutoverDate: string | null;
+  }
+) {
+  return client
+    .from("companySettings")
+    .update({
+      accountingCutoverDate: args.cutoverDate
+    })
+    .eq("id", args.companyId)
+    .select("accountingCutoverDate")
+    .single();
+}
+
+export async function getJobRevenueProfiles(
+  client: SupabaseClient<Database>,
+  companyId: string
+) {
+  return client
+    .from("jobRevenueProfile")
+    .select("*")
+    .eq("companyId", companyId);
+}
+
+export async function getJobsForRevenueRecognition(
+  client: SupabaseClient<Database>,
+  companyId: string
+) {
+  return client
+    .from("jobs")
+    .select(
+      "id, jobId, status, itemReadableIdWithRevision, salesOrderReadableId, quantity, dueDate"
+    )
+    .eq("companyId", companyId)
+    .order("createdAt", { ascending: false })
+    .limit(100);
+}
+
+export async function upsertJobRevenueProfile(
+  client: SupabaseClient<Database>,
+  args: {
+    companyId: string;
+    jobId: string;
+    method: Database["public"]["Enums"]["revenueRecognitionMethod"];
+    userId: string;
+  }
+) {
+  const existing = await client
+    .from("jobRevenueProfile")
+    .select("id, method, lockedAt")
+    .eq("companyId", args.companyId)
+    .eq("jobId", args.jobId)
+    .maybeSingle();
+
+  if (existing.error) return existing;
+
+  if (existing.data) {
+    if (existing.data.lockedAt && existing.data.method !== args.method) {
+      return {
+        data: null,
+        error: {
+          message:
+            "Revenue recognition method is locked. Submit an approved method change instead."
+        }
+      };
+    }
+
+    return client
+      .from("jobRevenueProfile")
+      .update({
+        method: args.method,
+        updatedBy: args.userId,
+        updatedAt: new Date().toISOString()
+      })
+      .eq("id", existing.data.id)
+      .eq("companyId", args.companyId)
+      .select("id")
+      .single();
+  }
+
+  return client
+    .from("jobRevenueProfile")
+    .insert({
+      companyId: args.companyId,
+      jobId: args.jobId,
+      method: args.method,
+      createdBy: args.userId
+    })
+    .select("id")
+    .single();
+}
+
+export async function lockJobRevenueProfile(
+  client: SupabaseClient<Database>,
+  args: {
+    companyId: string;
+    jobId: string;
+    userId: string;
+  }
+) {
+  return client
+    .from("jobRevenueProfile")
+    .update({
+      lockedAt: new Date().toISOString(),
+      lockedBy: args.userId,
+      updatedBy: args.userId,
+      updatedAt: new Date().toISOString()
+    })
+    .eq("companyId", args.companyId)
+    .eq("jobId", args.jobId)
+    .is("lockedAt", null)
+    .select("id")
+    .maybeSingle();
+}
+
+export async function getLatestPostedRevenueRecognition(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  jobId: string,
+  beforeDate: string
+) {
+  return client
+    .from("revenueRecognition")
+    .select("*")
+    .eq("companyId", companyId)
+    .eq("jobId", jobId)
+    .eq("status", "Posted")
+    .lt("recognitionDate", beforeDate)
+    .order("recognitionDate", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+}
+
+export async function getRevenueRecognitionRuns(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  limit = 50
+) {
+  return client
+    .from("revenueRecognition")
+    .select("*")
+    .eq("companyId", companyId)
+    .order("createdAt", { ascending: false })
+    .limit(limit);
+}
+
+export async function getRevenueRecognitionRun(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  jobId: string,
+  accountingPeriodId: string
+) {
+  return client
+    .from("revenueRecognition")
+    .select("*")
+    .eq("companyId", companyId)
+    .eq("jobId", jobId)
+    .eq("accountingPeriodId", accountingPeriodId)
+    .maybeSingle();
+}
+
+export async function upsertRevenueRecognition(
+  client: SupabaseClient<Database>,
+  values: Database["public"]["Tables"]["revenueRecognition"]["Insert"]
+) {
+  const existing = await getRevenueRecognitionRun(
+    client,
+    values.companyId,
+    values.jobId,
+    values.accountingPeriodId
+  );
+
+  if (existing.error) return existing;
+
+  if (existing.data) {
+    const { createdBy: _createdBy, ...updates } = values;
+    return client
+      .from("revenueRecognition")
+      .update(updates)
+      .eq("id", existing.data.id)
+      .eq("companyId", values.companyId)
+      .select("id")
+      .single();
+  }
+
+  return client.from("revenueRecognition").insert(values).select("id").single();
+}
+
+export async function createOpeningBalanceJournal(
+  client: SupabaseClient<Database>,
+  args: {
+    companyId: string;
+    userId: string;
+    cutoverDate: string;
+  }
+) {
+  const period = await getOrCreateAccountingPeriod(
+    client,
+    args.companyId,
+    args.cutoverDate,
+    { allowLocked: true }
+  );
+  if (period.error || !period.data) {
+    return {
+      data: null,
+      error: period.error ?? { message: "Failed to create accounting period" }
+    };
+  }
+
+  const sequence = await client.rpc("get_next_sequence", {
+    sequence_name: "journalEntry",
+    company_id: args.companyId
+  });
+  if (sequence.error || !sequence.data) {
+    return {
+      data: null,
+      error: sequence.error ?? {
+        message: "Failed to generate journal sequence"
+      }
+    };
+  }
+
+  return client
+    .from("journal")
+    .insert({
+      journalEntryId: sequence.data,
+      accountingPeriodId: period.data,
+      companyId: args.companyId,
+      description: "Opening Balance",
+      postingDate: args.cutoverDate,
+      sourceType: "Opening Balance",
+      status: "Draft",
+      createdBy: args.userId
+    })
+    .select("id")
+    .single();
 }
 
 export async function getDefaultAccounts(

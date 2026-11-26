@@ -10,7 +10,7 @@ import type {
 import type { z } from "zod";
 import { getEmployeeJob } from "~/modules/people";
 import type { GenericQueryFilters } from "~/utils/query";
-import { setGenericQueryFilters } from "~/utils/query";
+import { getGenericQueryFilters, setGenericQueryFilters } from "~/utils/query";
 import { sanitize } from "~/utils/supabase";
 import { getCurrencyByCode } from "../accounting/accounting.service";
 import type { PurchaseInvoice } from "../invoicing/types";
@@ -304,6 +304,14 @@ export async function finalizeSupplierQuote(
   return { data: null, error: null };
 }
 
+function getParentJobId(customFields: unknown): string | null {
+  if (!customFields || typeof customFields !== "object") return null;
+  const explodedFrom = (customFields as Record<string, unknown>).explodedFrom;
+  if (!explodedFrom || typeof explodedFrom !== "object") return null;
+  const parentJobId = (explodedFrom as Record<string, unknown>).parentJobId;
+  return typeof parentJobId === "string" ? parentJobId : null;
+}
+
 export async function getPurchaseOrders(
   client: SupabaseClient<Database>,
   companyId: string,
@@ -329,10 +337,199 @@ export async function getPurchaseOrders(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "purchaseOrderId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
 
-  return query;
+  const result = await query;
+  if (result.error || !result.data?.length) return result;
+
+  // Identify POs that were sourced by MRP: their lines carry mrpAllocation rows.
+  const db = client as any;
+  const poIds = result.data.map((row) => row.id).filter(Boolean) as string[];
+  const { data: lines } = await db
+    .from("purchaseOrderLine")
+    .select("id, purchaseOrderId")
+    .in("purchaseOrderId", poIds);
+
+  const lineToPo = new Map<string, string>();
+  for (const line of lines ?? []) {
+    if (line.id && line.purchaseOrderId) {
+      lineToPo.set(line.id, line.purchaseOrderId);
+    }
+  }
+  const lineIds = [...lineToPo.keys()];
+  const mrpPoIds = new Set<string>();
+  const mrpParentsByPo = new Map<string, Map<string, string>>();
+  const mrpSalesOrdersByPo = new Map<string, Map<string, string>>();
+
+  if (lineIds.length > 0) {
+    // PostgREST rejects very long `in.(...)` URLs. Batch line ids so a
+    // purchase-order list with many lines still resolves its MRP parents.
+    const allocations: Array<{
+      sourceId: string | null;
+      jobId: string | null;
+      createdAt: string | null;
+    }> = [];
+    for (let index = 0; index < lineIds.length; index += 50) {
+      const { data } = await db
+        .from("mrpAllocation")
+        .select("sourceId, jobId, createdAt")
+        .eq("sourceType", "Purchase Order")
+        .in("sourceId", lineIds.slice(index, index + 50));
+      if (data) allocations.push(...data);
+    }
+
+    const poCreatedAt = new Map(
+      result.data.map((row) => [row.id, row.createdAt])
+    );
+    const jobIds = [
+      ...new Set(
+        allocations
+          .map((allocation) => allocation.jobId)
+          .filter((id): id is string => Boolean(id))
+      )
+    ];
+
+    // Resolve the job tree, not just the immediate MRP allocation. A PO may be
+    // raised from J000006, but J000006 can be a child of J000005 which carries
+    // the sales order. Walk parentJobId until a job with a salesOrderId is
+    // found so the order list can show the true source sales order.
+    const jobById = new Map<
+      string,
+      {
+        id: string;
+        jobId: string | null;
+        salesOrderId: string | null;
+        parentJobId: string | null;
+      }
+    >();
+    const fetchedJobIds = new Set<string>();
+    let pendingJobIds = [...jobIds];
+
+    while (pendingJobIds.length > 0) {
+      const batch = pendingJobIds
+        .filter((id) => !fetchedJobIds.has(id))
+        .slice(0, 50);
+      if (batch.length === 0) break;
+
+      const { data: jobs } = await db
+        .from("job")
+        .select("id, jobId, salesOrderId, customFields")
+        .in("id", batch);
+
+      const nextIds: string[] = [];
+      for (const job of jobs ?? []) {
+        fetchedJobIds.add(job.id);
+        const parentJobId = getParentJobId(job.customFields);
+        jobById.set(job.id, {
+          id: job.id,
+          jobId: job.jobId ?? null,
+          salesOrderId: job.salesOrderId ?? null,
+          parentJobId
+        });
+        if (parentJobId && !fetchedJobIds.has(parentJobId)) {
+          nextIds.push(parentJobId);
+        }
+      }
+
+      pendingJobIds = [...new Set(nextIds)].filter(
+        (id) => !fetchedJobIds.has(id)
+      );
+    }
+
+    const rootSalesOrderByJob = new Map<string, string>();
+    const resolveRootSalesOrder = (startJobId: string): string | null => {
+      const cached = rootSalesOrderByJob.get(startJobId);
+      if (cached) return cached;
+
+      const visited = new Set<string>();
+      let currentJobId: string | null = startJobId;
+      while (currentJobId && !visited.has(currentJobId)) {
+        visited.add(currentJobId);
+        const job = jobById.get(currentJobId);
+        if (!job) return null;
+        if (job.salesOrderId) {
+          rootSalesOrderByJob.set(startJobId, job.salesOrderId);
+          return job.salesOrderId;
+        }
+        currentJobId = job.parentJobId;
+      }
+      return null;
+    };
+
+    const rootSalesOrderIds = [
+      ...new Set(
+        jobIds
+          .map((jobId) => resolveRootSalesOrder(jobId))
+          .filter((id): id is string => Boolean(id))
+      )
+    ];
+    const salesOrderReadableById = new Map<string, string>();
+    if (rootSalesOrderIds.length > 0) {
+      const { data: salesOrders } = await db
+        .from("salesOrder")
+        .select("id, salesOrderId")
+        .in("id", rootSalesOrderIds);
+      for (const salesOrder of salesOrders ?? []) {
+        if (salesOrder.salesOrderId) {
+          salesOrderReadableById.set(salesOrder.id, salesOrder.salesOrderId);
+        }
+      }
+    }
+
+    for (const allocation of allocations) {
+      if (!allocation.sourceId || !allocation.jobId) continue;
+      const poId = lineToPo.get(allocation.sourceId);
+      if (!poId) continue;
+
+      const job = jobById.get(allocation.jobId);
+      if (job?.jobId) {
+        const parents = mrpParentsByPo.get(poId) ?? new Map<string, string>();
+        parents.set(allocation.jobId, job.jobId);
+        mrpParentsByPo.set(poId, parents);
+      }
+
+      const rootSalesOrderId = resolveRootSalesOrder(allocation.jobId);
+      const rootSalesOrderReadableId = rootSalesOrderId
+        ? salesOrderReadableById.get(rootSalesOrderId)
+        : null;
+      if (rootSalesOrderId && rootSalesOrderReadableId) {
+        const salesOrders =
+          mrpSalesOrdersByPo.get(poId) ?? new Map<string, string>();
+        salesOrders.set(rootSalesOrderId, rootSalesOrderReadableId);
+        mrpSalesOrdersByPo.set(poId, salesOrders);
+      }
+
+      // MRP creates the PO and its allocations together. A manual PO allocated
+      // much later by MRP should still show as manual.
+      const created = poCreatedAt.get(poId);
+      if (
+        created &&
+        allocation.createdAt &&
+        Math.abs(
+          new Date(allocation.createdAt).getTime() - new Date(created).getTime()
+        ) <
+          5 * 60 * 1000
+      ) {
+        mrpPoIds.add(poId);
+      }
+    }
+  }
+
+  return {
+    ...result,
+    data: result.data.map((row) => ({
+      ...row,
+      mrpSourced: mrpPoIds.has(row.id as string),
+      mrpParentJobs: [
+        ...(mrpParentsByPo.get(row.id as string) ?? new Map<string, string>())
+      ].map(([id, readableId]) => ({ id, readableId })),
+      mrpSalesOrders: [
+        ...(mrpSalesOrdersByPo.get(row.id as string) ??
+          new Map<string, string>())
+      ].map(([id, readableId]) => ({ id, readableId }))
+    }))
+  } as any;
 }
 
 export async function getPurchaseOrderDelivery(
@@ -475,6 +672,468 @@ export async function getPurchasingPlanning(
   ]);
 
   return query;
+}
+
+type PlanningRequirementRow = {
+  id: string;
+  quantityToOrder: number | string | null;
+  unitOfMeasureCode: string | null;
+  conversionFactor: number | string | null;
+  purchasingBlocked: boolean | null;
+};
+
+export async function generatePurchaseRequirements(
+  client: SupabaseClient<Database>,
+  args: {
+    companyId: string;
+    locationId: string;
+    userId: string;
+    periods: string[];
+  }
+) {
+  const planning = await getPurchasingPlanning(
+    client,
+    args.locationId,
+    args.companyId,
+    args.periods,
+    {
+      ...getGenericQueryFilters(new URLSearchParams("limit=1000")),
+      search: null
+    }
+  );
+
+  if (planning.error) return planning;
+
+  const rows = (planning.data ?? []) as PlanningRequirementRow[];
+  const requiredDate = today(getLocalTimeZone()).toString();
+  let created = 0;
+  let updated = 0;
+
+  for (const row of rows) {
+    const quantity = Number(row.quantityToOrder ?? 0);
+    if (!row.id || quantity <= 0 || row.purchasingBlocked) continue;
+
+    const requirementKey = `MRP:${row.id}:${args.locationId}`;
+    const existing = await client
+      .from("purchaseRequirement")
+      .select("id, quantity, status")
+      .eq("companyId", args.companyId)
+      .eq("requirementKey", requirementKey)
+      .maybeSingle();
+
+    if (existing.error) return existing;
+
+    if (existing.data) {
+      if (
+        existing.data.status === "Closed" ||
+        existing.data.status === "Cancelled"
+      ) {
+        continue;
+      }
+
+      const update = await client
+        .from("purchaseRequirement")
+        .update({
+          quantity: Math.max(Number(existing.data.quantity), quantity),
+          requiredDate,
+          unitOfMeasureCode: row.unitOfMeasureCode,
+          conversionFactor: Number(row.conversionFactor ?? 1),
+          updatedBy: args.userId,
+          updatedAt: new Date().toISOString()
+        })
+        .eq("id", existing.data.id)
+        .eq("companyId", args.companyId);
+
+      if (update.error) return update;
+      updated++;
+      continue;
+    }
+
+    const insert = await client.from("purchaseRequirement").insert({
+      companyId: args.companyId,
+      requirementKey,
+      sourceType: "MRP",
+      itemId: row.id,
+      locationId: args.locationId,
+      requiredDate,
+      quantity,
+      unitOfMeasureCode: row.unitOfMeasureCode,
+      conversionFactor: Number(row.conversionFactor ?? 1),
+      createdBy: args.userId
+    });
+
+    if (insert.error) return insert;
+    created++;
+  }
+
+  return { data: { created, updated }, error: null };
+}
+
+export async function getPurchaseRequirements(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  options: { includeCompleted?: boolean } = {}
+) {
+  let query = client
+    .from("purchaseRequirement")
+    .select("*")
+    .eq("companyId", companyId);
+
+  if (!options.includeCompleted) {
+    query = query.in("status", ["Open", "Partially Ordered"]);
+  }
+
+  const requirements = await query
+    .order("createdAt", { ascending: false })
+    .limit(500);
+
+  if (requirements.error) return requirements;
+  const rows = requirements.data ?? [];
+  if (rows.length === 0) return { data: [], error: null };
+
+  const requirementIds = rows.map((row) => row.id);
+  const batchSize = 50;
+  const batches = <T>(values: T[]) => {
+    const result: T[][] = [];
+    for (let index = 0; index < values.length; index += batchSize) {
+      result.push(values.slice(index, index + batchSize));
+    }
+    return result;
+  };
+
+  const allocationRows: any[] = [];
+  for (const ids of batches(requirementIds)) {
+    const { data, error } = await client
+      .from("purchaseRequirementAllocation")
+      .select("*")
+      .eq("companyId", companyId)
+      .in("requirementId", ids)
+      .eq("status", "Active");
+    if (error) return { data: [], error };
+    allocationRows.push(...(data ?? []));
+  }
+
+  const itemIds = [...new Set(rows.map((row) => row.itemId).filter(Boolean))];
+  const supplierIds = [
+    ...new Set(
+      allocationRows
+        .map((allocation) => allocation.supplierId)
+        .filter((id): id is string => Boolean(id))
+    )
+  ];
+  const purchaseOrderIds = [
+    ...new Set(allocationRows.map((allocation) => allocation.purchaseOrderId))
+  ];
+
+  const itemRows: any[] = [];
+  for (const ids of batches(itemIds)) {
+    const { data, error } = await client
+      .from("item")
+      .select("id, readableIdWithRevision, name, unitOfMeasureCode")
+      .in("id", ids);
+    if (error) return { data: [], error };
+    itemRows.push(...(data ?? []));
+  }
+
+  const supplierRows: any[] = [];
+  for (const ids of batches(supplierIds)) {
+    const { data, error } = await client
+      .from("supplier")
+      .select("id, name")
+      .in("id", ids);
+    if (error) return { data: [], error };
+    supplierRows.push(...(data ?? []));
+  }
+
+  const orderRows: any[] = [];
+  for (const ids of batches(purchaseOrderIds)) {
+    const { data, error } = await client
+      .from("purchaseOrder")
+      .select("id, purchaseOrderId, status")
+      .in("id", ids);
+    if (error) return { data: [], error };
+    orderRows.push(...(data ?? []));
+  }
+
+  // Resolve production and sales-order context for each requirement. The
+  // requirement points at the job that owns the material; the sales order may
+  // be on that job or on one of its parent jobs.
+  const jobIds = [
+    ...new Set(
+      rows.map((row) => row.jobId).filter((id): id is string => Boolean(id))
+    )
+  ];
+  const jobById = new Map<
+    string,
+    {
+      id: string;
+      jobId: string | null;
+      salesOrderId: string | null;
+      parentJobId: string | null;
+    }
+  >();
+  const fetchedJobIds = new Set<string>();
+  let pendingJobIds = [...jobIds];
+
+  while (pendingJobIds.length > 0) {
+    const batch = pendingJobIds
+      .filter((id) => !fetchedJobIds.has(id))
+      .slice(0, 50);
+    if (batch.length === 0) break;
+
+    const { data: jobs, error } = await client
+      .from("job")
+      .select("id, jobId, salesOrderId, customFields")
+      .in("id", batch);
+    if (error) return { data: [], error };
+
+    const nextIds: string[] = [];
+    for (const job of jobs ?? []) {
+      fetchedJobIds.add(job.id);
+      const parentJobId = getParentJobId(job.customFields);
+      jobById.set(job.id, {
+        id: job.id,
+        jobId: job.jobId ?? null,
+        salesOrderId: job.salesOrderId ?? null,
+        parentJobId
+      });
+      if (parentJobId && !fetchedJobIds.has(parentJobId)) {
+        nextIds.push(parentJobId);
+      }
+    }
+    pendingJobIds = [...new Set(nextIds)].filter(
+      (id) => !fetchedJobIds.has(id)
+    );
+  }
+
+  const salesOrderByJob = new Map<string, string>();
+  const resolveSalesOrder = (startJobId: string): string | null => {
+    const cached = salesOrderByJob.get(startJobId);
+    if (cached) return cached;
+
+    const visited = new Set<string>();
+    let currentJobId: string | null = startJobId;
+    while (currentJobId && !visited.has(currentJobId)) {
+      visited.add(currentJobId);
+      const job = jobById.get(currentJobId);
+      if (!job) return null;
+      if (job.salesOrderId) {
+        salesOrderByJob.set(startJobId, job.salesOrderId);
+        return job.salesOrderId;
+      }
+      currentJobId = job.parentJobId;
+    }
+    return null;
+  };
+
+  const directSalesOrderIds = rows
+    .filter(
+      (row) => row.sourceType === "Sales Order" && Boolean(row.sourceDocumentId)
+    )
+    .map((row) => row.sourceDocumentId!);
+  const salesOrderIds = [
+    ...new Set([
+      ...jobIds
+        .map((jobId) => resolveSalesOrder(jobId))
+        .filter((id): id is string => Boolean(id)),
+      ...directSalesOrderIds
+    ])
+  ];
+  const salesOrderReadableById = new Map<string, string>();
+  if (salesOrderIds.length > 0) {
+    const { data: salesOrders, error } = await client
+      .from("salesOrder")
+      .select("id, salesOrderId")
+      .in("id", salesOrderIds);
+    if (error) return { data: [], error };
+    for (const salesOrder of salesOrders ?? []) {
+      if (salesOrder.salesOrderId) {
+        salesOrderReadableById.set(salesOrder.id, salesOrder.salesOrderId);
+      }
+    }
+  }
+
+  const itemById = new Map(itemRows.map((item) => [item.id, item]));
+  const supplierById = new Map(
+    supplierRows.map((supplier) => [supplier.id, supplier])
+  );
+  const orderById = new Map(orderRows.map((order) => [order.id, order]));
+  const allocationsByRequirement = new Map<
+    string,
+    Array<{
+      quantity: number;
+      supplierName: string | null;
+      purchaseOrderId: string;
+      purchaseOrderLineId: string;
+      purchaseOrderReadableId: string | null;
+      purchaseOrderStatus: string | null;
+    }>
+  >();
+
+  for (const allocation of allocationRows) {
+    const list = allocationsByRequirement.get(allocation.requirementId) ?? [];
+    list.push({
+      quantity: Number(allocation.quantity),
+      supplierName: allocation.supplierId
+        ? (supplierById.get(allocation.supplierId)?.name ?? null)
+        : null,
+      purchaseOrderId: allocation.purchaseOrderId,
+      purchaseOrderLineId: allocation.purchaseOrderLineId,
+      purchaseOrderReadableId:
+        orderById.get(allocation.purchaseOrderId)?.purchaseOrderId ?? null,
+      purchaseOrderStatus:
+        orderById.get(allocation.purchaseOrderId)?.status ?? null
+    });
+    allocationsByRequirement.set(allocation.requirementId, list);
+  }
+
+  return {
+    data: rows.map((row) => {
+      const allocationsForRow = allocationsByRequirement.get(row.id) ?? [];
+      const allocatedQuantity = allocationsForRow.reduce(
+        (sum, allocation) => sum + allocation.quantity,
+        0
+      );
+      return {
+        ...row,
+        itemReadableId:
+          itemById.get(row.itemId)?.readableIdWithRevision ?? null,
+        itemName: itemById.get(row.itemId)?.name ?? null,
+        itemUnitOfMeasureCode:
+          itemById.get(row.itemId)?.unitOfMeasureCode ?? null,
+        jobReadableId: row.jobId
+          ? (jobById.get(row.jobId)?.jobId ?? null)
+          : null,
+        salesOrderId:
+          row.sourceType === "Sales Order"
+            ? (row.sourceDocumentId ?? null)
+            : row.jobId
+              ? resolveSalesOrder(row.jobId)
+              : null,
+        salesOrderReadableId:
+          row.sourceType === "Sales Order"
+            ? row.sourceDocumentId
+              ? (salesOrderReadableById.get(row.sourceDocumentId) ?? null)
+              : null
+            : row.jobId
+              ? (() => {
+                  const salesOrderId = resolveSalesOrder(row.jobId!);
+                  return salesOrderId
+                    ? (salesOrderReadableById.get(salesOrderId) ?? null)
+                    : null;
+                })()
+              : null,
+        allocatedQuantity,
+        openQuantity: Math.max(Number(row.quantity) - allocatedQuantity, 0),
+        allocations: allocationsForRow
+      };
+    }),
+    error: null
+  };
+}
+
+export async function createPurchaseOrderFromRequirements(
+  client: SupabaseClient<Database>,
+  args: {
+    companyId: string;
+    userId: string;
+    supplierId: string;
+    locationId: string;
+    lines: Array<{ requirementId: string; quantity: number }>;
+  }
+) {
+  return client.rpc("create_purchase_order_from_requirements", {
+    p_company_id: args.companyId,
+    p_user_id: args.userId,
+    p_supplier_id: args.supplierId,
+    p_location_id: args.locationId,
+    p_lines: args.lines
+  });
+}
+
+export async function getPurchaseRequirementsForSalesOrder(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  salesOrderId: string
+) {
+  return client
+    .from("purchaseRequirement")
+    .select("id, requirementId, status, sourceLineId, quantity")
+    .eq("companyId", companyId)
+    .eq("sourceType", "Sales Order")
+    .eq("sourceDocumentId", salesOrderId);
+}
+
+export async function getPurchaseRequirementForSalesOrderLine(
+  client: SupabaseClient<Database>,
+  companyId: string,
+  salesOrderLineId: string
+) {
+  return client
+    .from("purchaseRequirement")
+    .select("id, requirementId, status, quantity")
+    .eq("companyId", companyId)
+    .eq("sourceType", "Sales Order")
+    .eq("sourceLineId", salesOrderLineId)
+    .maybeSingle();
+}
+
+export async function createPurchaseRequirementFromSalesOrderLine(
+  client: SupabaseClient<Database>,
+  args: {
+    companyId: string;
+    userId: string;
+    salesOrderId: string;
+    salesOrderLineId: string;
+    itemId: string;
+    locationId: string;
+    quantity: number;
+    unitOfMeasureCode: string | null;
+    requiredDate: string | null;
+  }
+) {
+  const requirementKey = `SO:${args.salesOrderId}:${args.salesOrderLineId}`;
+  const existing = await getPurchaseRequirementForSalesOrderLine(
+    client,
+    args.companyId,
+    args.salesOrderLineId
+  );
+  if (existing.error) return { ...existing, existed: false };
+  if (existing.data) return { ...existing, existed: true };
+
+  const inserted = await client
+    .from("purchaseRequirement")
+    .insert({
+      companyId: args.companyId,
+      requirementKey,
+      sourceType: "Sales Order",
+      sourceDocumentId: args.salesOrderId,
+      sourceLineId: args.salesOrderLineId,
+      itemId: args.itemId,
+      locationId: args.locationId,
+      requiredDate: args.requiredDate,
+      quantity: args.quantity,
+      unitOfMeasureCode: args.unitOfMeasureCode,
+      createdBy: args.userId
+    })
+    .select("id, requirementId, status, quantity")
+    .single();
+
+  if (inserted.error) {
+    // The unique key makes concurrent clicks idempotent. If another request
+    // won the race, return the existing requirement instead of an error.
+    if (inserted.error.code === "23505") {
+      const raced = await getPurchaseRequirementForSalesOrderLine(
+        client,
+        args.companyId,
+        args.salesOrderLineId
+      );
+      return { ...raced, existed: Boolean(raced.data) };
+    }
+    return { ...inserted, existed: false };
+  }
+
+  return { ...inserted, existed: false };
 }
 
 export async function getPurchasingTerms(
@@ -712,11 +1371,14 @@ export async function getSupplierPayment(
   client: SupabaseClient<Database>,
   supplierId: string
 ) {
+  // Supplier payment terms are optional configuration. A missing row is a
+  // valid state (e.g. suppliers created before the insert interceptor was
+  // restored), not an error — `.single()` would turn it into PGRST116.
   return client
     .from("supplierPayment")
     .select("*")
     .eq("supplierId", supplierId)
-    .single();
+    .maybeSingle();
 }
 
 export async function getSupplierProcessById(
@@ -802,7 +1464,7 @@ export async function getSupplierQuotes(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "supplierQuoteId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -866,11 +1528,13 @@ export async function getSupplierShipping(
   client: SupabaseClient<Database>,
   supplierId: string
 ) {
+  // See getSupplierPayment: suppliers may legitimately have no shipping
+  // configuration row, so "no row" must stay distinct from a query error.
   return client
     .from("supplierShipping")
     .select("*")
     .eq("supplierId", supplierId)
-    .single();
+    .maybeSingle();
 }
 
 export async function getSuppliers(
@@ -1379,7 +2043,10 @@ export async function updateSupplierTax(
 export async function insertPurchaseOrder(
   client: SupabaseClient<Database>,
   input: {
-    supplierId: string;
+    // A purchase order may be raised before the supplier is known (buying
+    // suggestions from jobs and planning); the supplier is filled in later
+    // inside the order.
+    supplierId?: string | null;
     companyId: string;
     companyGroupId: string;
     createdBy: string;
@@ -1423,30 +2090,51 @@ export async function insertPurchaseOrder(
     purchaseOrderId = seq.data;
   }
 
-  const [supplierInteraction, supplierPayment, supplierShipping, purchaser] =
-    await Promise.all([
-      insertSupplierInteraction(client, input.companyId, input.supplierId),
-      getSupplierPayment(client, input.supplierId),
-      getSupplierShipping(client, input.supplierId),
-      getEmployeeJob(client, input.createdBy, input.companyId)
-    ]);
+  const supplierId = input.supplierId ?? null;
 
-  if (supplierInteraction.error)
-    return { data: null, error: supplierInteraction.error };
+  // Supplier interaction, payment and shipping terms only exist once a supplier
+  // is chosen. Without one the order keeps them null so the buyer can assign the
+  // supplier afterwards.
+  const supplierInteraction = supplierId
+    ? insertSupplierInteraction(client, input.companyId, supplierId)
+    : Promise.resolve({ data: null, error: null });
+
+  const [
+    supplierInteractionResult,
+    supplierPayment,
+    supplierShipping,
+    purchaser
+  ] = await Promise.all([
+    supplierInteraction,
+    supplierId
+      ? getSupplierPayment(client, supplierId)
+      : Promise.resolve({ data: null, error: null }),
+    supplierId
+      ? getSupplierShipping(client, supplierId)
+      : Promise.resolve({ data: null, error: null }),
+    getEmployeeJob(client, input.createdBy, input.companyId)
+  ]);
+
+  if (supplierInteractionResult.error)
+    return { data: null, error: supplierInteractionResult.error };
   if (supplierPayment.error)
     return { data: null, error: supplierPayment.error };
   if (supplierShipping.error)
     return { data: null, error: supplierShipping.error };
 
-  const {
-    paymentTermId,
-    invoiceSupplierId,
-    invoiceSupplierContactId,
-    invoiceSupplierLocationId
-  } = supplierPayment.data;
+  // Payment/shipping terms are optional: the purchase order keeps them null
+  // when the supplier has no configuration row yet.
+  const paymentTermId = supplierPayment.data?.paymentTermId ?? null;
+  const invoiceSupplierId = supplierPayment.data?.invoiceSupplierId ?? null;
+  const invoiceSupplierContactId =
+    supplierPayment.data?.invoiceSupplierContactId ?? null;
+  const invoiceSupplierLocationId =
+    supplierPayment.data?.invoiceSupplierLocationId ?? null;
 
-  const { shippingMethodId, shippingTermId, incoterm, incotermLocation } =
-    supplierShipping.data;
+  const shippingMethodId = supplierShipping.data?.shippingMethodId ?? null;
+  const shippingTermId = supplierShipping.data?.shippingTermId ?? null;
+  const incoterm = supplierShipping.data?.incoterm ?? null;
+  const incotermLocation = supplierShipping.data?.incotermLocation ?? null;
 
   let exchangeRate = 1;
   let exchangeRateUpdatedAt = new Date().toISOString();
@@ -1469,10 +2157,10 @@ export async function insertPurchaseOrder(
     .insert({
       purchaseOrderId,
       purchaseOrderType: input.purchaseOrderType,
-      supplierId: input.supplierId,
-      supplierContactId: input.supplierContactId,
-      supplierLocationId: input.supplierLocationId,
-      supplierInteractionId: supplierInteraction.data?.id,
+      supplierId,
+      supplierContactId: input.supplierContactId ?? null,
+      supplierLocationId: input.supplierLocationId ?? null,
+      supplierInteractionId: supplierInteractionResult.data?.id ?? null,
       status: input.status ?? "Draft",
       orderDate: input.orderDate ?? new Date().toISOString().split("T")[0],
       currencyCode: input.currencyCode,
@@ -1507,7 +2195,7 @@ export async function insertPurchaseOrder(
     client.from("purchaseOrderPayment").insert({
       id: orderId,
       paymentTermId,
-      invoiceSupplierId: invoiceSupplierId ?? input.supplierId,
+      invoiceSupplierId: invoiceSupplierId ?? supplierId,
       invoiceSupplierContactId,
       invoiceSupplierLocationId,
       companyId: input.companyId
@@ -1624,15 +2312,17 @@ export async function upsertPurchaseOrder(
   if (supplierPayment.error) return supplierPayment;
   if (supplierShipping.error) return supplierShipping;
 
-  const {
-    paymentTermId,
-    invoiceSupplierId,
-    invoiceSupplierContactId,
-    invoiceSupplierLocationId
-  } = supplierPayment.data;
+  const paymentTermId = supplierPayment.data?.paymentTermId ?? null;
+  const invoiceSupplierId = supplierPayment.data?.invoiceSupplierId ?? null;
+  const invoiceSupplierContactId =
+    supplierPayment.data?.invoiceSupplierContactId ?? null;
+  const invoiceSupplierLocationId =
+    supplierPayment.data?.invoiceSupplierLocationId ?? null;
 
-  const { shippingMethodId, shippingTermId, incoterm, incotermLocation } =
-    supplierShipping.data;
+  const shippingMethodId = supplierShipping.data?.shippingMethodId ?? null;
+  const shippingTermId = supplierShipping.data?.shippingTermId ?? null;
+  const incoterm = supplierShipping.data?.incoterm ?? null;
+  const incotermLocation = supplierShipping.data?.incotermLocation ?? null;
 
   if (purchaseOrder.currencyCode) {
     const currency = await getCurrencyByCode(
@@ -2413,7 +3103,7 @@ export async function getPurchasingRFQs(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "rfqId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }

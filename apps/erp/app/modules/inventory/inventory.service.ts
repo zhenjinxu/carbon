@@ -368,7 +368,7 @@ export async function getStockTransfers(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "stockTransferId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -432,7 +432,7 @@ export async function getReceipts(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "receiptId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -1083,7 +1083,7 @@ export async function getShipments(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "shipmentId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -1429,7 +1429,7 @@ export async function getWarehouseTransfers(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "transferId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -2478,7 +2478,7 @@ export async function getPickingLists(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "pickingListId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }

@@ -4,6 +4,7 @@ import {
   annotateWholeBomWorkbook,
   buildWholeBomFailures,
   expectedWholeBomDrawingRows,
+  getKaimidiExpandableEdgeRows,
   matchWholeBomDrawingFileNames,
   parseKaimidiBomWorkbook,
   parsePartsWorkbook,
@@ -178,6 +179,77 @@ describe("parseKaimidiBomWorkbook", () => {
     );
   });
 
+  it("treats rows with children as make assemblies even when marked purchased", () => {
+    const plan = parseKaimidiBomWorkbook(
+      workbookBuffer([
+        [
+          "序号",
+          "级号",
+          "Code",
+          "Ver",
+          "KMACODE",
+          "名称",
+          "Matl",
+          "本级数",
+          "总数",
+          "WT",
+          "Category-process"
+        ],
+        [
+          1,
+          "2",
+          "1-0401-52000",
+          "Ver01",
+          "4457-0303-0001",
+          "阀组",
+          "Assembly",
+          1,
+          1,
+          "8.39",
+          "外购Purch"
+        ],
+        [
+          2,
+          "2.1",
+          "1-0401-52100",
+          "Ver01",
+          "4457-0350-0001",
+          "支架",
+          "Welding",
+          1,
+          1,
+          "4.55",
+          "外购Purch"
+        ],
+        [
+          3,
+          "2.1.1",
+          "1-0401-52101",
+          "Ver01",
+          "4457-0350-0101",
+          "支撑板",
+          "1.4301(304)",
+          1,
+          1,
+          "4.08",
+          "外购Purch"
+        ]
+      ])
+    );
+
+    expect(
+      plan.items.map((item) => [
+        item.code,
+        item.replenishmentSystem,
+        item.methodType
+      ])
+    ).toEqual([
+      ["1-0401-52000", "Make", "Make to Order"],
+      ["1-0401-52100", "Make", "Make to Order"],
+      ["1-0401-52101", "Buy", "Purchase to Order"]
+    ]);
+  });
+
   it("supports Kaimidi workbooks with multiple top-level BOM sections", () => {
     const plan = parseKaimidiBomWorkbook(
       workbookBuffer([
@@ -278,6 +350,287 @@ describe("parseKaimidiBomWorkbook", () => {
       ["ROOT-B", "CHILD-B", 4]
     ]);
   });
+  it("parses the new 图号/属性 template and classifies rows for MRP", () => {
+    const plan = parseKaimidiBomWorkbook(
+      workbookBuffer([
+        [
+          "序号",
+          "级号",
+          "图号",
+          "库存数量",
+          "属性",
+          "Ver",
+          "KMACODE",
+          "名称",
+          "Matl",
+          "本级数",
+          "总数",
+          "WT",
+          "Category",
+          "MatTyp",
+          "MatSpe"
+        ],
+        [
+          1,
+          "1",
+          "ROOT",
+          2,
+          "装配",
+          "Ver01",
+          "K-ROOT",
+          "整机",
+          "Assembly",
+          1,
+          1,
+          10,
+          "自制Made",
+          "",
+          ""
+        ],
+        [
+          2,
+          "1.1",
+          "ASM-MAKE",
+          2,
+          "自制",
+          "Ver01",
+          "K-MAKE",
+          "自制件",
+          "Assembly",
+          1,
+          1,
+          2,
+          "自制Made",
+          "",
+          ""
+        ],
+        [
+          3,
+          "1.1.1",
+          "LEAF-BUY",
+          5,
+          "标准",
+          "Ver01",
+          "K-STD",
+          "标准件",
+          "A2-70",
+          4,
+          4,
+          0.1,
+          "标准Stand",
+          "",
+          ""
+        ],
+        [
+          4,
+          "1.2",
+          "SUB-ASM",
+          2,
+          "装配",
+          "Ver01",
+          "K-SUB",
+          "子装配",
+          "Assembly",
+          1,
+          1,
+          3,
+          "自制Made",
+          "",
+          ""
+        ],
+        [
+          5,
+          "1.2.1",
+          "LEAF-OUT",
+          2,
+          "外协",
+          "Ver01",
+          "K-OUT",
+          "外协件",
+          "Assembly",
+          1,
+          1,
+          5,
+          "自制Made",
+          "",
+          ""
+        ],
+        [
+          6,
+          "1.2.1.1",
+          "OUT-CHILD",
+          2,
+          "0",
+          "Ver01",
+          "K-OUT-1",
+          "外协子件",
+          "1.4301(304)",
+          1,
+          1,
+          1,
+          "标准Stand",
+          "板B",
+          "T2"
+        ],
+        [
+          7,
+          "1.2.1.1.1",
+          "OUT-DEEP",
+          2,
+          "无需采买",
+          "Ver01",
+          "K-OUT-2",
+          "外协孙件",
+          "1.4301(304)",
+          1,
+          1,
+          1,
+          "自制Made",
+          "板B",
+          "T2"
+        ],
+        [
+          8,
+          "1.2.2",
+          "NO-BUY",
+          2,
+          "无需采买",
+          "Ver01",
+          "K-NOBUY",
+          "无需采买",
+          "NBR",
+          2,
+          2,
+          0.1,
+          "标准Stand",
+          "",
+          ""
+        ],
+        [
+          9,
+          "1.3",
+          "UNKNOWN-MAKE",
+          2,
+          "",
+          "Ver01",
+          "K-UNK-M",
+          "未知自制",
+          "Assembly",
+          1,
+          1,
+          2,
+          "自制Made",
+          "",
+          ""
+        ],
+        [
+          10,
+          "1.4",
+          "UNKNOWN-BUY",
+          2,
+          "！",
+          "Ver01",
+          "K-UNK-B",
+          "未知采购",
+          "A2",
+          3,
+          3,
+          0.1,
+          "标准Stand",
+          "",
+          ""
+        ]
+      ])
+    );
+
+    const byCode = new Map(plan.items.map((item) => [item.code, item]));
+    expect(plan.rootCode).toBe("ROOT");
+    expect(plan.rootCodes).toEqual(["ROOT"]);
+    expect(plan.edges.length).toBe(9);
+    expect(plan.items.length).toBe(10);
+
+    // 装配/自制 -> production
+    expect(byCode.get("ROOT")?.methodType).toBe("Make to Order");
+    expect(byCode.get("ASM-MAKE")?.methodType).toBe("Make to Order");
+    expect(byCode.get("SUB-ASM")?.methodType).toBe("Make to Order");
+
+    // 外协 with sub-parts must stay purchased; its descendants are no-purchase
+    expect(byCode.get("LEAF-OUT")?.methodType).toBe("Purchase to Order");
+    expect(byCode.get("LEAF-OUT")?.replenishmentSystem).toBe("Buy");
+    expect(byCode.get("OUT-CHILD")?.mrpAttribute).toBe("无需采买");
+    expect(byCode.get("OUT-CHILD")?.methodType).toBe("Purchase to Order");
+    expect(byCode.get("OUT-DEEP")?.mrpAttribute).toBe("无需采买");
+    expect(byCode.get("NO-BUY")?.methodType).toBe("Purchase to Order");
+
+    // 标准 -> purchase
+    expect(byCode.get("LEAF-BUY")?.methodType).toBe("Purchase to Order");
+
+    // unknown/blank 属性 fall back to Category
+    expect(byCode.get("UNKNOWN-MAKE")?.methodType).toBe("Make to Order");
+    expect(byCode.get("UNKNOWN-BUY")?.methodType).toBe("Purchase to Order");
+
+    // 库存数量 and new metadata are retained
+    expect(byCode.get("ROOT")?.stockQuantity).toBe(2);
+    expect(byCode.get("OUT-CHILD")?.attributes.MatTyp).toBe("板B");
+    expect(byCode.get("OUT-CHILD")?.attributes.MatSpe).toBe("T2");
+  });
+
+  it("keeps the old Code/Category-process template working", () => {
+    const plan = parseKaimidiBomWorkbook(
+      workbookBuffer([
+        [
+          "序号",
+          "级号",
+          "Code",
+          "Ver",
+          "KMACODE",
+          "名称",
+          "Matl",
+          "本级数",
+          "总数",
+          "WT",
+          "Category-process"
+        ],
+        [
+          1,
+          "1",
+          "OLD-ROOT",
+          "Ver01",
+          "K-OLD",
+          "旧整机",
+          "Assembly",
+          1,
+          1,
+          10,
+          "外购Purch"
+        ],
+        [
+          2,
+          "1.1",
+          "OLD-CHILD",
+          "Ver01",
+          "K-OLD-1",
+          "旧子件",
+          "1.4301(304)",
+          2,
+          2,
+          1,
+          "外购Purch"
+        ]
+      ])
+    );
+
+    expect(
+      plan.items.find((item) => item.code === "OLD-ROOT")?.methodType
+    ).toBe("Make to Order");
+    expect(
+      plan.items.find((item) => item.code === "OLD-CHILD")?.methodType
+    ).toBe("Purchase to Order");
+    expect(
+      plan.items.find((item) => item.code === "OLD-ROOT")?.mrpAttribute
+    ).toBeNull();
+  });
+
   it("skips standard rows by Code while keeping imported BOM hierarchy", () => {
     const plan = parseKaimidiBomWorkbook(
       workbookBuffer([
@@ -363,6 +716,92 @@ describe("parseKaimidiBomWorkbook", () => {
     expect(
       plan.edges.map((edge) => [edge.parentCode, edge.childCode, edge.quantity])
     ).toEqual([["ROOT", "KEEP-1", 3]]);
+  });
+});
+
+describe("getKaimidiExpandableEdgeRows", () => {
+  it("keeps every edge in an acyclic multi-level BOM expandable", () => {
+    expect(
+      getKaimidiExpandableEdgeRows([
+        {
+          rowNumber: 2,
+          parentCode: "ROOT",
+          childCode: "ASSEMBLY",
+          quantity: 1,
+          order: 1
+        },
+        {
+          rowNumber: 3,
+          parentCode: "ASSEMBLY",
+          childCode: "PART",
+          quantity: 2,
+          order: 1
+        }
+      ])
+    ).toEqual(new Set([2]));
+  });
+
+  it("allows reused assemblies when they do not form a cycle", () => {
+    expect(
+      getKaimidiExpandableEdgeRows([
+        {
+          rowNumber: 2,
+          parentCode: "ROOT-A",
+          childCode: "SHARED-ASSEMBLY",
+          quantity: 1,
+          order: 1
+        },
+        {
+          rowNumber: 5,
+          parentCode: "ROOT-B",
+          childCode: "SHARED-ASSEMBLY",
+          quantity: 1,
+          order: 1
+        },
+        {
+          rowNumber: 6,
+          parentCode: "SHARED-ASSEMBLY",
+          childCode: "LEAF",
+          quantity: 1,
+          order: 1
+        }
+      ])
+    ).toEqual(new Set([2, 5]));
+  });
+
+  it("rejects only self-references and edges that close a recursive cycle", () => {
+    expect(
+      getKaimidiExpandableEdgeRows([
+        {
+          rowNumber: 2,
+          parentCode: "A",
+          childCode: "B",
+          quantity: 1,
+          order: 1
+        },
+        {
+          rowNumber: 3,
+          parentCode: "B",
+          childCode: "C",
+          quantity: 1,
+          order: 1
+        },
+        {
+          rowNumber: 4,
+          parentCode: "C",
+          childCode: "A",
+          quantity: 1,
+          order: 1
+        },
+        {
+          rowNumber: 5,
+          parentCode: "D",
+          childCode: "D",
+          quantity: 1,
+          order: 1
+        }
+      ])
+    ).toEqual(new Set([2, 3]));
   });
 });
 describe("parseWholeBomWorkbook", () => {

@@ -134,8 +134,10 @@ export async function action({ request }: ActionFunctionArgs) {
             if (order.existingLineId) {
               existingLineUpdates.push({ itemId: item.id, order });
               itemHasUsableOrder = true;
-            } else if (order.supplierId && order.periodId) {
-              const key = `${order.supplierId}::${order.periodId}`;
+            } else if (order.periodId) {
+              // A supplier is optional: orders raised without one are grouped
+              // together and the buyer assigns the supplier inside the order.
+              const key = `${order.supplierId ?? ""}::${order.periodId}`;
               if (!ordersBySupplierPeriod.has(key)) {
                 ordersBySupplierPeriod.set(key, []);
               }
@@ -148,27 +150,34 @@ export async function action({ request }: ActionFunctionArgs) {
           }
           if (!itemHasUsableOrder) {
             errors.push(
-              `Item ${item.id} skipped: no order had both a supplier and a period (check that the item has a preferred supplier)`
+              `Item ${item.id} skipped: no order had a period (allocation period is required)`
             );
           }
         }
 
-        const [suppliers, supplierParts, periods, company] = await Promise.all([
-          client
-            .from("supplier")
-            .select("id, name, taxPercent, currencyCode")
-            .in("id", Array.from(supplierIds)),
-          client
-            .from("supplierPart")
-            .select("*")
-            .in("itemId", Array.from(itemIds)),
-          client.from("period").select("*").in("id", Array.from(periodIds)),
-          client
-            .from("company")
-            .select("id, baseCurrencyCode")
-            .eq("id", companyId)
-            .single()
-        ]);
+        const [suppliers, supplierParts, periods, company, items] =
+          await Promise.all([
+            client
+              .from("supplier")
+              .select("id, name, taxPercent, currencyCode")
+              .in("id", Array.from(supplierIds)),
+            client
+              .from("supplierPart")
+              .select("*")
+              .in("itemId", Array.from(itemIds)),
+            client.from("period").select("*").in("id", Array.from(periodIds)),
+            client
+              .from("company")
+              .select("id, baseCurrencyCode")
+              .eq("id", companyId)
+              .single(),
+            // The line's inventory unit is the item's own unit (kg for plate),
+            // not the purchasing unit of a supplier part.
+            client
+              .from("item")
+              .select("id, unitOfMeasureCode")
+              .in("id", Array.from(itemIds))
+          ]);
 
         if (suppliers.error) {
           console.error("Failed to fetch suppliers:", suppliers.error);
@@ -219,6 +228,10 @@ export async function action({ request }: ActionFunctionArgs) {
           suppliers.data?.map((supplier) => [supplier.id, supplier]) ?? []
         );
 
+        const itemUnitOfMeasureById = new Map(
+          items.data?.map((item) => [item.id, item.unitOfMeasureCode]) ?? []
+        );
+
         const baseCurrencyCode = company.data?.baseCurrencyCode ?? "USD";
 
         let processedItems = 0;
@@ -247,10 +260,15 @@ export async function action({ request }: ActionFunctionArgs) {
         const poCache = new Map<string, { id: string; readableId: string }>();
 
         for (const [key, ordersInGroup] of ordersBySupplierPeriod) {
-          const [supplierId, periodId] = key.split("::");
-          const supplier = suppliersById.get(supplierId);
-          if (!supplier) {
-            errors.push(`Supplier ${supplierId} not found`);
+          const [groupSupplierId, periodId] = key.split("::");
+          // An empty supplier is valid: the order is created unassigned and the
+          // buyer picks the supplier when reviewing it in purchasing.
+          const supplierId = groupSupplierId || null;
+          const supplier = groupSupplierId
+            ? suppliersById.get(groupSupplierId)
+            : undefined;
+          if (groupSupplierId && !supplier) {
+            errors.push(`Supplier ${groupSupplierId} not found`);
             continue;
           }
 
@@ -263,17 +281,24 @@ export async function action({ request }: ActionFunctionArgs) {
 
             if (period) {
               // Find an existing PO line in this period for this supplier,
-              // then use its parent PO.
-              const { data: matchingLines } = await client
+              // then use its parent PO. Unassigned orders match only other
+              // unassigned orders so a second run reuses the same PO.
+              const matchingLinesQuery = client
                 .from("purchaseOrderLine")
                 .select(
                   "purchaseOrderId, purchaseOrder!inner(readableId:purchaseOrderId, supplierId, status)"
                 )
                 .gte("requiredDate", period.startDate)
                 .lte("requiredDate", period.endDate)
-                .eq("purchaseOrder.supplierId", supplierId)
                 .in("purchaseOrder.status", ["Draft", "Planned"])
                 .limit(1);
+
+              const { data: matchingLines } = groupSupplierId
+                ? await matchingLinesQuery.eq(
+                    "purchaseOrder.supplierId",
+                    groupSupplierId
+                  )
+                : await matchingLinesQuery.is("purchaseOrder.supplierId", null);
 
               if (matchingLines?.[0]) {
                 purchaseOrderId = matchingLines[0].purchaseOrderId;
@@ -288,7 +313,7 @@ export async function action({ request }: ActionFunctionArgs) {
               status: "Planned",
               supplierId,
               purchaseOrderType: "Purchase",
-              currencyCode: supplier.currencyCode ?? baseCurrencyCode,
+              currencyCode: supplier?.currencyCode ?? baseCurrencyCode,
               companyId,
               companyGroupId,
               createdBy: userId
@@ -296,7 +321,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
             if (createPO.error || !createPO.data) {
               errors.push(
-                `Failed to create PO for supplier ${supplierId}: ${createPO.error?.message ?? "no data returned"}`
+                `Failed to create PO${supplierId ? ` for supplier ${supplierId}` : " without a supplier"}: ${createPO.error?.message ?? "no data returned"}`
               );
               continue;
             }
@@ -312,15 +337,21 @@ export async function action({ request }: ActionFunctionArgs) {
 
           // Create one line per item in this supplier+period group
           for (const { itemId, order } of ordersInGroup) {
-            const supplierPart = supplierParts?.data?.find(
-              (sp) => sp.itemId === itemId && sp.supplierId === supplierId
-            );
+            const supplierPart = groupSupplierId
+              ? supplierParts?.data?.find(
+                  (sp) =>
+                    sp.itemId === itemId && sp.supplierId === groupSupplierId
+                )
+              : undefined;
 
+            // Replenishment settings are optional: items imported outside the
+            // item insert interceptor may not have a row yet, which is not an
+            // error and must not block ordering.
             const purchasing = await client
               .from("itemReplenishment")
               .select("purchasingBlocked")
               .eq("itemId", itemId)
-              .single();
+              .maybeSingle();
 
             if (purchasing.error) {
               errors.push(
@@ -370,6 +401,7 @@ export async function action({ request }: ActionFunctionArgs) {
                 continue;
               }
             } else {
+              const itemUnitOfMeasureCode = itemUnitOfMeasureById.get(itemId);
               const createLine = await upsertPurchaseOrderLine(client, {
                 purchaseOrderId,
                 itemId,
@@ -378,13 +410,15 @@ export async function action({ request }: ActionFunctionArgs) {
                 purchaseQuantity: adjustedQuantity,
                 purchaseUnitOfMeasureCode:
                   supplierPart?.supplierUnitOfMeasureCode ??
-                  order.unitOfMeasureCode,
-                inventoryUnitOfMeasureCode: order.unitOfMeasureCode,
+                  order.unitOfMeasureCode ??
+                  itemUnitOfMeasureCode,
+                inventoryUnitOfMeasureCode:
+                  itemUnitOfMeasureCode ?? order.unitOfMeasureCode,
                 conversionFactor: supplierPart?.conversionFactor ?? 1,
                 supplierUnitPrice: supplierPart?.unitPrice ?? 0,
                 supplierTaxAmount:
                   ((supplierPart?.unitPrice ?? 0) *
-                    (supplier.taxPercent ?? 0)) /
+                    (supplier?.taxPercent ?? 0)) /
                   100,
                 supplierShippingCost: 0,
                 requiredDate: order.dueDate ?? undefined,

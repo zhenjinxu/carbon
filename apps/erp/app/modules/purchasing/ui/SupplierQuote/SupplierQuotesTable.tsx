@@ -43,7 +43,7 @@ const SupplierQuotesTable = memo(
     const { t } = useLingui();
     const permissions = usePermissions();
     const navigate = useNavigate();
-    const { formatDate } = useDateFormatter();
+    const { formatDate, formatDateTime } = useDateFormatter();
 
     const [selectedSupplierQuote, setSelectedSupplierQuote] =
       useState<SupplierQuote | null>(null);
@@ -178,7 +178,7 @@ const SupplierQuotesTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created At`,
-          cell: (item) => formatDate(item.getValue<string>()),
+          cell: (item) => formatDateTime(item.getValue<string>()),
           meta: {
             icon: <LuCalendar />
           }
@@ -211,7 +211,7 @@ const SupplierQuotesTable = memo(
       ];
 
       return [...defaultColumns, ...customColumns];
-    }, [suppliers, people, customColumns, t, formatDate]);
+    }, [suppliers, people, customColumns, t, formatDate, formatDateTime]);
 
     const renderContextMenu = useMemo(() => {
       return (row: SupplierQuote) => (
@@ -247,7 +247,6 @@ const SupplierQuotesTable = memo(
             left: ["supplierQuoteId"]
           }}
           defaultColumnVisibility={{
-            createdAt: false,
             createdBy: false,
             updatedAt: false,
             updatedBy: false

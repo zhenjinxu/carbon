@@ -7,6 +7,7 @@ import { msg } from "@lingui/core/macro";
 import type { LoaderFunctionArgs } from "react-router";
 import { Outlet, redirect, useParams } from "react-router";
 import { PanelProvider, ResizablePanels } from "~/components/Layout/Panels";
+import { getPurchaseRequirementsForSalesOrder } from "~/modules/purchasing";
 import {
   getCustomer,
   getOpportunity,
@@ -42,9 +43,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const { orderId } = params;
   if (!orderId) throw new Error("Could not find orderId");
 
-  const [salesOrder, lines] = await Promise.all([
+  const [salesOrder, lines, purchaseRequirements] = await Promise.all([
     getSalesOrder(client, orderId),
-    getSalesOrderLines(client, orderId)
+    getSalesOrderLines(client, orderId),
+    getPurchaseRequirementsForSalesOrder(client, companyId, orderId)
   ]);
 
   if (salesOrder.error) {
@@ -140,6 +142,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return {
     salesOrder: salesOrder.data,
     lines: lines.data ?? [],
+    purchaseRequirements: purchaseRequirements.data ?? [],
     files: getOpportunityDocuments(client, companyId, opportunity.data.id),
     relatedItems: getSalesOrderRelatedItems(
       client,

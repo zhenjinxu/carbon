@@ -51,7 +51,7 @@ const MaintenanceDispatchesTable = memo(
     locationId
   }: MaintenanceDispatchesTableProps) => {
     const { t } = useLingui();
-    const { formatDate } = useDateFormatter();
+    const { formatDate, formatDateTime } = useDateFormatter();
     const [params] = useUrlParams();
     const navigate = useNavigate();
     const permissions = usePermissions();
@@ -292,7 +292,7 @@ const MaintenanceDispatchesTable = memo(
           header: t`Created At`,
           cell: ({ row }) => {
             const date = row.original.createdAt;
-            return date ? formatDate(date) : "-";
+            return date ? formatDateTime(date) : "-";
           },
           meta: {
             icon: <LuCalendar />
@@ -334,7 +334,8 @@ const MaintenanceDispatchesTable = memo(
       failureModes?.map,
       people.map,
       t,
-      formatDate
+      formatDate,
+      formatDateTime
     ]);
 
     const renderContextMenu = useCallback(
@@ -377,7 +378,6 @@ const MaintenanceDispatchesTable = memo(
         defaultColumnVisibility={{
           suspectedFailureModeId: false,
           createdBy: false,
-          createdAt: false,
           updatedBy: false,
           updatedAt: false
         }}

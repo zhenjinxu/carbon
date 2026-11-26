@@ -1,11 +1,12 @@
 import { assertIsPost, error, success } from "@carbon/auth";
 import { requirePermissions } from "@carbon/auth/auth.server";
+import { getCarbonServiceRole } from "@carbon/auth/client.server";
 import { flash } from "@carbon/auth/session.server";
 import { validationError, validator } from "@carbon/form";
 import { msg } from "@lingui/core/macro";
 import type { ActionFunctionArgs } from "react-router";
 import { redirect } from "react-router";
-import { jobCompleteValidator } from "~/modules/production";
+import { jobCompleteValidator, runMRP } from "~/modules/production";
 import type { Handle } from "~/utils/handle";
 import { path, requestReferrer } from "~/utils/path";
 
@@ -33,6 +34,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   const {
     quantityComplete,
+    completionConfirmed,
+    completionReason,
     salesOrderId,
     salesOrderLineId,
     locationId,
@@ -57,6 +60,23 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   const originalQuantity = job.data?.quantity ?? 0;
+  const quantityMismatch =
+    Number(quantityComplete) !== Number(originalQuantity);
+  const trimmedCompletionReason = completionReason?.trim() ?? "";
+
+  if (
+    quantityMismatch &&
+    (completionConfirmed !== "true" || !trimmedCompletionReason)
+  ) {
+    throw redirect(
+      requestReferrer(request) ?? path.to.job(jobId),
+      await flash(
+        request,
+        error(null, "完工数量与工单数量不一致，请勾选确认并填写完工差异说明")
+      )
+    );
+  }
+
   const leftoverQuantity = Math.max(0, quantityComplete - originalQuantity);
   const hasLeftover = leftoverQuantity > 0;
 
@@ -89,6 +109,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
     );
   }
 
+  // Make to Order child-job outputs were received into stock; consume those
+  // allocations and issue the assemblies into this parent so they do not stay
+  // available as free inventory for later MRP runs.
+  const consumeMto = await (client as any).rpc(
+    "consume_make_to_order_allocations_for_job",
+    { p_job_id: jobId, p_user_id: userId }
+  );
+  if (consumeMto.error) {
+    console.error(
+      "Failed to consume Make to Order allocations after job completion",
+      consumeMto.error
+    );
+  }
+
   if (makeToOrder) {
     const quantityShippedUpdate = await client
       .from("job")
@@ -108,6 +142,37 @@ export async function action({ request, params }: ActionFunctionArgs) {
         )
       );
     }
+  }
+
+  if (quantityMismatch) {
+    const reasonUpdate = await client
+      .from("job")
+      .update({
+        completionReason: trimmedCompletionReason,
+        updatedAt: new Date().toISOString(),
+        updatedBy: userId
+      })
+      .eq("id", jobId);
+
+    if (reasonUpdate.error) {
+      console.error("Failed to save job completion reason", reasonUpdate.error);
+    }
+  }
+
+  // Keep the planning snapshots in sync: completing a job changes both the
+  // material demand and the finished-goods supply.
+  try {
+    await runMRP(getCarbonServiceRole(), {
+      type: "job",
+      id: jobId,
+      companyId,
+      userId
+    });
+  } catch (mrpError) {
+    console.error(
+      "Failed to refresh MRP forecasts after job completion",
+      mrpError
+    );
   }
 
   throw redirect(

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6d69ffa3-673e-46d2-a9a0-e2ae37c90dbe",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\candidate.json",
+  "output": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\carbon-erp-runtime.html",
+  "specification": {
+    "sha256": "b86755c92963a45d115688c1d5393855adebd0d3390698bb475f310d3751b2e6",
+    "bytes": 5559
+  },
+  "artifact": {
+    "sha256": "fa92f0c5a03f0d0921e3ffd1bc78cd20063459f5aba53ee46606276b7139ae35",
+    "bytes": 846418
+  }
+}

@@ -283,13 +283,22 @@ export function IssueMaterialModal({
     return Math.max(1, remaining);
   }, [material, parentIdIsSerialized]);
 
-  // Serial numbers selection state
+  // Serial numbers selection state. Only serial-tracked materials have serial
+  // rows; an Inventory/Batch quantity (e.g. 2.88 kg) is NOT a row count.
+  const serialRowCount =
+    trackingType === "Serial"
+      ? Math.max(
+          1,
+          Math.round(Number.isFinite(initialQuantity) ? initialQuantity : 1)
+        )
+      : 0;
   const [selectedSerialNumbers, setSelectedSerialNumbers] = useState<
     Array<{ index: number; id: string }>
   >(
-    Array(Math.max(1, initialQuantity))
-      .fill("")
-      .map((_, index) => ({ index, id: "" }))
+    Array.from({ length: serialRowCount }, (_, index) => ({
+      index,
+      id: ""
+    }))
   );
   const [serialErrors, setSerialErrors] = useState<Record<number, string>>({});
   const [selectedTrackedInputs, setSelectedTrackedInputs] = useState<string[]>(

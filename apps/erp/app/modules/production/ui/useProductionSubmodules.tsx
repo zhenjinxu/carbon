@@ -1,9 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import {
+  LuArchive,
   LuChartLine,
   LuCirclePlay,
   LuCloudDownload,
   LuGauge,
+  LuGitBranch,
   LuLayoutDashboard,
   LuListChecks,
   LuSquareChartGantt,
@@ -30,10 +32,27 @@ export default function useProductionSubmodules() {
           table: "job"
         },
         {
+          name: t`Job History`,
+          to: path.to.archivedJobs,
+          icon: <LuArchive />,
+          role: "employee"
+        },
+        {
           name: t`Procedures`,
           to: path.to.procedures,
           icon: <LuListChecks />,
           table: "procedure",
+          role: "employee"
+        }
+      ]
+    },
+    {
+      name: t`MRP追溯`,
+      routes: [
+        {
+          name: t`MRP 追溯`,
+          to: path.to.mrpTrace,
+          icon: <LuGitBranch />,
           role: "employee"
         }
       ]

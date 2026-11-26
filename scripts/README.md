@@ -230,6 +230,22 @@ tsx scripts/sales-invoice-report.ts
 scripts/get-lb-info.sh
 ```
 
+### Carbon 部署与回归脚本
+
+| 脚本 | 用途 |
+|---|---|
+| `scripts/deploy-local.ps1` | 构建并部署当前 ERP 到本地 `carbon-erp-1`，健康检查 3000/3002 |
+| `scripts/deploy-ubuntu.sh` | 构建并部署 ERP build 到 Ubuntu 开发机（不同步源码/迁移） |
+| `scripts/reset-company-test-data.ps1` | 备份后按公司清空业务单据、MRP、计划和库存台账；默认 dry-run |
+| `scripts/verify-mrp-purchasing.ps1` | 检查 MRP/采购需求/PO 分配完整性 |
+| `scripts/db/reset-company-transactions.sql` | 公司级业务数据清理 SQL |
+| `scripts/db/verify-mrp-purchasing.sql` | MRP/采购完整性检查 SQL |
+
+回归文档：
+
+- `llm/workflows/carbon-smoke-test.md`
+- `llm/workflows/carbon-mrp-purchasing-regression.md`
+
 ---
 
 ## 维护注意事项

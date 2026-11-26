@@ -56,6 +56,30 @@ export default function useAccountingSubmodules() {
             to: path.to.trialBalance,
             role: "employee",
             icon: <LuFileSpreadsheet />
+          },
+          {
+            name: t`Job Profitability`,
+            to: path.to.jobProfitability,
+            role: "employee",
+            icon: <LuTrendingUp />
+          },
+          {
+            name: t`WIP Aging`,
+            to: path.to.wipAging,
+            role: "employee",
+            icon: <LuClock />
+          },
+          {
+            name: t`Aging`,
+            to: path.to.accountingAging,
+            role: "employee",
+            icon: <LuClock />
+          },
+          {
+            name: t`Reconciliation`,
+            to: path.to.accountingReconciliation,
+            role: "employee",
+            icon: <LuClock />
           }
         ]
       },
@@ -73,6 +97,18 @@ export default function useAccountingSubmodules() {
             to: path.to.accountingJournals,
             role: "employee",
             icon: <LuBookOpen />
+          },
+          {
+            name: t`Period Close`,
+            to: path.to.accountingPeriodClose,
+            role: "employee",
+            icon: <LuClock />
+          },
+          {
+            name: t`Revenue Recognition`,
+            to: path.to.revenueRecognition,
+            role: "employee",
+            icon: <LuClock />
           }
         ]
       },

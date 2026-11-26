@@ -229,7 +229,10 @@ const BillOfProcess = ({
   const permissions = usePermissions();
   const { t } = useLingui();
   const canUpdateParts = permissions.can("update", "parts") !== false;
-  const isReadOnly = !canUpdateParts || makeMethod.status !== "Draft";
+  // Same rule as the BOM: an empty method is not published content yet.
+  const isReadOnly =
+    !canUpdateParts ||
+    (makeMethod.status !== "Draft" && initialOperations.length > 0);
 
   const makeMethodId = makeMethod.id;
 

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\candidate.json",
+    "sha256": "282b01ceb2ebc90ce62b6458f0d6f3dac5ccecb930594bf91a09177b1dddf53b",
+    "bytes": 5560
+  },
+  "artifact": {
+    "path": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\carbon-erp-runtime.html",
+    "sha256": "dd2b689279ccb037934dd2c5fac7aebda7d5ec83df8b752719df8acbd1f85c08",
+    "bytes": 846427
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\carbon-erp-runtime.finalize.json",
+    "summaryReceipt": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\carbon-erp-runtime.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\carbon-erp-runtime.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5758,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "layoutReviewRecommendation": {
+    "action": "inspect-leading-space",
+    "evidence": {
+      "measured": true,
+      "emptyTopPx": 130,
+      "emptyTopRatio": 0.21,
+      "occupiedTop": 130,
+      "viewBoxTop": 0,
+      "canvasHeight": 618,
+      "typicalNodeHeight": 64,
+      "reviewSuggested": true
+    },
+    "reason": "Measured content, including routes and labels, leaves a large empty area above the diagram. This is a composition suggestion, not a failed gate.",
+    "repair": "Check whether that leading space is intentional. If not, reposition the connected scene nearer the canvas origin while retaining room for its actual boundaries, labels and return routes. Preserve all meaning and user-fixed geometry, then rerun finalize. No screenshot is required."
+  }
+}

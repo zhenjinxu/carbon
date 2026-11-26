@@ -159,3 +159,9 @@ export type UpsertApprovalRuleInput =
       id: string;
       updatedBy: string;
     });
+
+export type PlanningSource = {
+  type: "salesOrder" | "job" | "projection";
+  id: string;
+  readableId: string;
+};

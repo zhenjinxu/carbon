@@ -596,6 +596,12 @@ export const JournalEntrySourceTypeIcon = ({
       return <LuClock className={className} />;
     case "Asset Disposal":
       return <LuBuilding2 className={className} />;
+    case "Opening Balance":
+      return <LuBookOpen className={className} />;
+    case "Revenue Recognition":
+      return <LuClock3 className={className} />;
+    case "Period Close":
+      return <LuCircleCheck className={className} />;
   }
 
   return <LuSquare className={cn("text-muted-foreground", className)} />;

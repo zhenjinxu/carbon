@@ -851,7 +851,11 @@ export async function getJobPurchaseOrderLines(
 export async function getJobs(
   client: SupabaseClient<Database>,
   companyId: string,
-  args?: { search: string | null } & GenericQueryFilters
+  args?: {
+    search: string | null;
+    archived?: boolean;
+    archivedOnly?: boolean;
+  } & GenericQueryFilters
 ) {
   let query = client
     .from("jobs")
@@ -860,13 +864,21 @@ export async function getJobs(
     })
     .eq("companyId", companyId);
 
+  // Archived jobs are hidden from the default list; pass archived: true to
+  // browse history. They remain fully queryable by id and keep all child rows.
+  if (args?.archivedOnly) {
+    query = query.not("archivedAt", "is", null);
+  } else if (!args?.archived) {
+    query = query.is("archivedAt", null);
+  }
+
   if (args?.search) {
     query = query.ilike("jobId", `%${args.search}%`);
   }
 
   if (args) {
     query = setGenericQueryFilters(query, args, [
-      { column: "jobId", ascending: false }
+      { column: "createdAt", ascending: false }
     ]);
   }
 

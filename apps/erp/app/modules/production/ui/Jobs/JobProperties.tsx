@@ -230,6 +230,46 @@ const JobProperties = () => {
         <span className="text-sm">{routeData?.job?.jobId}</span>
       </VStack>
 
+      <VStack spacing={0}>
+        <span className="text-xs text-muted-foreground">
+          <Trans>MRP check</Trans>
+        </span>
+        <HStack spacing={2} className="items-center">
+          <Badge
+            variant={
+              (routeData?.job as any)?.mrpCheckStatus === "Failed"
+                ? "red"
+                : (routeData?.job as any)?.mrpCheckStatus === "Warning"
+                  ? "yellow"
+                  : (routeData?.job as any)?.mrpCheckStatus === "Passed"
+                    ? "green"
+                    : "gray"
+            }
+          >
+            {(routeData?.job as any)?.mrpCheckStatus ?? "NotChecked"}
+          </Badge>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="text-xs text-muted-foreground truncate max-w-[18rem]">
+                {(routeData?.job as any)?.mrpCheckMessage ?? "-"}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {(routeData?.job as any)?.mrpCheckMessage ?? "未运行运算检查"}
+            </TooltipContent>
+          </Tooltip>
+        </HStack>
+      </VStack>
+
+      {routeData?.job?.completionReason ? (
+        <VStack spacing={0}>
+          <span className="text-xs text-muted-foreground">完工差异说明</span>
+          <span className="text-sm whitespace-pre-wrap">
+            {routeData.job.completionReason}
+          </span>
+        </VStack>
+      ) : null}
+
       <VStack spacing={2}>
         <Suspense fallback={null}>
           <Await resolve={routeData?.trackedEntities}>

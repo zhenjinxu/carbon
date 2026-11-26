@@ -56,7 +56,7 @@ const PurchaseInvoicesTable = memo(
     const permissions = usePermissions();
     const navigate = useNavigate();
     const currencyFormatter = useCurrencyFormatter();
-    const { formatDate } = useDateFormatter();
+    const { formatDate, formatDateTime } = useDateFormatter();
 
     const [selectedPurchaseInvoice, setSelectedPurchaseInvoice] =
       useState<PurchaseInvoice | null>(null);
@@ -237,7 +237,7 @@ const PurchaseInvoicesTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created At`,
-          cell: (item) => formatDate(item.getValue<string>()),
+          cell: (item) => formatDateTime(item.getValue<string>()),
           meta: {
             icon: <LuCalendar />
           }
@@ -270,7 +270,15 @@ const PurchaseInvoicesTable = memo(
       ];
 
       return [...defaultColumns, ...customColumns];
-    }, [currencyFormatter, customColumns, people, suppliers, t, formatDate]);
+    }, [
+      currencyFormatter,
+      customColumns,
+      people,
+      suppliers,
+      t,
+      formatDate,
+      formatDateTime
+    ]);
 
     const renderContextMenu = useMemo(() => {
       return (row: PurchaseInvoice) => (
@@ -314,7 +322,6 @@ const PurchaseInvoicesTable = memo(
             dateIssued: false,
             datePaid: false,
             postingDate: false,
-            createdAt: false,
             createdBy: false,
             updatedAt: false,
             updatedBy: false

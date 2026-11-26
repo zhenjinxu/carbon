@@ -4,12 +4,19 @@ import { getCarbonServiceRole } from "@carbon/auth/client.server";
 import { flash } from "@carbon/auth/session.server";
 import { validationError, validator } from "@carbon/form";
 import type { JSONContent } from "@carbon/react";
-import { Card, CardHeader, CardTitle } from "@carbon/react";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle
+} from "@carbon/react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Fragment, Suspense } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
   Await,
+  Form,
   Outlet,
   redirect,
   useLoaderData,
@@ -19,6 +26,7 @@ import { CadModel, DeferredFiles } from "~/components";
 import { usePermissions, useRouteData } from "~/hooks";
 import { getItemReplenishment } from "~/modules/items";
 import { getJobsBySalesOrderLine } from "~/modules/production";
+import { getPurchaseRequirementForSalesOrderLine } from "~/modules/purchasing";
 import type {
   Opportunity,
   SalesOrder,
@@ -58,10 +66,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   const serviceRole = await getCarbonServiceRole();
 
-  const [line, jobs, shipments] = await Promise.all([
+  const [line, jobs, shipments, purchaseRequirement] = await Promise.all([
     getSalesOrderLine(serviceRole, lineId),
     getJobsBySalesOrderLine(serviceRole, lineId),
-    getSalesOrderLineShipments(serviceRole, lineId)
+    getSalesOrderLineShipments(serviceRole, lineId),
+    getPurchaseRequirementForSalesOrderLine(serviceRole, companyId, lineId)
   ]);
 
   if (line.error) {
@@ -81,7 +90,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         : Promise.resolve({ data: null }),
     files: getOpportunityLineDocuments(serviceRole, companyId, lineId, itemId),
     jobs: jobs?.data ?? [],
-    shipments: shipments?.data ?? []
+    shipments: shipments?.data ?? [],
+    purchaseRequirement: purchaseRequirement.data ?? null
   };
 }
 
@@ -153,8 +163,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function EditSalesOrderLineRoute() {
   const { t } = useLingui();
-  const { line, jobs, itemReplenishment, files, shipments } =
-    useLoaderData<typeof loader>();
+  const {
+    line,
+    jobs,
+    itemReplenishment,
+    files,
+    shipments,
+    purchaseRequirement
+  } = useLoaderData<typeof loader>();
   const permissions = usePermissions();
   const { orderId, lineId } = useParams();
   if (!orderId) throw new Error("orderId not found");
@@ -203,6 +219,47 @@ export default function EditSalesOrderLineRoute() {
         // @ts-ignore
         initialValues={initialValues}
       />
+
+      {line.methodType === "Purchase to Order" &&
+        permissions.can("create", "purchasing") && (
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <Trans>Purchase Requirement</Trans>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {purchaseRequirement ? (
+                <p className="text-sm text-muted-foreground">
+                  <Trans>Purchase requirement already created:</Trans>{" "}
+                  <span className="font-medium">
+                    {purchaseRequirement.requirementId}
+                  </span>
+                </p>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    <Trans>
+                      This is a purchase-to-order line. Create a purchase
+                      requirement, then select a supplier in Purchasing.
+                    </Trans>
+                  </p>
+                  <Form
+                    method="post"
+                    action={path.to.salesOrderLinePurchaseRequirement(
+                      orderId,
+                      lineId
+                    )}
+                  >
+                    <Button type="submit">
+                      <Trans>Create Purchase Requirement</Trans>
+                    </Button>
+                  </Form>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
       <OpportunityLineNotes
         id={line.id}

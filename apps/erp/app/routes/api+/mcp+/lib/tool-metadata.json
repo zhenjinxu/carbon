@@ -1,6 +1,6 @@
 {
-  "generated": "2026-10-19T00:56:26.436Z",
-  "totalTools": 1210,
+  "generated": "2026-11-26T08:01:20.886Z",
+  "totalTools": 1231,
   "modules": 15,
   "tools": [
     {
@@ -730,11 +730,12 @@
       "module": "accounting",
       "classification": "READ",
       "description": "get or create accounting period",
-      "paramCount": 1,
+      "paramCount": 2,
       "serviceParams": [
         "client",
         "companyId",
-        "date"
+        "date",
+        "options"
       ],
       "injectAuth": [
         "companyId"
@@ -744,10 +745,413 @@
         "properties": {
           "date": {
             "type": "string"
+          },
+          "options": {
+            "type": "object",
+            "properties": {
+              "allowLocked": {
+                "type": "boolean"
+              }
+            }
           }
         },
         "required": [
           "date"
+        ]
+      }
+    },
+    {
+      "name": "accounting_getAccountingPeriodCloseStatus",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get accounting period close status",
+      "paramCount": 2,
+      "serviceParams": [
+        "period"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "lockedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "lockedAt",
+          "closedAt"
+        ]
+      }
+    },
+    {
+      "name": "accounting_getAccountingPeriods",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get accounting periods",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "limit = 24"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "limit = 24": {}
+        },
+        "required": [
+          "limit = 24"
+        ]
+      }
+    },
+    {
+      "name": "accounting_getAccountingPeriodCloseChecklist",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get accounting period close checklist",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "periodId"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "periodId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "periodId"
+        ]
+      }
+    },
+    {
+      "name": "accounting_setAccountingPeriodCloseState",
+      "module": "accounting",
+      "classification": "WRITE",
+      "description": "set accounting period close state",
+      "paramCount": 2,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "periodId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "lock",
+              "unlock",
+              "close",
+              "reopen"
+            ]
+          }
+        },
+        "required": [
+          "periodId",
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "accounting_getAccountingCutoverDate",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get accounting cutover date",
+      "paramCount": 0,
+      "serviceParams": [
+        "client",
+        "companyId"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "accounting_updateAccountingCutoverDate",
+      "module": "accounting",
+      "classification": "WRITE",
+      "description": "update accounting cutover date",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "cutoverDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "cutoverDate"
+        ]
+      }
+    },
+    {
+      "name": "accounting_getJobRevenueProfiles",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get job revenue profiles",
+      "paramCount": 0,
+      "serviceParams": [
+        "client",
+        "companyId"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "accounting_getJobsForRevenueRecognition",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get jobs for revenue recognition",
+      "paramCount": 0,
+      "serviceParams": [
+        "client",
+        "companyId"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "accounting_upsertJobRevenueProfile",
+      "module": "accounting",
+      "classification": "WRITE",
+      "description": "upsert job revenue profile",
+      "paramCount": 2,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId",
+        "createdBy",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "method": {}
+        },
+        "required": [
+          "jobId",
+          "method"
+        ]
+      }
+    },
+    {
+      "name": "accounting_lockJobRevenueProfile",
+      "module": "accounting",
+      "classification": "WRITE",
+      "description": "lock job revenue profile",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ]
+      }
+    },
+    {
+      "name": "accounting_getLatestPostedRevenueRecognition",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get latest posted revenue recognition",
+      "paramCount": 2,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "jobId",
+        "beforeDate"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "beforeDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "beforeDate"
+        ]
+      }
+    },
+    {
+      "name": "accounting_getRevenueRecognitionRuns",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get revenue recognition runs",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "limit = 50"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "limit = 50": {}
+        },
+        "required": [
+          "limit = 50"
+        ]
+      }
+    },
+    {
+      "name": "accounting_getRevenueRecognitionRun",
+      "module": "accounting",
+      "classification": "READ",
+      "description": "get revenue recognition run",
+      "paramCount": 2,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "jobId",
+        "accountingPeriodId"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "accountingPeriodId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "accountingPeriodId"
+        ]
+      }
+    },
+    {
+      "name": "accounting_upsertRevenueRecognition",
+      "module": "accounting",
+      "classification": "WRITE",
+      "description": "upsert revenue recognition",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "values"
+      ],
+      "injectAuth": [
+        "companyId",
+        "createdBy",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "values": {}
+        },
+        "required": [
+          "values"
+        ]
+      }
+    },
+    {
+      "name": "accounting_createOpeningBalanceJournal",
+      "module": "accounting",
+      "classification": "WRITE",
+      "description": "create opening balance journal",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId",
+        "createdBy",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "cutoverDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cutoverDate"
         ]
       }
     },
@@ -1844,7 +2248,7 @@
           "description": {
             "type": "string"
           },
-          "lines: Array<{\r\n      accountId: string;\r\n      description": {}
+          "lines: Array<{\n      accountId: string;\n      description": {}
         },
         "required": [
           "journalEntryId",
@@ -2421,7 +2825,7 @@
           "periodEnd": {
             "type": "string"
           },
-          "lines: Array<{\r\n      fixedAssetId: string;\r\n      amount: number;\r\n      taxAmount": {}
+          "lines: Array<{\n      fixedAssetId: string;\n      amount: number;\n      taxAmount": {}
         },
         "required": [
           "periodEnd"
@@ -13741,7 +14145,7 @@
       "paramCount": 1,
       "serviceParams": [
         "client",
-        "{\r\n    orderId,\r\n    companyId,\r\n    userId\r\n  }"
+        "{\n    orderId,\n    companyId,\n    userId\n  }"
       ],
       "injectAuth": [
         "companyId",
@@ -13778,7 +14182,7 @@
           "jobId": {
             "type": "string"
           },
-          "// Optional - if updating an existing job\r\n    dueDate": {
+          "// Optional - if updating an existing job\n    dueDate": {
             "type": [
               "string",
               "null"
@@ -13792,7 +14196,7 @@
           }
         },
         "required": [
-          "// Optional - if updating an existing job\r\n    dueDate",
+          "// Optional - if updating an existing job\n    dueDate",
           "deadlineType",
           "locationId"
         ]
@@ -14735,7 +15139,7 @@
       "module": "production",
       "classification": "READ",
       "description": "get jobs",
-      "paramCount": 1,
+      "paramCount": 3,
       "serviceParams": [
         "client",
         "companyId",
@@ -14748,17 +15152,16 @@
         "type": "object",
         "properties": {
           "search": {
-            "type": "object",
-            "properties": {
-              "limit": {
-                "type": "integer",
-                "default": 100
-              },
-              "offset": {
-                "type": "integer",
-                "default": 0
-              }
-            }
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "archivedOnly": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -16313,13 +16716,13 @@
           "id": {
             "type": "string"
           },
-          "// job id\r\n    companyId": {
+          "// job id\n    companyId": {
             "type": "string"
           }
         },
         "required": [
           "id",
-          "// job id\r\n    companyId"
+          "// job id\n    companyId"
         ]
       }
     },
@@ -16343,13 +16746,13 @@
           "id": {
             "type": "string"
           },
-          "// job make method id\r\n    companyId": {
+          "// job make method id\n    companyId": {
             "type": "string"
           }
         },
         "required": [
           "id",
-          "// job make method id\r\n    companyId"
+          "// job make method id\n    companyId"
         ]
       }
     },
@@ -18643,6 +19046,203 @@
       }
     },
     {
+      "name": "purchasing_generatePurchaseRequirements",
+      "module": "purchasing",
+      "classification": "WRITE",
+      "description": "generate purchase requirements",
+      "paramCount": 2,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId",
+        "createdBy",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "locationId",
+          "periods"
+        ]
+      }
+    },
+    {
+      "name": "purchasing_getPurchaseRequirements",
+      "module": "purchasing",
+      "classification": "READ",
+      "description": "get purchase requirements",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "options"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "includeCompleted": {}
+        }
+      }
+    },
+    {
+      "name": "purchasing_createPurchaseOrderFromRequirements",
+      "module": "purchasing",
+      "classification": "WRITE",
+      "description": "create purchase order from requirements",
+      "paramCount": 3,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId",
+        "createdBy",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "supplierId": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "lines": {}
+        },
+        "required": [
+          "supplierId",
+          "locationId",
+          "lines"
+        ]
+      }
+    },
+    {
+      "name": "purchasing_getPurchaseRequirementsForSalesOrder",
+      "module": "purchasing",
+      "classification": "READ",
+      "description": "get purchase requirements for sales order",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "salesOrderId"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "salesOrderId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderId"
+        ]
+      }
+    },
+    {
+      "name": "purchasing_getPurchaseRequirementForSalesOrderLine",
+      "module": "purchasing",
+      "classification": "READ",
+      "description": "get purchase requirement for sales order line",
+      "paramCount": 1,
+      "serviceParams": [
+        "client",
+        "companyId",
+        "salesOrderLineId"
+      ],
+      "injectAuth": [
+        "companyId"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "salesOrderLineId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderLineId"
+        ]
+      }
+    },
+    {
+      "name": "purchasing_createPurchaseRequirementFromSalesOrderLine",
+      "module": "purchasing",
+      "classification": "WRITE",
+      "description": "create purchase requirement from sales order line",
+      "paramCount": 7,
+      "serviceParams": [
+        "client",
+        "args"
+      ],
+      "injectAuth": [
+        "companyId",
+        "createdBy",
+        "updatedBy"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "salesOrderId": {
+            "type": "string"
+          },
+          "salesOrderLineId": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitOfMeasureCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requiredDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "salesOrderLineId",
+          "itemId",
+          "locationId",
+          "quantity",
+          "unitOfMeasureCode",
+          "requiredDate"
+        ]
+      }
+    },
+    {
       "name": "purchasing_getPurchasingTerms",
       "module": "purchasing",
       "classification": "READ",
@@ -20036,8 +20636,11 @@
       "schema": {
         "type": "object",
         "properties": {
-          "supplierId": {
-            "type": "string"
+          "the supplier is filled in later\n    // inside the order.\n    supplierId": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "purchaseOrderId": {
             "type": "string"
@@ -20080,10 +20683,7 @@
           "notes": {},
           "externalNotes": {},
           "customFields": {}
-        },
-        "required": [
-          "supplierId"
-        ]
+        }
       }
     },
     {
@@ -22667,7 +23267,7 @@
               },
               "status": {},
               "source": {},
-              "// might be needed later for filtering by assignee\r\n    assignee": {
+              "// might be needed later for filtering by assignee\n    assignee": {
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -30232,7 +30832,7 @@
           "name": {
             "type": "string"
           },
-          "address: {\r\n      addressLine1": {},
+          "address: {\n      addressLine1": {},
           "customFields": {}
         },
         "required": [
@@ -30714,7 +31314,7 @@
           "name": {
             "type": "string"
           },
-          "address: {\r\n      addressLine1": {},
+          "address: {\n      addressLine1": {},
           "customFields": {}
         },
         "required": [

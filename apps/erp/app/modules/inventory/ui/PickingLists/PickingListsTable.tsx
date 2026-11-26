@@ -46,7 +46,7 @@ type PickingListsTableProps = {
 const PickingListsTable = memo(({ data, count }: PickingListsTableProps) => {
   const [params] = useUrlParams();
   const { t } = useLingui();
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateTime } = useDateFormatter();
   const navigate = useNavigate();
   const permissions = usePermissions();
 
@@ -128,7 +128,7 @@ const PickingListsTable = memo(({ data, count }: PickingListsTableProps) => {
       {
         accessorKey: "createdAt",
         header: t`Created`,
-        cell: (item) => formatDate(item.getValue<string>()),
+        cell: (item) => formatDateTime(item.getValue<string>()),
         meta: {
           icon: <LuCalendar />
         }
@@ -144,7 +144,7 @@ const PickingListsTable = memo(({ data, count }: PickingListsTableProps) => {
         }
       }
     ];
-  }, [t, formatDate]);
+  }, [t, formatDate, formatDateTime]);
 
   const [selectedPickingList, setSelectedPickingList] =
     useState<PickingList | null>(null);
@@ -196,7 +196,6 @@ const PickingListsTable = memo(({ data, count }: PickingListsTableProps) => {
           left: ["pickingListId"]
         }}
         defaultColumnVisibility={{
-          createdAt: false,
           createdBy: false
         }}
         primaryAction={

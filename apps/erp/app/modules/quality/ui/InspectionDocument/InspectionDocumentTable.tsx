@@ -1,5 +1,5 @@
 import { MenuIcon, MenuItem, useDisclosure, VStack } from "@carbon/react";
-import { formatDate } from "@carbon/utils";
+import { formatDate, formatDateTime } from "@carbon/utils";
 import { useLingui } from "@lingui/react/macro";
 import type { ColumnDef } from "@tanstack/react-table";
 import { memo, useCallback, useMemo, useState } from "react";
@@ -26,7 +26,6 @@ type InspectionDocumentTableProps = {
 };
 
 const defaultColumnVisibility = {
-  createdAt: false,
   updatedAt: false,
   updatedBy: false
 };
@@ -97,7 +96,7 @@ const InspectionDocumentTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created At`,
-          cell: (item) => formatDate(item.getValue<string>()),
+          cell: (item) => formatDateTime(item.getValue<string>()),
           meta: { icon: <LuFileText /> }
         },
         {

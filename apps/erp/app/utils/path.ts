@@ -453,6 +453,7 @@ export const path = {
     supplierPortalRoot: supplierPortal,
     supplierPortalProfile: `${supplierPortal}/profile`,
     supplierPortalOrders: `${supplierPortal}/orders`,
+    supplierPortalSwitchCompany: `${supplierPortal}/switch-company`,
     supplierPortalDeliveries: `${supplierPortal}/deliveries`,
     supplierPortalNewDeliveryFromOrders: `${supplierPortal}/deliveries/new`,
     supplierPortalOrder: (id: string) =>
@@ -486,6 +487,13 @@ export const path = {
     accounting: `${x}/accounting`,
     accountingDefaults: `${x}/accounting/defaults`,
     accountingJournals: `${x}/accounting/journals`,
+    accountingPeriodClose: `${x}/accounting/period-close`,
+    revenueRecognition: `${x}/accounting/revenue-recognition`,
+    revenueRecognitionRun: `${x}/accounting/revenue-recognition/run`,
+    jobProfitability: `${x}/accounting/job-profitability`,
+    wipAging: `${x}/accounting/wip-aging`,
+    accountingAging: `${x}/accounting/aging`,
+    accountingReconciliation: `${x}/accounting/reconciliation`,
     accountingSettings: `${x}/settings/accounting`,
     journalEntry: (id: string) => generatePath(`${x}/journal-entry/${id}`),
     journalEntryDetails: (id: string) =>
@@ -1039,7 +1047,10 @@ export const path = {
     salesWorkbench: `${x}/sales/workbench`,
     itemDeletionArchive: `${x}/items/archive`,
     itemsSettings: `${x}/settings/items`,
+    archivedJobs: `${x}/production/job-archive`,
     job: (id: string) => generatePath(`${x}/job/${id}`),
+    jobArchive: (id: string) => generatePath(`${x}/job/${id}/archive`),
+    jobUnarchive: (id: string) => generatePath(`${x}/job/${id}/unarchive`),
     jobBatchNumber: (id: string) => generatePath(`${x}/job/${id}/batch`),
     jobComplete: (id: string) => generatePath(`${x}/job/${id}/complete`),
     jobConfigure: (id: string) => generatePath(`${x}/job/${id}/configure`),
@@ -1083,7 +1094,13 @@ export const path = {
     jobProductionQuantities: (id: string) =>
       generatePath(`${x}/job/${id}/quantities`),
     jobs: `${x}/production/jobs`,
+    mrpTrace: `${x}/production/mrp-trace`,
+    mrpTraceRun: (id: string) =>
+      generatePath(`${x}/production/mrp-trace/${id}`),
+    mrpTraceRunExport: (id: string) =>
+      generatePath(`${x}/production/mrp-trace/${id}/export`),
     jobRecalculate: (id: string) => generatePath(`${x}/job/${id}/recalculate`),
+    jobMrpCheck: (id: string) => generatePath(`${x}/job/${id}/mrp-check`),
     jobRelease: (id: string) => generatePath(`${x}/job/${id}/release`),
     jobStatus: (id: string) => generatePath(`${x}/job/${id}/status`),
     kanban: (id: string) => generatePath(`${x}/inventory/kanbans/${id}`),
@@ -1509,6 +1526,7 @@ export const path = {
     purchaseOrders: `${x}/purchasing/orders`,
     purchasing: `${x}/purchasing`,
     purchasingPlanning: `${x}/purchasing/planning`,
+    purchaseRequirements: `${x}/purchasing/requirements`,
     purchasingSettings: `${x}/settings/purchasing`,
     quality: `${x}/quality`,
     qualityActions: `${x}/quality/actions`,
@@ -1591,6 +1609,8 @@ export const path = {
     deliveryNoteCreateReceipt: (id: string) =>
       generatePath(`${x}/delivery-note/${id}/create-receipt`),
     deliveryNotes: `${x}/inventory/delivery-notes`,
+    deliveryNotesImport: `${x}/inventory/delivery-notes-import`,
+    deliveryNoteTemplate: `${x}/inventory/delivery-notes-template`,
     receipts: `${x}/inventory/receipts`,
     receiptPost: (id: string) => generatePath(`${x}/receipt/${id}/post`),
     receiptRoot: `${x}/receipt`,
@@ -1643,6 +1663,10 @@ export const path = {
       generatePath(`${x}/sales-order/${id}/internal`),
     salesOrderLine: (orderId: string, id: string) =>
       generatePath(`${x}/sales-order/${orderId}/${id}/details`),
+    salesOrderLinePurchaseRequirement: (orderId: string, lineId: string) =>
+      generatePath(
+        `${x}/sales-order/${orderId}/${lineId}/purchase-requirement`
+      ),
     salesOrderLineOrder: (orderId: string) =>
       generatePath(`${x}/sales-order/${orderId}/line-order`),
     salesOrderLineToJob: (orderId: string, lineId: string) =>
@@ -1651,6 +1675,8 @@ export const path = {
       generatePath(`${x}/sales-order/${orderId}/lines/jobs`),
     salesOrderPayment: (id: string) =>
       generatePath(`${x}/sales-order/${id}/payment`),
+    salesOrderPurchaseRequirements: (id: string) =>
+      generatePath(`${x}/sales-order/${id}/purchase-requirements`),
     salesOrderRelease: (id: string) =>
       generatePath(`${x}/sales-order/${id}/release`),
     salesOrderStatus: (id: string) =>

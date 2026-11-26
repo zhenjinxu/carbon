@@ -15,7 +15,7 @@ import {
 } from "@carbon/react";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { LuSearch } from "react-icons/lu";
 import type { LoaderFunctionArgs } from "react-router";
 import {
@@ -157,9 +157,30 @@ export default function PartRoute() {
 
   const { usedIn, methodTree } = useLoaderData<typeof loader>();
 
-  const isManufactured = partData.partSummary?.replenishmentSystem !== "Buy";
-
+  const [hasMethodBom, setHasMethodBom] = useState(false);
   const [filterText, setFilterText] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    methodTree
+      .then((resolved) => {
+        if (!cancelled) {
+          setHasMethodBom((resolved?.methods.length ?? 0) > 0);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setHasMethodBom(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [methodTree]);
+
+  // A Buy item can still carry a BOM (for example an outsourced assembly with
+  // child materials). The Manufacturing explorer is useful whenever a method
+  // tree exists, not only when the item itself is Make.
+  const isManufactured =
+    partData.partSummary?.replenishmentSystem !== "Buy" || hasMethodBom;
 
   return (
     <div className="flex flex-col h-[calc(100dvh-49px)] overflow-hidden w-full">

@@ -54,6 +54,10 @@ export type KaimidiBomItem = {
   quantity: number;
   totalQuantity: number | null;
   categoryProcess: string | null;
+  category: string | null;
+  attribute: string | null;
+  mrpAttribute: string | null;
+  stockQuantity: number | null;
   methodType: "Make to Order" | "Purchase to Order";
   replenishmentSystem: "Make" | "Buy";
   attributes: Record<string, unknown>;
@@ -83,6 +87,42 @@ export type KaimidiBomImportPlan = {
   edges: KaimidiBomEdge[];
   skippedRows: KaimidiBomSkippedRow[];
 };
+
+export function getKaimidiExpandableEdgeRows(edges: KaimidiBomEdge[]) {
+  const expandableRows = new Set<number>();
+  const childrenByParent = new Map<string, Set<string>>();
+  const parentCodes = new Set(edges.map((edge) => edge.parentCode));
+
+  const reaches = (start: string, target: string) => {
+    const pending = [start];
+    const visited = new Set<string>();
+    while (pending.length > 0) {
+      const current = pending.pop()!;
+      if (current === target) return true;
+      if (visited.has(current)) continue;
+      visited.add(current);
+      pending.push(...(childrenByParent.get(current) ?? []));
+    }
+    return false;
+  };
+
+  for (const edge of edges) {
+    if (!parentCodes.has(edge.childCode)) continue;
+    if (
+      edge.parentCode === edge.childCode ||
+      reaches(edge.childCode, edge.parentCode)
+    ) {
+      continue;
+    }
+
+    const children = childrenByParent.get(edge.parentCode) ?? new Set<string>();
+    children.add(edge.childCode);
+    childrenByParent.set(edge.parentCode, children);
+    expandableRows.add(edge.rowNumber);
+  }
+
+  return expandableRows;
+}
 export type WholeBomFailure = {
   code: string;
   rowNumber: number;
@@ -109,6 +149,7 @@ const PART_DESCRIPTION_HEADER = "说明";
 const KAIMIDI_BOM_HEADERS = {
   level: "级号",
   code: "Code",
+  codeAlt: "图号",
   revision: "Ver",
   kmaCode: "KMACODE",
   name: "名称",
@@ -116,7 +157,10 @@ const KAIMIDI_BOM_HEADERS = {
   quantity: "本级数",
   totalQuantity: "总数",
   wt: "WT",
-  categoryProcess: "Category-process"
+  categoryProcess: "Category-process",
+  category: "Category",
+  attribute: "属性",
+  stockQuantity: "库存数量"
 } as const;
 const WHOLE_BOM_HEADERS = {
   level: "层级",
@@ -155,6 +199,14 @@ function normalizeHeader(value: unknown) {
 
 function getHeaderIndex(headers: string[], header: string) {
   return headers.findIndex((value) => normalizeHeader(value) === header);
+}
+
+function getHeaderIndexAny(headers: string[], candidates: string[]) {
+  for (const candidate of candidates) {
+    const index = getHeaderIndex(headers, candidate);
+    if (index >= 0) return index;
+  }
+  return -1;
 }
 
 function parseBomLevel(value: unknown, rowNumber: number) {
@@ -275,12 +327,48 @@ function isSkippedKaimidiCode(code: string) {
   );
 }
 
+const KAIMIDI_MRP_ATTRIBUTES = new Set([
+  "装配",
+  "自制",
+  "外协",
+  "标准",
+  "无需采买"
+]);
+
+const KAIMIDI_BUY_ATTRIBUTES = new Set(["外协", "标准", "无需采买"]);
+
+function normalizeKaimidiAttribute(value: unknown) {
+  const text = asNullableText(value);
+  return text ? text.replace(/／/g, "/").trim() : null;
+}
+
 function kaimidiMethodTypeForRow(row: {
   matl: string | null;
+  attribute: string | null;
+  category: string | null;
   categoryProcess: string | null;
-}) {
-  const category = `${row.categoryProcess ?? ""} ${row.matl ?? ""}`;
-  if (/外购|Purch/i.test(category)) return "Purchase to Order";
+}): "Make to Order" | "Purchase to Order" {
+  // The new template's 属性 is authoritative for MRP. 装配/自制 become
+  // production orders; 外协/标准/无需采买 are purchased. 无需采买 descendants
+  // of an 外协 part never produce demand because the outsourced parent is Buy.
+  if (row.attribute === "装配" || row.attribute === "自制") {
+    return "Make to Order";
+  }
+  if (
+    row.attribute === "外协" ||
+    row.attribute === "标准" ||
+    row.attribute === "无需采买"
+  ) {
+    return "Purchase to Order";
+  }
+
+  // Fallback for the old template and for the few rows whose 属性 is blank or
+  // corrupted: Category is ignored by the mapping rules but is the only signal
+  // available for those rows.
+  const category = `${row.category ?? ""} ${
+    row.categoryProcess ?? ""
+  } ${row.matl ?? ""}`;
+  if (/外购|Purch|标准|Stand/i.test(category)) return "Purchase to Order";
   if (/自制|Made|Assembly|Welding/i.test(category)) return "Make to Order";
   return "Purchase to Order";
 }
@@ -297,7 +385,8 @@ function findKaimidiBomSheet(workbook: XLSX.WorkBook) {
       const headers = row.map(normalizeHeader);
       return (
         headers.includes(KAIMIDI_BOM_HEADERS.level) &&
-        headers.includes(KAIMIDI_BOM_HEADERS.code) &&
+        (headers.includes(KAIMIDI_BOM_HEADERS.code) ||
+          headers.includes(KAIMIDI_BOM_HEADERS.codeAlt)) &&
         headers.includes(KAIMIDI_BOM_HEADERS.name)
       );
     });
@@ -306,7 +395,7 @@ function findKaimidiBomSheet(workbook: XLSX.WorkBook) {
     }
   }
   throw new Error(
-    "Excel must contain a Kaimidi BOM sheet with 级号、Code and 名称 columns"
+    "Excel must contain a Kaimidi BOM sheet with 级号、图号（或 Code） and 名称 columns"
   );
 }
 
@@ -318,7 +407,10 @@ export function parseKaimidiBomWorkbook(
   const headers = (rows[headerRowIndex] ?? []).map(asText);
   const indexes = {
     level: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.level),
-    code: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.code),
+    code: getHeaderIndexAny(headers, [
+      KAIMIDI_BOM_HEADERS.code,
+      KAIMIDI_BOM_HEADERS.codeAlt
+    ]),
     revision: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.revision),
     kmaCode: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.kmaCode),
     name: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.name),
@@ -329,10 +421,15 @@ export function parseKaimidiBomWorkbook(
     categoryProcess: getHeaderIndex(
       headers,
       KAIMIDI_BOM_HEADERS.categoryProcess
-    )
+    ),
+    category: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.category),
+    attribute: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.attribute),
+    stockQuantity: getHeaderIndex(headers, KAIMIDI_BOM_HEADERS.stockQuantity)
   };
   if (indexes.level < 0 || indexes.code < 0 || indexes.name < 0) {
-    throw new Error("Excel must contain 级号、Code and 名称 columns");
+    throw new Error(
+      "Excel must contain 级号、图号（或 Code） and 名称 columns"
+    );
   }
 
   const stack: Array<KaimidiBomItem | null> = [];
@@ -370,7 +467,20 @@ export function parseKaimidiBomWorkbook(
       indexes.categoryProcess >= 0
         ? asNullableText(row[indexes.categoryProcess])
         : null;
-    const methodType = kaimidiMethodTypeForRow({ matl, categoryProcess });
+    const category =
+      indexes.category >= 0
+        ? asNullableText(row[indexes.category])
+        : categoryProcess;
+    const attribute =
+      indexes.attribute >= 0
+        ? normalizeKaimidiAttribute(row[indexes.attribute])
+        : null;
+    const methodType = kaimidiMethodTypeForRow({
+      matl,
+      attribute,
+      category,
+      categoryProcess
+    });
     const item: KaimidiBomItem = {
       rowNumber,
       level,
@@ -389,11 +499,21 @@ export function parseKaimidiBomWorkbook(
           ? asNumber(row[indexes.totalQuantity])
           : null,
       categoryProcess,
+      category,
+      attribute,
+      mrpAttribute: null,
+      stockQuantity:
+        indexes.stockQuantity >= 0
+          ? asNumber(row[indexes.stockQuantity])
+          : null,
       methodType,
       replenishmentSystem: methodType === "Purchase to Order" ? "Buy" : "Make",
       attributes: Object.fromEntries(
         headers
-          .map((header, index) => [header, row[index] ?? null] as const)
+          .map(
+            (header, index) =>
+              [normalizeHeader(header), row[index] ?? null] as const
+          )
           .filter(([header]) => header.length > 0)
       )
     };
@@ -432,6 +552,57 @@ export function parseKaimidiBomWorkbook(
     throw new Error("Excel contains no Kaimidi BOM rows");
   const roots = parsedRows.filter((row) => row.level === 0);
   if (roots.length === 0) throw new Error("凯迈迪 BOM 必须至少有一个根节点");
+
+  const assemblyCodes = new Set(edges.map((edge) => edge.parentCode));
+  const ancestorAttributes: Array<string | null> = [];
+  const hasAttributeColumn = indexes.attribute >= 0;
+  for (const item of parsedRows) {
+    ancestorAttributes.length = item.level;
+    const underOutsourced = ancestorAttributes.includes("外协");
+    const sourceAttribute =
+      item.attribute && KAIMIDI_MRP_ATTRIBUTES.has(item.attribute)
+        ? item.attribute
+        : null;
+    const initialMethodType = kaimidiMethodTypeForRow({
+      matl: item.matl,
+      attribute: sourceAttribute ?? item.attribute,
+      category: item.category,
+      categoryProcess: item.categoryProcess
+    });
+    // Children of an outsourced part are not calculated by MRP regardless of
+    // what their own 属性 cell says (the rules single out this case).
+    const mrpAttribute = underOutsourced
+      ? "无需采买"
+      : (sourceAttribute ??
+        (hasAttributeColumn
+          ? initialMethodType === "Make to Order"
+            ? "自制"
+            : "标准"
+          : null));
+    item.mrpAttribute = mrpAttribute;
+    const methodType = kaimidiMethodTypeForRow({
+      matl: item.matl,
+      attribute: mrpAttribute ?? item.attribute,
+      category: item.category,
+      categoryProcess: item.categoryProcess
+    });
+    item.methodType = methodType;
+    item.replenishmentSystem =
+      methodType === "Purchase to Order" ? "Buy" : "Make";
+    ancestorAttributes[item.level] = item.attribute;
+  }
+
+  // A row that is a parent in the template is a manufactured assembly unless
+  // its 属性 explicitly says it is outsourced/standard/no-purchase. This keeps
+  // the old-template behaviour while honouring the new 属性 rules.
+  for (const item of parsedRows) {
+    if (!assemblyCodes.has(item.code)) continue;
+    if (item.mrpAttribute && KAIMIDI_BUY_ATTRIBUTES.has(item.mrpAttribute)) {
+      continue;
+    }
+    item.methodType = "Make to Order";
+    item.replenishmentSystem = "Make";
+  }
 
   return {
     sheetName,

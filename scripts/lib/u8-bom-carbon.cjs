@@ -764,6 +764,54 @@ async function importCarbonBom(
     });
   }
 
+  // A Make-to-Order BOM row must point at the component's make method, because
+  // job creation copies the component routing through that link. U8 only knows a
+  // BOM for components it builds itself, so resolve the Carbon make method for
+  // the remaining Make-to-Order rows instead of leaving materialMakeMethodId
+  // null (which silently produced jobs without assembly operations).
+  if (typeof client.from === "function") {
+    const methodlessItemIds = [
+      ...new Set(
+        materialPlan
+          .filter(
+            (material) =>
+              material.methodType === "Make to Order" &&
+              !material.materialMakeMethodId
+          )
+          .map((material) => material.itemId)
+      )
+    ];
+
+    if (methodlessItemIds.length > 0) {
+      const { data: activeMakeMethods, error: activeMakeMethodsError } =
+        await client
+          .from("activeMakeMethods")
+          .select("id, itemId")
+          .in("itemId", methodlessItemIds);
+
+      if (activeMakeMethodsError) {
+        throw new Error(
+          "Failed to resolve make methods for components: " +
+            activeMakeMethodsError.message
+        );
+      }
+
+      const makeMethodIdByItemId = new Map(
+        (activeMakeMethods ?? []).map((makeMethod) => [
+          makeMethod.itemId,
+          makeMethod.id
+        ])
+      );
+
+      for (const material of materialPlan) {
+        if (material.methodType === "Make to Order" && !material.materialMakeMethodId) {
+          material.materialMakeMethodId =
+            makeMethodIdByItemId.get(material.itemId) ?? null;
+        }
+      }
+    }
+  }
+
   await insertBatch(
     client,
     "methodMaterial",

@@ -39,7 +39,7 @@ import {
   LuInfo,
   LuTriangleAlert
 } from "react-icons/lu";
-import { Link, useParams } from "react-router";
+import { Form, Link, useParams } from "react-router";
 import { CustomerAvatar, Hyperlink, MethodIcon } from "~/components";
 import { Confirm } from "~/components/Modals";
 import {
@@ -73,6 +73,13 @@ const SalesOrderSummary = ({
   const routeData = useRouteData<{
     salesOrder: SalesOrder;
     lines: SalesOrderLine[];
+    purchaseRequirements: Array<{
+      id: string;
+      requirementId: string;
+      status: string;
+      sourceLineId: string | null;
+      quantity: number | null;
+    }>;
     customer: Customer;
     quote: Quotation;
     invoiceSummary: {
@@ -128,8 +135,83 @@ const SalesOrderSummary = ({
     routeData?.lines?.some((line) => line.methodType === "Make to Order") ??
     false;
 
+  const purchaseLines =
+    routeData?.lines?.filter(
+      (line) => line.methodType === "Purchase to Order"
+    ) ?? [];
+  const hasPurchaseItems = purchaseLines.length > 0;
+  const purchaseRequirements = routeData?.purchaseRequirements ?? [];
+  const missingPurchaseLines = purchaseLines.filter(
+    (line) =>
+      !purchaseRequirements.some(
+        (requirement) => requirement.sourceLineId === line.id
+      )
+  );
+
   return (
     <>
+      {hasPurchaseItems && permissions.can("create", "purchasing") && (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <Trans>Purchase Requirements</Trans>
+            </CardTitle>
+            <CardDescription>
+              <Trans>
+                Purchase requirements link these purchase-to-order lines to
+                purchasing.
+              </Trans>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {purchaseRequirements.length > 0 ? (
+              <VStack spacing={2} className="items-start">
+                <p className="text-sm">
+                  <Trans>Purchase requirements created:</Trans>{" "}
+                  <span className="font-medium">
+                    {purchaseRequirements
+                      .map((requirement) => requirement.requirementId)
+                      .join(", ")}
+                  </span>
+                </p>
+                <Button asChild variant="secondary">
+                  <Link to={path.to.purchaseRequirements}>
+                    <Trans>View Purchase Requirements</Trans>
+                  </Link>
+                </Button>
+                {missingPurchaseLines.length > 0 && (
+                  <Form
+                    method="post"
+                    action={path.to.salesOrderPurchaseRequirements(orderId)}
+                  >
+                    <Button type="submit" variant="secondary">
+                      <Trans>Create Missing Purchase Requirements</Trans>
+                    </Button>
+                  </Form>
+                )}
+              </VStack>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground mb-3">
+                  <Trans>
+                    Create purchase requirements for the purchase-to-order lines
+                    on this sales order.
+                  </Trans>
+                </p>
+                <Form
+                  method="post"
+                  action={path.to.salesOrderPurchaseRequirements(orderId)}
+                >
+                  <Button type="submit">
+                    <Trans>Create Purchase Requirements</Trans>
+                  </Button>
+                </Form>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {["To Ship and Invoice", "To Ship"].includes(
         routeData?.salesOrder?.status ?? ""
       ) &&

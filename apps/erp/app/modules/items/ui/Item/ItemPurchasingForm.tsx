@@ -38,18 +38,20 @@ const ItemPurchasingForm = ({
   if (!itemId) throw new Error("itemId not found");
 
   const [suppliers] = useSuppliers();
-  const allowedSuppliersOptions = suppliers?.reduce(
-    (acc, supplier) => {
-      if (allowedSuppliers?.includes(supplier.id)) {
-        acc.push({
-          label: supplier.name,
-          value: supplier.id
-        });
-      }
-      return acc;
-    },
-    [] as { label: string; value: string }[]
-  );
+  // Preferred supplier is normally chosen among the item's supplier parts, but
+  // an item that has none yet must still be able to declare a preferred
+  // supplier (purchasing planning orders from it). Without this fallback the
+  // select renders "No options available" and the field is a dead end until a
+  // supplier part is created on the same page.
+  const allowedSuppliersOptions = (suppliers ?? [])
+    .filter(
+      (supplier) =>
+        !allowedSuppliers?.length || allowedSuppliers.includes(supplier.id)
+    )
+    .map((supplier) => ({
+      label: supplier.name,
+      value: supplier.id
+    }));
 
   const routeData = useRouteData<{ partSummary: PartSummary }>(
     path.to.part(itemId)

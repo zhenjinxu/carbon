@@ -46,7 +46,7 @@ type IssuesTableProps = {
 const IssuesTable = memo(({ data, types, count }: IssuesTableProps) => {
   const navigate = useNavigate();
   const { t } = useLingui();
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateTime } = useDateFormatter();
   const permissions = usePermissions();
   const deleteDisclosure = useDisclosure();
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
@@ -286,14 +286,23 @@ const IssuesTable = memo(({ data, types, count }: IssuesTableProps) => {
       {
         accessorKey: "createdAt",
         header: t`Created At`,
-        cell: (item) => formatDate(item.getValue<string>()),
+        cell: (item) => formatDateTime(item.getValue<string>()),
         meta: {
           icon: <LuCalendar />
         }
       }
     ];
     return [...defaultColumns, ...customColumns];
-  }, [customColumns, items, locations, people, types, t, formatDate]);
+  }, [
+    customColumns,
+    items,
+    locations,
+    people,
+    types,
+    t,
+    formatDate,
+    formatDateTime
+  ]);
 
   const renderContextMenu = useCallback(
     (row: Issue) => {

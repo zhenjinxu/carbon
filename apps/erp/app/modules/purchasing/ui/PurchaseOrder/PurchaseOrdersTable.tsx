@@ -1,4 +1,5 @@
 import {
+  Badge,
   Checkbox,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -9,7 +10,8 @@ import {
   MenuIcon,
   MenuItem,
   toast,
-  useDisclosure
+  useDisclosure,
+  VStack
 } from "@carbon/react";
 import { getLocalTimeZone, today } from "@internationalized/date";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -22,6 +24,7 @@ import {
   LuCopy,
   LuCreditCard,
   LuDollarSign,
+  LuGitBranch,
   LuHandCoins,
   LuPencil,
   LuQrCode,
@@ -70,7 +73,7 @@ const PurchaseOrdersTable = memo(
     const { t } = useLingui();
     const permissions = usePermissions();
     const currencyFormatter = useCurrencyFormatter();
-    const { formatDate } = useDateFormatter();
+    const { formatDate, formatDateTime } = useDateFormatter();
 
     const [selectedPurchaseOrder, setSelectedPurchaseOrder] =
       useState<PurchaseOrder | null>(null);
@@ -106,6 +109,77 @@ const PurchaseOrdersTable = memo(
           ),
           meta: {
             icon: <LuBookMarked />
+          }
+        },
+        {
+          id: "origin",
+          header: "上级单据",
+          cell: ({ row }) => {
+            const order = row.original as PurchaseOrder & {
+              jobId?: string | null;
+              jobReadableId?: string | null;
+              mrpParentJobs?: { id: string; readableId: string }[];
+              mrpSalesOrders?: { id: string; readableId: string }[];
+            };
+            const parents = order.mrpParentJobs ?? [];
+            const salesOrders = order.mrpSalesOrders ?? [];
+
+            if (order.jobId && order.jobReadableId) {
+              return (
+                <Hyperlink to={path.to.job(order.jobId)}>
+                  {order.jobReadableId}
+                </Hyperlink>
+              );
+            }
+            if (parents.length > 0) {
+              return (
+                <VStack spacing={0}>
+                  <HStack spacing={1}>
+                    {parents.map(
+                      (
+                        parent: { id: string; readableId: string },
+                        index: number
+                      ) => (
+                        <span key={parent.id} className="whitespace-nowrap">
+                          {index > 0 ? "、" : null}
+                          <Hyperlink to={path.to.job(parent.id)}>
+                            {parent.readableId}
+                          </Hyperlink>
+                        </span>
+                      )
+                    )}
+                  </HStack>
+                  {salesOrders.length > 0 ? (
+                    <HStack
+                      spacing={1}
+                      className="text-xs text-muted-foreground"
+                    >
+                      <span>源销售订单：</span>
+                      {salesOrders.map(
+                        (
+                          salesOrder: { id: string; readableId: string },
+                          index: number
+                        ) => (
+                          <span
+                            key={salesOrder.id}
+                            className="whitespace-nowrap"
+                          >
+                            {index > 0 ? "、" : null}
+                            <Hyperlink to={path.to.salesOrder(salesOrder.id)}>
+                              {salesOrder.readableId}
+                            </Hyperlink>
+                          </span>
+                        )
+                      )}
+                    </HStack>
+                  ) : null}
+                </VStack>
+              );
+            }
+            return <Badge variant="secondary">手动</Badge>;
+          },
+          meta: {
+            icon: <LuGitBranch />
           }
         },
         {
@@ -297,7 +371,7 @@ const PurchaseOrdersTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created At`,
-          cell: (item) => formatDate(item.getValue<string>()),
+          cell: (item) => formatDateTime(item.getValue<string>()),
           meta: {
             icon: <LuCalendar />
           }
@@ -338,7 +412,8 @@ const PurchaseOrdersTable = memo(
       shippingMethods,
       paymentTerms,
       t,
-      formatDate
+      formatDate,
+      formatDateTime
     ]);
 
     const fetcher = useFetcher<typeof action>();
@@ -464,7 +539,6 @@ const PurchaseOrdersTable = memo(
             paymentTermName: false,
             dropShipment: false,
             createdBy: false,
-            createdAt: false,
             updatedBy: false,
             updatedAt: false
           }}

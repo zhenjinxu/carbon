@@ -201,6 +201,19 @@ async function issueJobOperationMaterials(
 
     const quantityToIssue = Number(material.quantity) * quantity;
 
+    const estimatedQuantity = Number(material.estimatedQuantity ?? 0);
+    const alreadyIssued = Number(material.quantityIssued ?? 0);
+    if (
+      estimatedQuantity > 0 &&
+      alreadyIssued + quantityToIssue > estimatedQuantity + 0.000001
+    ) {
+      throw new Error(
+        `Over-issue blocked: ${material.itemId} would reach ${
+          alreadyIssued + quantityToIssue
+        } but the estimated quantity is ${estimatedQuantity}`
+      );
+    }
+
     let proposedStorageUnitId = material.storageUnitId;
 
     if (!proposedStorageUnitId) {
@@ -767,6 +780,14 @@ const payloadValidator = z.discriminatedUnion("type", [
       "Negative Adjmt.",
     ]),
     materialId: z.string().optional(),
+    companyId: z.string(),
+    userId: z.string(),
+  }),
+  z.object({
+    type: z.literal("unissueMaterial"),
+    materialId: z.string(),
+    jobOperationId: z.string(),
+    quantity: z.number().positive(),
     companyId: z.string(),
     userId: z.string(),
   }),
@@ -1358,6 +1379,20 @@ serve(async (req: Request) => {
                 ? Number(quantity)
                 : Number(quantity) - Number(material?.quantityIssued); // set quantity
 
+            const estimatedQuantity = Number(material?.estimatedQuantity ?? 0);
+            const alreadyIssued = Number(material?.quantityIssued ?? 0);
+            if (
+              quantityToIssue > 0 &&
+              estimatedQuantity > 0 &&
+              alreadyIssued + quantityToIssue > estimatedQuantity + 0.000001
+            ) {
+              throw new Error(
+                `Over-issue blocked: ${material?.itemId ?? "material"} would reach ${
+                  alreadyIssued + quantityToIssue
+                } but the estimated quantity is ${estimatedQuantity}`
+              );
+            }
+
             if (
               material?.methodType !== "Make to Order" &&
               item?.itemTrackingType === "Inventory"
@@ -1523,6 +1558,142 @@ serve(async (req: Request) => {
             });
           }
         });
+        break;
+      }
+      case "unissueMaterial": {
+        const { materialId, jobOperationId, quantity, companyId, userId } =
+          validatedPayload;
+        const client = await requirePermissions(req, companyId, userId, {
+          update: "production",
+        });
+
+        const [accountingSettings, companyRecord] = await Promise.all([
+          client
+            .from("companySettings")
+            .select("accountingEnabled")
+            .eq("id", companyId)
+            .single(),
+          client.from("company").select("companyGroupId").eq("id", companyId).single(),
+        ]);
+        if (companyRecord.error) throw new Error("Failed to fetch company");
+        const accountingEnabled =
+          accountingSettings.data?.accountingEnabled ?? false;
+        const accountDefaults = accountingEnabled
+          ? await getDefaultPostingGroup(client, companyId)
+          : null;
+        if (
+          accountingEnabled &&
+          (accountDefaults?.error || !accountDefaults?.data)
+        ) {
+          throw new Error("Error getting account defaults");
+        }
+
+        const dimensions = accountingEnabled
+          ? await client
+              .from("dimension")
+              .select("id, entityType")
+              .eq("companyGroupId", companyRecord.data.companyGroupId)
+              .eq("active", true)
+              .in("entityType", ["ItemPostingGroup", "Location"])
+          : null;
+        const dimensionMap = new Map<string, string>();
+        if (dimensions?.data) {
+          for (const dim of dimensions.data) {
+            if (dim.entityType) dimensionMap.set(dim.entityType, dim.id);
+          }
+        }
+
+        await db.transaction().execute(async (trx) => {
+          const material = await trx
+            .selectFrom("jobMaterial")
+            .where("id", "=", materialId)
+            .selectAll()
+            .executeTakeFirst();
+          if (!material) throw new Error("Job material not found");
+
+          const issued = Number(material.quantityIssued ?? 0);
+          if (!(quantity > 0) || quantity > issued + 0.000001) {
+            throw new Error(
+              `Cannot return ${quantity}: only ${issued} has been issued`
+            );
+          }
+
+          const job = await trx
+            .selectFrom("job")
+            .where("id", "=", material.jobId!)
+            .select("locationId")
+            .executeTakeFirst();
+          const item = await trx
+            .selectFrom("item")
+            .where("id", "=", material.itemId!)
+            .select(["id", "itemTrackingType"])
+            .executeTakeFirst();
+
+          let storageUnitId = material.storageUnitId ?? null;
+          if (!storageUnitId && material.defaultStorageUnit) {
+            const pickMethod = await trx
+              .selectFrom("pickMethod")
+              .where("itemId", "=", material.itemId!)
+              .where("locationId", "=", job?.locationId!)
+              .select("defaultStorageUnitId")
+              .executeTakeFirst();
+            storageUnitId = pickMethod?.defaultStorageUnitId ?? null;
+          }
+          if (!storageUnitId) {
+            storageUnitId = await getStorageUnitWithHighestQuantity(
+              trx,
+              material.itemId!,
+              job?.locationId!
+            );
+          }
+
+          await trx
+            .updateTable("jobMaterial")
+            .set({ quantityIssued: issued - quantity })
+            .where("id", "=", materialId)
+            .execute();
+
+          if (
+            material.methodType !== "Make to Order" &&
+            item?.itemTrackingType === "Inventory"
+          ) {
+            await trx
+              .insertInto("itemLedger")
+              .values({
+                entryType: "Positive Adjmt.",
+                documentType: "Job Consumption",
+                documentId: material.jobId,
+                documentLineId: jobOperationId,
+                companyId,
+                itemId: material.itemId!,
+                locationId: job?.locationId,
+                storageUnitId,
+                quantity,
+                createdBy: userId,
+              })
+              .execute();
+
+            if (accountingEnabled && accountDefaults?.data) {
+              await createMaterialWipEntries(trx, {
+                consumptionLedgers: [
+                  { itemId: material.itemId!, quantity },
+                ],
+                jobId: material.jobId!,
+                operationId: jobOperationId,
+                description: "Material Return",
+                wipAccount: accountDefaults.data.workInProgressAccount,
+                inventoryAccount: accountDefaults.data.inventoryAccount,
+                dimensionMap,
+                jobLocationId: job?.locationId ?? null,
+                client,
+                db,
+                companyId,
+                userId,
+              });
+            }
+          }
+        });
+
         break;
       }
       case "scrapTrackedEntity": {

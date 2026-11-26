@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\candidate.json",
+    "sha256": "b86755c92963a45d115688c1d5393855adebd0d3390698bb475f310d3751b2e6",
+    "bytes": 5559
+  },
+  "artifact": {
+    "path": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\carbon-erp-runtime.html",
+    "sha256": "fa92f0c5a03f0d0921e3ffd1bc78cd20063459f5aba53ee46606276b7139ae35",
+    "bytes": 846418
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\review-2\\carbon-erp-runtime.finalize.json",
+    "summaryReceipt": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\review-2\\carbon-erp-runtime.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Object\\carbon\\.archify\\architecture-carbon-runtime-20261116-081500\\review-2\\carbon-erp-runtime.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4714,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

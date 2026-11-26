@@ -13,6 +13,14 @@ import {
 
 import { path } from "~/utils/path";
 
+export async function loader() {
+  // Deletions are submitted as POSTs from the list and detail modals. A GET
+  // here means a stale client (its route chunks changed after a deploy) or a
+  // bookmark/refresh, so send the user back to the list instead of returning
+  // React Router's "You made a GET request ... did not provide a loader" 400.
+  throw redirect(path.to.purchaseOrders);
+}
+
 export async function action({ request, params }: ActionFunctionArgs) {
   assertIsPost(request);
   const { client, userId } = await requirePermissions(request, {

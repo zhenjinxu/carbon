@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "ERP 受保护页面的一次请求",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": ".archify/sequence-erp-page-load-20261116-082000/carbon-erp-page-load.html",
+    "repository": {
+      "url": "https://github.com/zhenjinxu/carbon.git",
+      "provider": "github",
+      "revision": "fbdcafe62ae80a4aec2823ed8b5fdcf6a8dc53d3",
+      "link_mode": "web"
+    }
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "icon": "person",
+      "label": "浏览器",
+      "sublabel": "已登录会话"
+    },
+    {
+      "id": "alb",
+      "type": "cloud",
+      "label": "ALB",
+      "sublabel": "443 → 3000",
+      "sources": [{ "path": "sst.config.ts", "line": 34, "end_line": 37 }]
+    },
+    {
+      "id": "erp",
+      "type": "backend",
+      "label": "ERP Loader",
+      "sublabel": "x+_layout",
+      "sources": [
+        {
+          "path": "apps/erp/app/routes/x+/_layout.tsx",
+          "line": 90,
+          "end_line": 140
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Supabase Auth",
+      "sublabel": "GoTrue",
+      "sources": [
+        {
+          "path": "packages/auth/src/services/auth.server.ts",
+          "line": 495,
+          "end_line": 501
+        },
+        {
+          "path": "packages/auth/src/services/auth.server.ts",
+          "line": 63,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "权限缓存",
+      "sources": [
+        {
+          "path": "packages/auth/src/services/users.server.ts",
+          "line": 41,
+          "end_line": 68
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Supabase DB",
+      "sublabel": "PostgREST + RLS",
+      "sources": [
+        {
+          "path": "packages/auth/src/lib/supabase/client.ts",
+          "line": 50,
+          "end_line": 74
+        }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 150, "to": 252, "label": "请求进入" },
+    { "from": 252, "to": 445, "label": "鉴权与取数" },
+    { "from": 445, "to": 545, "label": "渲染与客户端" }
+  ],
+  "messages": [
+    {
+      "id": "page-get",
+      "from": "user",
+      "to": "alb",
+      "y": 170,
+      "label": "GET /x/... (Cookie: carbon)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "alb-forward",
+      "from": "alb",
+      "to": "erp",
+      "y": 198,
+      "label": "转发 3000"
+    },
+    {
+      "id": "verify-session",
+      "from": "erp",
+      "to": "auth",
+      "y": 226,
+      "label": "getUser(accessToken)",
+      "variant": "security",
+      "note": "verify: true，布局 loader 每次执行都校验"
+    },
+    {
+      "id": "session-valid",
+      "from": "auth",
+      "to": "erp",
+      "y": 281,
+      "label": "user 有效",
+      "variant": "return"
+    },
+    {
+      "id": "claims-read",
+      "from": "erp",
+      "to": "redis",
+      "y": 309,
+      "label": "GET 权限缓存"
+    },
+    {
+      "id": "claims-hit",
+      "from": "redis",
+      "to": "erp",
+      "y": 337,
+      "label": "claims / miss",
+      "variant": "return"
+    },
+    {
+      "id": "parallel-queries",
+      "from": "erp",
+      "to": "db",
+      "y": 365,
+      "label": "14 个查询并行 (Promise.all)",
+      "variant": "emphasis",
+      "note": "公司、设置、自定义字段、保存视图…"
+    },
+    {
+      "id": "query-rows",
+      "from": "db",
+      "to": "erp",
+      "y": 431,
+      "label": "rows",
+      "variant": "return"
+    },
+    {
+      "id": "ssr-html",
+      "from": "erp",
+      "to": "alb",
+      "y": 459,
+      "label": "HTML（刷新时带 Set-Cookie）",
+      "variant": "return"
+    },
+    {
+      "id": "html-response",
+      "from": "alb",
+      "to": "user",
+      "y": 487,
+      "label": "200 HTML",
+      "variant": "return"
+    },
+    {
+      "id": "hydrate",
+      "from": "user",
+      "to": "db",
+      "y": 515,
+      "label": "水合后 supabase-js 直连",
+      "variant": "dashed"
+    }
+  ],
+  "activations": [
+    { "participant": "alb", "from": 165, "to": 495, "type": "cloud" },
+    { "participant": "erp", "from": 172, "to": 470, "type": "backend" },
+    { "participant": "auth", "from": 222, "to": 286, "type": "security" },
+    { "participant": "redis", "from": 305, "to": 342, "type": "database" },
+    { "participant": "db", "from": 360, "to": 438, "type": "database" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "每请求的鉴权往返",
+      "items": [
+        "requireAuthSession(verify: true) 会调用 GoTrue 的 getAuth getUser 校验 access token",
+        "token 临近过期时改为 refreshSession，并且对 GET 用 302 重写到同一路径来下发新 cookie",
+        "未登录或校验失败直接 302 到 /login"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "一次 loader 里的并行取数",
+      "items": [
+        "company / settings / 自定义字段 / 保存视图等 14 个调用走同一个 Promise.all",
+        "大多走 PostgREST（Bearer token + RLS），个别走 service role",
+        "权限声明优先读 Redis，未命中才回落到数据库并写回缓存"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "渲染之后",
+      "items": [
+        "SSR 返回带数据的 HTML，浏览器水合后不再走 ALB 取数",
+        "客户端 supabase-js 用 anon key + 用户 token 直连，权限仍由 RLS 决定",
+        "客户端 SDK 自带 25s 超时与两次重试（可重试状态码 500/502/503/504/512/408/524）"
+      ]
+    }
+  ]
+}

@@ -46,7 +46,7 @@ function computeProgress(row: InboundInspection): {
 const InboundInspectionsTable = memo(
   ({ data, count }: InboundInspectionsTableProps) => {
     const { t } = useLingui();
-    const { formatDate } = useDateFormatter();
+    const { formatDateTime } = useDateFormatter();
     const [params] = useUrlParams();
     const [items] = useItems();
 
@@ -159,11 +159,13 @@ const InboundInspectionsTable = memo(
           accessorKey: "createdAt",
           header: t`Received At`,
           cell: ({ row }) =>
-            row.original.createdAt ? formatDate(row.original.createdAt) : "",
+            row.original.createdAt
+              ? formatDateTime(row.original.createdAt)
+              : "",
           meta: { icon: <LuCalendar /> }
         }
       ];
-    }, [items, t, params, formatDate]);
+    }, [items, t, params, formatDateTime]);
 
     return (
       <Table<InboundInspection>

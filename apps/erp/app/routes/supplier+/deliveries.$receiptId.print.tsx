@@ -4,6 +4,7 @@ import { Link, useLoaderData } from "react-router";
 import {
   getSupplierPortalDeliveryNote,
   getSupplierPortalDeliveryNoteLines,
+  getUnitNamesByCode,
   requireSupplierAccount
 } from "~/modules/purchasing/supplier-portal.server";
 import { path } from "~/utils/path";
@@ -40,6 +41,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     throw new Response("Failed to load delivery note lines", { status: 500 });
   }
 
+  const unitNames = await getUnitNamesByCode(
+    client,
+    companyId,
+    (lines.data ?? []).map((line) => line.unitOfMeasure)
+  );
+
   const origin = process.env.SUPPLIER_PORTAL_URL || new URL(request.url).origin;
   const deliveryUrl = `${origin}${path.to.supplierPortalDelivery(
     deliveryNote.data.id
@@ -49,6 +56,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return {
     deliveryNote: deliveryNote.data,
     lines: lines.data ?? [],
+    unitNames,
     qrCode,
     deliveryUrl
   };
@@ -68,8 +76,11 @@ function formatDate(value: string | null | undefined) {
 }
 
 export default function SupplierPortalDeliveryPrintRoute() {
-  const { deliveryNote, lines, qrCode, deliveryUrl } =
+  const { deliveryNote, lines, unitNames, qrCode, deliveryUrl } =
     useLoaderData<typeof loader>();
+
+  const formatUnit = (code: string | null | undefined) =>
+    code ? (unitNames[code] ?? code) : "-";
 
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-5xl flex-col gap-6 bg-white p-8 text-black print:p-0">
@@ -130,7 +141,8 @@ export default function SupplierPortalDeliveryPrintRoute() {
                   {line.description || "-"}
                 </td>
                 <td className="px-3 py-2 text-right">
-                  {formatNumber(line.receivedQuantity)} {line.unitOfMeasure}
+                  {formatNumber(line.receivedQuantity)}{" "}
+                  {formatUnit(line.unitOfMeasure)}
                 </td>
                 <td className="px-3 py-2 text-right print:hidden">
                   <Link

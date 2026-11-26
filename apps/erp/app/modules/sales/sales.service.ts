@@ -1149,7 +1149,7 @@ export async function getQuotes(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "quoteId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -1802,7 +1802,7 @@ export async function getSalesRFQs(
   }
 
   query = setGenericQueryFilters(query, args, [
-    { column: "rfqId", ascending: false }
+    { column: "createdAt", ascending: false }
   ]);
   return query;
 }
@@ -5227,6 +5227,22 @@ export async function cancelSalesOrder(
   const cancelledJobIds = (jobUpdate.data ?? [])
     .map((j) => j.id)
     .filter((v): v is string => Boolean(v));
+
+  // Keep parity with cancelling a job directly: give its MRP allocations back
+  // so the demand can be re-planned. Without this the cancelled jobs would keep
+  // their material coverage until a later reconciliation.
+  for (const jobId of cancelledJobIds) {
+    const { error: releaseError } = await (client as any).rpc(
+      "release_mrp_allocations_for_job",
+      { p_job_id: jobId, p_user_id: args.userId }
+    );
+    if (releaseError) {
+      console.error(
+        `Failed to release MRP allocations for cancelled job ${jobId}`,
+        releaseError
+      );
+    }
+  }
 
   return {
     success: true,

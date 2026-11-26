@@ -11,7 +11,7 @@ import {
   LuPencil,
   LuUser
 } from "react-icons/lu";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { EmployeeAvatar, Hyperlink, SupplierAvatar, Table } from "~/components";
 import { useDateFormatter, usePermissions, useUrlParams } from "~/hooks";
 import type { SupplierDeliveryNote } from "~/modules/inventory";
@@ -143,8 +143,8 @@ const DeliveryNotesTable = memo(({ data, count }: DeliveryNotesTableProps) => {
       defaultColumnPinning={{ left: ["receiptId"] }}
       defaultColumnVisibility={{ createdBy: false }}
       primaryAction={
-        <Button isDisabled variant="secondary">
-          <Trans>供应商门户推送</Trans>
+        <Button asChild variant="secondary">
+          <Link to={path.to.deliveryNotesImport}>导入送货单</Link>
         </Button>
       }
       renderContextMenu={renderContextMenu}

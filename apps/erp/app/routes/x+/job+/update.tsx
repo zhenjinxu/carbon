@@ -235,6 +235,13 @@ export async function action({ request }: ActionFunctionArgs) {
           console.error(recalculate.error);
           return recalculate;
         }
+
+        // Quantity went down: give the surplus allocations back to the pool
+        // immediately instead of waiting for the next MRP run.
+        await (serviceRole as any).rpc(
+          "release_surplus_mrp_allocations_for_job",
+          { p_job_id: id as string, p_user_id: userId }
+        );
       }
 
       return quantityUpdate;

@@ -34,7 +34,7 @@ const PurchasingRFQsTable = memo(
     const { t } = useLingui();
     const permissions = usePermissions();
     const navigate = useNavigate();
-    const { formatDate } = useDateFormatter();
+    const { formatDate, formatDateTime } = useDateFormatter();
     const [suppliers] = useSuppliers();
 
     const [selectedPurchasingRFQ, setSelectedPurchasingRFQ] =
@@ -187,7 +187,7 @@ const PurchasingRFQsTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created At`,
-          cell: (item) => formatDate(item.getValue<string>()),
+          cell: (item) => formatDateTime(item.getValue<string>()),
           meta: {
             icon: <LuCalendar />
           }
@@ -220,7 +220,15 @@ const PurchasingRFQsTable = memo(
       ];
 
       return [...defaultColumns, ...customColumns];
-    }, [people, customColumns, suppliers.find, suppliers.map, t, formatDate]);
+    }, [
+      people,
+      customColumns,
+      suppliers.find,
+      suppliers.map,
+      t,
+      formatDate,
+      formatDateTime
+    ]);
 
     const renderContextMenu = useMemo(() => {
       return (row: PurchasingRFQ) => (
@@ -256,7 +264,6 @@ const PurchasingRFQsTable = memo(
             left: ["rfqId"]
           }}
           defaultColumnVisibility={{
-            createdAt: false,
             updatedAt: false,
             updatedBy: false
           }}

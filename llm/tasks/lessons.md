@@ -975,11 +975,18 @@ Patterns learned from corrections. Review at the start of each session.
 
 - Evidence: On 2026-09-30, Kaimidi BOM import failed with `column "kmaCode" of relation "part" does not exist` after the UI/code changes were present but migration `20260930153200_kaimidi_bom_part_fields.sql` had not been applied to the local database.
 - Rule: When a feature adds database columns or rebuilds PostgREST-facing views, do not validate only by build/tests. Apply the migration to the target database, register it in `supabase_migrations.schema_migrations`, refresh PostgREST schema cache, and verify both base table and view columns before retrying the UI.
-## Kaimidi BOM import must not create recursive make-method links for reused assemblies
+## Kaimidi BOM import must preserve acyclic recursive links and refresh existing item classification
 
-- Evidence: On 2026-09-30, after importing `0-BOM MLS 50B-PG-0930.XLSX`, opening parent parts such as `1-0401-00000-001` and `1-0401-10000-001` failed with `TypeError: Failed to fetch` on the part details route. A recursive database walk over Kaimidi-imported `makeMethod`/`methodMaterial.materialMakeMethodId` rows found cycles, including a self-reference through `kmabom_d8ade7a51f54d96c1bd0a719` that was reachable from those parent assemblies.
-- Rule: For Kaimidi BOM imports, preserve direct parent-child `methodMaterial` rows but do not set `materialMakeMethodId` from child Make methods unless the BOM tree renderer and SQL shape are path-aware and proven safe for repeated subassemblies. Reused assemblies can otherwise create duplicate or cyclic material nodes during `get_method_tree` expansion.
-- Guardrail: When only some imported parent parts fail to open while leaf/detail rows work, check the recursive method graph before treating it as a route or network problem. Repair existing imported data by clearing Kaimidi `methodMaterial.materialMakeMethodId` links, then verify cycle count is zero and affected root methods return finite tree rows.
+- Evidence: On 2026-10-20, the real `0-BOM MLS 50B-PG-0930.XLSX` contained 262 direct edges, 74 branch nodes, 71 safe recursive method links, and one self-reference (`1-0401-10401 -> 1-0401-10401`). Clearing every `materialMakeMethodId` prevented cycles but also reduced valid assemblies to one level. In addition, conflict `doNothing()` left the existing root `1-0401-00000-001` classified as Buy/Pull from Inventory, so the details page did not enter the manufacturing BOM view after reimport.
+- Rule: Reused subassemblies are valid DAG nodes, not cycles. Process direct edges in source order, retain every direct `methodMaterial` row, and create a recursive method link whenever the child has descendants unless the link is a self-reference or would make the child reach the parent.
+- Rule: An idempotent authoritative BOM reimport must update existing item master fields supplied by the template, including name, description, replenishment system, default method type, unit of measure, and source notes. It must not limit conflict handling to new rows when existing classifications control downstream UI and behavior.
+- Guardrail: Verify both graph data and runtime behavior after a repair: finite recursive traversal, expected direct/recursive link counts, root classification, deep browser expansion, and an unchanged direct-edge count after another reimport.
+
+## Kaimidi BOM structure overrides a purchased category on parent rows
+
+- Evidence: On 2026-10-20, real workbook product 2 `1-0401-52000` and its branch rows `1-0401-52100` / `1-0401-52200` were marked `外购Purch` but had explicit descendants in `级号`. Category-first classification imported them as Buy/Purchase to Order, so Carbon showed the root as a purchasing item and did not render its BOM tree, while products 1 and 3 expanded normally.
+- Rule: After direct BOM edges are parsed, every code that appears as a `parentCode` must be classified as Make/Make to Order. Structural parenthood is authoritative over `Category-process`; rows that never act as parents remain classified from the category field.
+- Guardrail: Include a regression fixture where both a root and a nested assembly are marked purchased but own children, then verify the real workbook's three roots, direct-edge counts, expandable branches, browser tree depth, and unchanged leaf purchasing classification.
 ## Supplier portal mode must block ERP `/x/*` layouts
 
 - Evidence: On 2026-10-09, the standalone supplier portal service on `localhost:3002` had `CARBON_PORTAL_MODE=supplier` and `/` redirected to `/supplier`, but visiting `/x` still rendered the full ERP workspace because the authenticated `x+/_layout` loader did not check portal mode.
@@ -1012,3 +1019,548 @@ Patterns learned from corrections. Review at the start of each session.
 
 - Evidence: Material and consumable detail parent routes built Used In trees with `t` labels but did not call `useLingui()`, causing `/x/material/:itemId/details` and `/x/consumable/:itemId/details` to throw `ReferenceError: t is not defined` while parts/tools worked.
 - Rule: Any route/component that constructs translated JSX data arrays with `t\`...\`` must import `useLingui` from `@lingui/react/macro` and declare `const { t } = useLingui()` in that component, even if sibling routes already do so.
+
+## 2026-10-26 - Optional supplier rows and missing event interceptors surface as PGRST116
+
+- Evidence: On 2026-10-26, clicking 订单 on `/x/purchasing/planning` failed with `Failed to create PO for supplier sup_P7L1y9w8DM2e7qjWfHQrFz: Cannot coerce the result to a single JSON object`. PostgREST returned `PGRST116` ("The result contains 0 rows") for `supplierPayment` and `supplierShipping` because that supplier had neither row, and `getSupplierPayment`/`getSupplierShipping` read them with `.single()`. The rows were missing because `scripts/fix-duplicate-triggers.sql` grouped `information_schema.triggers` (one row per trigger event) by trigger name, so every multi-event `trg_event_sync_*` / `trg_event_after_sync_*` interceptor looked duplicated and was dropped: 0 row-level interceptors remained while 282 async (single-event) triggers survived, and `sync_create_supplier_entries` never ran for suppliers created afterwards. 36,257 of 37,885 Parts also had no `itemReplenishment` row, which the same action read with `.single()`.
+- Rule: One-to-one optional configuration rows must be read with `.maybeSingle()`; "no row" is a valid state, not a query error, and it must not abort a document flow. `insertPurchaseOrder`, `upsertPurchaseOrder` and `insertPurchaseInvoice` must pass null payment/shipping terms instead of destructuring `.data`.
+- Rule: Never infer duplicate triggers from `information_schema.triggers`; use `pg_trigger` (one row per trigger). Before trusting the migration ledger, verify interceptor health with `pg_trigger` or the `eventSystemTrigger` view.
+- Guardrail: Repair with idempotent, tenant-scoped migrations (backfill derived rows; re-run `attach_event_trigger` with the full interceptor arrays), then prove it with rolled-back probe inserts (supplier → payment/shipping/group, customer, item → replenishment/cost/unitSalePrice/planning, location → itemPlanning) and one real action call through the HTTP route.
+- Residual: this database's `sync_create_supplier_entries` / `sync_create_customer_entries` bodies are older than the ledger and do not create `supplierTax` / `customerTax`; existing suppliers and customers were backfilled, new ones rely on those stale bodies until the functions are recreated.
+
+## 2026-10-26 - Job material session actions must not report success when nothing was created
+
+- Evidence: On 2026-10-26, clicking Create in the job materials Actions panel for J000027 (`ASM-LEAF-004` 控制芯片, `ASM-LEAF-005` 电容阵列) toasted "Session processed successfully, but without any transfers or orders". ERP logs showed `[Purchase Orders] No supplier found for item ...` for both items: they are Buy items with no `supplierPart` row and no `preferredSupplierId`, so the buy branch `continue`d without recording anything and the action still returned `success: true`, so the panel cleared the session.
+- Rule: A server action that fans out over items must collect a per-item skip reason. If no entity was created, return `success: false` with the reasons; if some were created, return success but list the skipped items. A `continue` on a missing prerequisite (no supplier, no stock, supplier lookup failure, downstream planning call rejected) must never end in a success toast.
+- Guardrail: Verify both branches through the real route with the real form payload. Without the prerequisite the response must be `success:false` with an actionable message ("no supplier configured, add a supplier to the item before ordering"); with the prerequisite temporarily configured (and removed afterwards) the response must create the expected documents, e.g. one Planned purchase order with one line per material.
+
+## 2026-10-26 - Preferred supplier must not be limited to existing supplier parts
+
+- Evidence: On 2026-10-26, the part `ASM-LEAF-004` purchasing tab showed "No options available" in the 首选供应商 select. `ItemPurchasingForm` built its options by keeping only suppliers present in the item's `supplierPart` rows, so an item without supplier parts filtered the whole supplier store away even though the company had 5 suppliers. Running the same PostgREST query with the signed-in user's identity returned `HTTP 200, rows=5` for `supplier` and 0 rows for `supplierPart`, proving the store was populated and only the filter emptied the list.
+- Rule: A filter that can legitimately match nothing must not turn a populated picker into a dead end. When an item has no supplier parts yet, the preferred-supplier select lists all company suppliers; the restriction applies only once supplier parts exist.
+- Rule: `itemReplenishment.preferredSupplierId` is an authoritative ordering source (purchasing planning orders from it), so per-item ordering must accept it even when no `supplierPart` row exists. `supplierPart` remains the price/UoM/conversion record, not the only way to declare a supplier.
+- Guardrail: Verify pickers against the real RLS path (mint the signed-in user's JWT and query the same table) and verify the downstream effect with the real action: setting only `preferredSupplierId` and then running the job materials ORDER session created a Planned PO with both lines while `supplierPart` stayed empty.
+
+## 2026-10-27 - Job material order quantity must be the uncovered requirement and must net planned POs
+
+- Evidence: Purchase orders created from J000027's Actions panel contained `ASM-LEAF-004` × 2 and `ASM-LEAF-005` × 12 although the job requires 1 and 6, and a second Create doubled them again (× 4 / × 24). `JobMaterialsTable` computed `estimatedQuantity - (quantityOnHand + incoming - required)`, which adds the shortage to the requirement: `get_job_quantity_on_hand` returned estimated 1/6, required 1/6, on hand 0, incoming 0, so the panel ordered 2/12. Separately, `get_job_quantity_on_hand` counted only POs in `To Receive` / `To Receive and Invoice`, so a PO created by the panel (status `Planned`) never cleared the shortage, the panel kept offering the same order, and the next click added the same quantity to the existing line. The purchasing-planning and demand-planning RPCs already counted `Planned`.
+- Rule: The order quantity for a shortage is the uncovered requirement: `required - (quantityOnHand + incoming)`. Never add the requirement to the shortage.
+- Rule: Every supply-netting query must use the same PO status set as the planning RPCs (`To Receive`, `To Receive and Invoice`, `Planned`). Otherwise documents created by the panel are invisible to its own netting and repeated clicks create duplicate demand.
+- Guardrail: Verify with the real RPC values: after the fix `quantityOnPurchaseOrder` matches the PO quantity, the shortage is 0 and the Actions panel no longer offers the item. Correct documents created by the defect (PO lines, and the `supplyForecast` rows that mirror them) so their quantity matches the requirement, and change quantities through the app route so `quantityToReceive` (a generated column) follows.
+
+## 2026-10-27 - Action-only routes need a GET fallback and hot deploys must keep old chunks
+
+- Evidence: On 2026-10-27, deleting `PO000010` from the purchase orders list failed with a router error. ERP logs showed `GET /x/purchase-order/po_GDCYJ9wb445Ze96X6LazNb/delete 400` ("You made a GET request ... did not provide a loader") twice and **no POST**, while the earlier successful delete of `PO000009` had been `POST .../delete.data 202`. The tab had stayed open across a deploy that replaced `apps/erp/build` after `rm -rf` (new hashed route chunks), so the client fell back to a document request for the route. The delete action itself was healthy: on a fresh load the same UI flow produced `POST .../delete.data` and removed the row (headless Chrome trace + screenshots).
+- Rule: Route modules that only implement `action` must answer a GET with a redirect. Leaving them loader-less turns stale clients, bookmarks and refreshes into React Router's "did not provide a `loader`" 400.
+- Rule: When replacing a running app's build, keep the previous hashed chunks available (merge-copy instead of deleting the build directory) so tabs opened before the deploy can still lazy-load route modules. After a hot deploy, reload before judging a UI failure.
+- Guardrail: For a UI failure that follows a deploy, compare the failing request in the server log with a successful earlier one (`POST .data` vs document `GET`) and reproduce the flow with real mouse events in headless Chrome (Radix menus open on pointerdown, not programmatic `.click()`), then verify the row is gone from both the UI and the database.
+
+## 2026-10-27 - Job materials Create can legitimately create a transfer, and unassigned stock must count as on-hand
+
+- Evidence: On 2026-10-27 the J000028 materials panel Create was clicked and the panel disappeared without a purchase order. The server log shows one `POST .../materials/session/new.data 200` (68 ms) and **no** `POST /x/purchasing/planning/update`; the database gained `stockTransfer` ST000001 with one line `ASM-LEAF-005` 6 units from a NULL source storage unit into `su_b02`, status Released. `get_job_quantity_on_hand` reported required 2/12 vs on hand 1/6 plus incoming 1/6 from the released PO000013, so no order line existed; the only panel item was a put-away transfer. Separately, 14 units of `ASM-LEAF-005` sat in `itemLedger` with `storageUnitId` NULL, but the function reported `quantityOnHandNotInStorageUnit = 0`: its join used `jm."storageUnitId" != il."storageUnitId"`, which is NULL (not true) for a NULL ledger storage unit, so unassigned stock was counted in neither bucket.
+- Rule: When a materials panel creates nothing but the session closes, check which document type it created (transfer vs order) before treating it as a failure; a NULL `fromStorageUnitId` is a legitimate source meaning "stock not in any storage unit" (put-away), not invalid data.
+- Rule: On-hand split queries must use `IS DISTINCT FROM` / `IS NOT DISTINCT FROM`. Plain `!=` / `=` silently drops NULL storage-unit rows and understates available supply, which can hide stock from transfer suggestions and distort order quantities.
+- Guardrail: During an investigation, do not delete or cancel documents the user created unless the data proves them invalid; if that happened, restore an equivalent state and say so explicitly. Verify material needs with the real RPC values (required, on hand in/out of the unit, in transit, incoming) instead of reading the table by eye.
+
+## 2026-10-27 - Enriching a make part's material list from its drawing PDF
+
+- Evidence: Part `1924725417` (固定板) had an active make method with **no** `methodMaterial` rows and a 55-byte placeholder `1924725417.pdf` in Storage; the real drawing is `E:\Wodi_Project\零件图纸-4\1924725417.pdf`. Extracting it with pdfjs showed 材料 `6061-T6 (GB)`, 图号 `1924725417`, 重量 `0.55` kg, and the side view dimension `12` (板厚), overall 200×170 with 6×φ12.50, 4-φ9, φ61 through holes and 4-C5 chamfers. 1,619 of the 3,017 U8-imported `methodMaterial` rows still have `quantity = 0` although `customFields.u8Bom.baseQtyN` holds the real usage, which is why MRP computes zero material demand for those parts.
+- Rule: Raw-material items must encode material **and** the form-specific size so the part can only be built from the correct stock: 板材 = 材质 + 板厚 (e.g. `6061-T6 铝板-12.0`), 管材 = 材质 + 外径×壁厚 (e.g. `20# 无缝管-Φ57×3.5`), 棒料 = 材质 + 直径 (e.g. `45# 圆钢-Φ30`). Keep the usage unit (kg for plate/bar stock) on both the item and the BOM row.
+- Rule: The BOM row's `quantity` is the per-unit material usage that MRP multiplies; never leave it 0 when the drawing specifies a usage or the geometry allows computing it. A drawing's stated weight and its dimensions can disagree (here 0.55 kg matches a 6 mm blank, while the side view specifies 12 mm) — state which value was used and why.
+- Guardrail: For this dataset, the canonical creation path is the PLM API (`POST /api/plm/items`, then `POST /api/plm/items/:readableId/bom`), which goes through `upsertPart` / `upsertMethodMaterial` and therefore also gets the item interceptor's derived rows (`itemReplenishment`, `itemCost`, `itemPlanning`, `itemUnitSalePrice`). Verify with `get_method_tree(<makeMethodId>)` plus the part's BOM page before declaring the data complete.
+- Correction: the Carbon copy of `1924725417.pdf` was **not** a placeholder — `document.size` said 55 bytes (stale metadata) while `storage.objects.metadata->>'size'` and `/file/preview/private/...` both return the real 56,787-byte PDF whose sha256 equals the disk drawing. Always download the storage object (or hit the preview route) before judging a document invalid, and fix stale `document.size` from `storage.objects` rather than trusting the column.
+
+## 2026-10-27 - Backfilling U8 BOM material usage (quantity) without double-counting mirrors
+
+- Evidence: 1,619 normalized `mmat_*` rows had `quantity = 0` while `customFields.u8Bom.baseQtyN > 0` and `baseQtyD = 1`; every one of them carried the same `updatedAt` (2026-07-30 06:47:45) and `updatedBy`, i.e. a single bulk update zeroed them (the importer itself writes `baseQtyN / baseQtyD`). After the backfill, 0 rows remain with a zero quantity and a positive source quantity, and sample parts show the real usage (e.g. `1927930103` → `372236000402` 0.81 kg).
+- Rule: `customFields.u8Bom.baseQtyN/baseQtyD` is the authoritative imported usage. `methodMaterial.quantity` must be backfilled with an idempotent statement that only touches rows still at 0 and whose source values are positive, and the migration should assert that no such row remains.
+- Rule: The same `(makeMethodId, itemId)` can carry both a normalized `mmat_*` row (`customFields.u8Bom`) and a legacy mirror (`u8material_*`, `customFields.u8`). Backfill only the normalized row; 176 duplicate pairs exist and 49 of them already had both quantities positive before the backfill, so a later dedupe must be reviewed separately instead of zeroing or deleting rows blindly.
+- Guardrail: Before a bulk quantity repair, group the affected rows by `updatedAt`/`updatedBy` and by `baseQtyN`/`baseQtyD` sanity, then verify in the UI on a part whose BOM previously showed 0.
+
+## 2026-10-27 - Removing duplicate U8 BOM mirror rows safely
+
+- Evidence: 176 make-method/material pairs held both a normalized row (`customFields.u8Bom`, id prefix `mmat_`, holding the external integration mapping) and a legacy mirror (`customFields.u8`, mostly `u8material_*`); 49 pairs had both quantities positive and 127 had a zero mirror, so the same material appeared twice in the BOM (e.g. `146001020100` listed 18 rows instead of 9). Every pair shared the same `opComponentId`, 175 mappings pointed at the normalized row and none at the mirror, and no `methodMaterial.materialMakeMethodId` referenced a mirror.
+- Rule: Delete the legacy mirror only when the normalized row exists for the same `makeMethodId`, `itemId` and `opComponentId`, the mirror has no `externalIntegrationMapping` and nothing references it; export a reconciliation CSV first and assert in the migration that no pair remains.
+- Guardrail: Compare the deleted rows' quantities against the rows that are kept (`duplicate_quantity > 0` while `keep_quantity = 0` must be 0) so deduplication cannot remove the only usage of a material. Stale orphan mappings whose entity rows vanished in an older import are a separate, pre-existing condition — check `createdAt` and id prefixes before attributing them to the current change.
+
+## 2026-10-27 - Raw materials must be Material items, not Parts
+
+- Evidence: `AL6061-T6-P12` was created through `POST /api/plm/items`, which hard-codes `type: "Part"` (`upsertPart`). The raw material therefore appeared in the parts list (`/x/items/parts`) instead of the materials list and had no `material` row, so it had no 形状/物质/等级/尺寸. Its 12 mm plate thickness also had no entry in the global `materialDimension` catalogue, which only ships imperial plate gauges (`plate-10` = 10", `sheet-12-gauge`, …).
+- Rule: A purchased raw material is a Material item. Convert it by keeping the existing `item.id` (so `methodMaterial` and `jobMaterial` rows keep pointing at it), setting `item.type = 'Material'`, inserting the `material` row keyed by `readableId` with `materialFormId` / `materialSubstanceId` / `gradeId` / `dimensionId`, deleting the now-invalid `part` row, and updating the cached `itemType` on `methodMaterial` and `jobMaterial`.
+- Rule: Express the size through `materialDimension` (add a company-scoped metric row such as `plate-12mm` when the catalogue lacks it) instead of only encoding it in the item name; `materialDimensions` is filtered by `isMetric` and by `companyId = current OR companyId IS NULL`, so a company-scoped metric row is visible to the picker.
+- Guardrail: Verify the conversion across views and flows: `parts` view 0 / `materials` view 1, materials list shows substance/form/grade/dimension, the part's BOM still shows the same item with its usage, and the job's material line is still `Material` with the same quantity. The materials list only reflects a conversion after a page reload.
+
+## 2026-10-27 - Requirements must round by unit, and purchase lines must keep the item's unit
+
+- Evidence: job `J000029` (2 pieces of `1924725417`) required **3** kg of `AL6061-T6-P12` instead of 2.2 kg, and the generated `PO000014` line carried `purchaseUnitOfMeasureCode = EA` with quantity 3. Both came from `Math.ceil(targetQuantity + scrap)` in `get-method`/`recalculate` (rounding every requirement to whole units regardless of unit) and from the job-materials session falling back to `supplier.supplierUnitOfMeasureCode || "EA"` when no supplier part exists.
+- Rule: Rounding is unit-specific. Countable units (EA, 件, 张, 根...) may round up; continuous units (KG, MM, MR, m, l...) must keep their decimals. The behaviour is data, so it lives in `unitOfMeasure.customFields.discrete` with standard-catalogue defaults in `functions/lib/units.ts` (`isDiscreteUnitOfMeasure`, `roundRequirementUp`). Never call `Math.ceil` on a requirement.
+- Rule: A purchase order line's `inventoryUnitOfMeasureCode` is the item's own unit and `purchaseUnitOfMeasureCode` falls back `supplierPart.supplierUnitOfMeasureCode -> itemReplenishment.purchasingUnitOfMeasureCode -> item.unitOfMeasureCode` — never a hard-coded `EA`.
+- Rule: Surface the ordered spec on the line: for Material items compose the description from the data (`item.name · materialForm dimensions`, e.g. `6061-T6 铝板-12.0 · Plate 12 mm`) so the buyer and supplier see the plate thickness (or tube/bar size).
+- Guardrail: A psql-driven migration that matches Chinese literals must run with `\encoding UTF8`; otherwise the file bytes are read as the local code page and `name IN ('件', ...)` silently matches nothing (`UPDATE 0`). Also check guard predicates: `COALESCE("customFields"->>'discrete','true') <> 'true'` excludes every unflagged row (NULL coalesces to the value being compared) — use `COALESCE(...,'') IS DISTINCT FROM 'true'`.
+- Verification: after the fix a newly created job (J000030, quantity 2) and the recalculated J000029 both carry `estimatedQuantity = 2.2` KG, and PO000014 shows `2.2 KG` with `6061-T6 铝板-12.0 · Plate 12 mm`; the temporary verification job and its jobMaterial/jobMakeMethod/trackedEntity rows were removed.
+
+## 2026-10-27 - Reading raw material usage from an assembly drawing's parts list
+
+- Evidence: `193001030002` (支腿焊接组件H385) has three children whose own drawings only give the cut size and (for one of them) a wrong weight: `19300100070002` states 0.65 kg while `50×50×1.5` SUS304 at 382 mm weighs ≈0.88 kg. The **assembly drawing's parts list** lists all three with 材料 `304`, 单重 `0.88 / 0.96 / 0.14` kg and 规格 `50*50*1.5`, which matches the tube geometry (2.31 kg/m) and resolves the conflict.
+- Rule: When component drawings disagree on weight, prefer the assembly drawing's 明细表 (it is the rolled-up BOM the shop uses), then sanity-check against geometry (cross-section × length × density). Record the drawing in `methodMaterial.customFields.drawing` for traceability.
+- Rule: Raw material for a cut part is the **stock** (tube/plate), not the cut piece: 方管 → `SUS304 方管-50×50×1.5` (外径×外径×壁厚), 板 → `SUS304 钢板-3.0` (板厚), usage = kg per piece from the parts list.
+- Guardrail: Before creating a material, list `item` rows with `type = 'Material'` and compare the real spec (wall thickness matters: `方管 50x50x3` is not `50×50×1.5`). U8 imports contain many `Part`-type rows with similar names (e.g. `146001030102 方管L=417`); those are parts, and the request is explicit that materials must be Material type, so create a Material item instead of reusing them.
+- Guardrail: `document.size` in this database is unreliable for the imported drawings (47–95 bytes reported, real objects are 47–92 KB). Always pull the storage object from the `private` bucket and check its byte size before claiming a drawing is unusable.
+- Verification: the two new materials show up in `/x/items/materials` (STAINLESS STEEL / SQUARE TUBE / 304 / 50×50×1.5 and PLATE / 3 mm, unit KG) with their derived rows (itemReplenishment, itemCost, itemPlanning ×12, itemUnitSalePrice), and each child's BOM page shows `0.88 / 0.96 / 0.14` kg.
+
+## 2026-10-27 - Bulk raw-material BOM enrichment for a machine's leaf parts
+
+- Evidence: `1930010001` (辊筒输送机L622.3-W533-H600) has 12 leaf parts with 14-character `19…` codes. Their `item.notes.bomImport.attributes` already hold the drawing package's fields (`材料/类别`, `单重(kg)`, `规格/标准`, `图纸类别`), and the assembly drawings (`193001010001`, `193001020001`, `193001040001`, `1930010001`) repeat 材料 + 单重 in their parts lists. The **weight printed in each child drawing's title block is not trustworthy** on these merged pages (骨架板左 says 10.49 kg while the parts list and geometry give 2.55 kg; 下链条护罩 4.25 vs 0.89; 上链条护罩 3.16 vs 1.23).
+- Rule: For a machine-wide enrichment, drive the material/usage table from `notes.bomImport.attributes` plus the assembly parts lists, and take the size (plate thickness, rod/tube diameter) from each drawing's section view. Cross-check kg against geometry before writing a BOM line.
+- Rule: Classify parts before adding a raw-material line. A purchased component (e.g. `19300100120001 小铝轨护栏`, drawing note "外购利来，型号921，编码320204040040") has no raw material — skip it and say why instead of inventing a material.
+- Guardrail: Reuse an existing Material before creating one (`SUS304-PLATE-3.0` covered five parts), and remember U8 keeps many same-named `Part` rows (`不锈钢板 304 2B 1.5mm`, `圆钢φ12`); those never satisfy a material requirement because the request is Material items only.
+- Guardrail: Skip parts that already have a BOM line — the legs `19300100060001 / 19300100070002 / 19300100130001` were done in the previous task, so the migration scoped them out and guarded with `NOT EXISTS (same makeMethodId + itemId)`.
+- Verification: `/x/items/materials` lists 12 materials (new `SUS304-PLATE-2.0` = STAINLESS STEEL / PLATE / 304 / 2 mm and `SUS304-ROD-12` = STAINLESS STEEL / ROUND BAR / 304 / Φ12), the new items have their derived rows and no `part` row, and part `19300100010001`'s BOM shows `SUS304 钢板-3.0 = 2.55`.
+
+## 2026-10-28 - Purchase orders may be raised before the supplier is known
+
+- Evidence: creating a purchase order from the job materials panel for `SUS304-PLATE-3.0` failed with "no supplier configured, add a supplier to the item before ordering", so nothing was created. `purchaseOrder.supplierId` and `purchaseOrder.supplierInteractionId` were `NOT NULL`, the session widget skipped items without a supplier, and the purchasing planning route required `supplierId` to group orders.
+- Rule: Buying demand must not be blocked on supplier assignment. The order is created with the supplier blank (`supplierId` and `supplierInteractionId` nullable), and the buyer assigns the supplier inside the purchase order — which also has to create the supplier interaction plus keep the order currency in sync, because documents, emails and quotes hang off that interaction.
+- Rule: `insertPurchaseOrder` treats the supplier as optional: no supplier means no supplier interaction, payment or shipping rows (`insertSupplierInteraction`, `getSupplierPayment`, `getSupplierShipping` are skipped), `invoiceSupplierId` stays null and the caller supplies the company base currency.
+- Rule: Group unassigned orders under a sentinel key in the caller (e.g. `__unassigned__`) and translate it back to `null` (or omit the field) in the request payload — do not send `null` to a `zfd.text(z.string().optional())` field. Group matching for unassigned orders must use `IS NULL`, otherwise every run creates a new PO.
+- Guardrail: Never force `Math.max(quantity, 1)` on a demand line: a 0.14 kg plate became 1 kg. Minimum order quantities are a supplier/planning setting (`supplierPart.minimumOrderQuantity`), not a hard block in the creation path.
+- Verification: the same job-material action now returns success, PO000017 exists with a blank supplier and a `SUS304-PLATE-3.0` line of **0.14 KG**, the PO page renders with an empty supplier field, and setting the supplier through the properties panel stores `supplierId` and creates `supplierInteraction` (`si_…`).
+
+## 2026-10-28 - "Assembly has no operations" blocks job release because the BOM row lost its method link
+
+- Evidence: releasing `J000033` (193001030002, quantity 2) lists its three children as assemblies without operations, while the children's make methods each have 2 `methodOperation` rows created 2026-10-27 23:42–23:46 (before the job was created at 01:06), and the same three children released individually (`J000034/35/36`) carry 2 job operations each. The parent's three `methodMaterial` rows have `materialMakeMethodId = NULL` although each child has exactly one non-archived make method.
+- Rule: `get-method` copies a child assembly's routing with `.eq("makeMethodId", node.data.materialMakeMethodId)` (get-method/index.ts ~543–549). A NULL there makes the PostgREST filter `makeMethodId=eq.null`, which returns **no rows without an error**, so the job silently gets a `jobMakeMethod` shell but zero `jobOperation`s. The child `jobMakeMethod` itself still appears because the `sync_insert_job_material_make_method` interceptor resolves the method by `activeMakeMethods` (itemId) — the two resolution paths disagree, which is the structural cause.
+- Rule: A job is a snapshot. Adding operations to a child's routing (or fixing the BOM link) does not update existing jobs; `recalculate` only refreshes quantities, and the release action (`$jobId.status.tsx`) only checks `manufacturingBlocked`. Existing Draft jobs must have their method re-synced (remove/re-add the assembly or recreate the job) before release passes.
+- Rule: The release guard is client-side only (`JobHeader.tsx` 618–668 / 797–826 / 866–869) and compares the *job's* `jobOperation` rows, never the item's routing — so "operations exist in the routing" is not evidence that a job can be released.
+- Root cause in data: the U8 BOM importer (`scripts/lib/u8-bom-carbon.cjs` ~742–764) only writes `materialMakeMethodId` when the child has its own U8 BOM, while Carbon creates a make method for every item; `upsertMethodMaterial` (items.service.ts ~3559) does it correctly, so only imported rows are affected. Scale: 538/1,995 Make-to-Order BOM rows lack the link across 140 parent items, 499 of them already carry child operations.
+- Deliverable: analysis written to the vault note `E:\AI_Project_Vault\项目开发\Carbon\凯迈迪上线\MRP测试.md` (evidence, code chain, impact, P0–P4 remediation). Not applied yet: the idempotent backfill and the `get-method` fallback to `activeMakeMethods`.
+- Fix applied: `20261028104000_backfill-method-material-make-method-id.sql` filled 536 rows (2 components genuinely have no make method); `get-method` gained `resolveComponentMakeMethodId()` (falls back to `activeMakeMethods`) used by all four routing-copy sites; `scripts/lib/u8-bom-carbon.cjs` now resolves the Carbon make method for Make-to-Order rows after building `materialPlan`; `$jobId.status.tsx` rejects a `Ready` transition when any sub-assembly has no `jobOperation`; the eight operation-less assemblies of J000031/32/33 were re-synced through `/x/job/methods/get` (`type=method`), which also expanded their nested materials (J000033 now carries the SUS304 plate/tube lines).
+- Verification: the J000033 release dialog shows only the confirmation (no "missing operations"), the job totals are J000031=8 / J000032=6 / J000033=8 operations, and deleting an assembly's operations then POSTing the release returns 302 with the job still in `Draft`.
+
+## 2026-10-28 - MRP is Carbon-native: U8 is an import source only
+
+- Principle stated by the product owner: the MRP calculation must be independent of Yonyou/U8 — a self-contained Carbon system. U8 supplies historical data, never runtime semantics.
+- Audit result: `mrp`, `recalculate`, `create`, `issue`, `schedule`, `convert`, `pick`, `get-method` contain **no U8 references**; `bomImport` appears only on the write side (`parts-import.server.ts`) and as provenance in `customFields`. So the J000033 defect was an imported-data defect, not MRP depending on U8.
+- Rule: MRP, release and purchasing-planning paths read only Carbon tables (`item`, `makeMethod`/`methodMaterial`, `activeMakeMethods`, `job*`, `purchaseOrder*`, `itemLedger`, `supplyForecast`/`demandForecast`, `itemReplenishment`/`itemPlanning`, `supplierPart`). Never read `customFields.u8Bom` / `notes.bomImport` at runtime and never call U8 from these paths; usage, lead time, lot size and minimum order quantity must live in Carbon-owned columns.
+- Rule: Import scripts (`scripts/lib/u8-*`) only create data and provenance. When imported data is wrong, repair it in Carbon columns (e.g. backfill `materialMakeMethodId`) instead of teaching the runtime U8 semantics. `externalIntegrationMapping` is for traceability only.
+- Documented in the standard §2.4 (v1.82) and in the vault note `凯迈迪上线\MRP测试.md` §0 (principle + audit table).
+
+## 2026-10-28 - NEVER edit the Chinese Obsidian vault with PowerShell Set-Content
+
+- Incident: `E:\AI_Project_Vault\项目开发\Carbon\Carbon 开发规范.md` (GBK/UTF-8 Chinese markdown) was rewritten with `Get-Content -Raw` + `Set-Content -Encoding UTF8` in PowerShell; the round trip re-decoded the bytes with a different codepage and produced double-encoded mojibake (48.7% of lines damaged, 3,261 lost characters). The vault has no git, no VSS access and the file was not snapshotted before the write.
+- Rule: for any file under `E:\AI_Project_Vault` (or any non-UTF-8 Chinese text file), use only the `read` / `edit` / `write` tools. Never use `Get-Content`/`Set-Content`/`Out-File` pipelines to modify them.
+- Rule: before rewriting a file you did not create, confirm its encoding (`[System.IO.File]::ReadAllBytes` + BOM check) and make a `.bak` copy first.
+- Recovery note: Obsidian file-recovery snapshots live in `%APPDATA%\obsidian\IndexedDB\app_obsidian.md_0.indexeddb.blob` as V8-structured-clone values; they are not plain UTF-16 and need a proper serializer parser. The user can restore from Obsidian Sync history instead.
+
+## 2026-10-28 - Syncing the local Windows Carbon to the Ubuntu server (code + image + DB + storage)
+
+- Environment: `triowin@192.168.1.117`, repo at `/home/triowin/Mom/carbon` (**not a git checkout** — code is copied over), stack from root `docker-compose.full.yml` (project `carbon`, containers `carbon-*-1`), no internet (docker pulls fail), volumes `carbon_pgdata`, `carbon_pgconfig`, `carbon_storage`, `carbon_redis-data`, `carbon_inngest`, `carbon_edge-npm-cache`.
+- Procedure that worked: (1) `tar` the 54 changed/untracked files locally and untar over the remote repo; (2) rebuild `carbon/erp:local` locally, `docker save -o`, scp, `docker load`; (3) `pg_dump -Fc` locally, scp, restore with `pg_restore --clean --if-exists` **as `supabase_admin`** (the `postgres` role is not superuser on Supabase images); (4) tar the `carbon_storage` volume and extract it on the remote; (5) `docker compose up -d` (image digest change recreates `erp`/`supplier-portal`) and confirm `/health`.
+- Pitfall: never `DROP DATABASE postgres` on a stack where `pg_cron` is attached to that database — the drop makes PostgreSQL restart into recovery mid-restore and `pg_restore` fails with "server closed the connection". Restore into the existing database with `--clean --if-exists` as superuser instead.
+- Pitfall: never capture `docker run ... tar -czf -` through a PowerShell `>` redirect — the binary stream is mangled ("tar: invalid magic"). Use `docker save -o` / `docker cp`, or bind-mount a host directory and let tar write the file inside the container.
+- Pitfall: `pg_dump -t viewName` finds nothing on this image without quoting; generating `CREATE OR REPLACE VIEW` from `pg_get_viewdef()` through `\o` is the reliable way to repair a couple of views that fail during restore.
+- Verification: remote counts equal local exactly (items 37,890; jobs 2; salesOrders 1; purchaseOrders 0; itemLedger 0; materials 12; methodMaterials 4,632; migrations 795; auth.users 20; documents 417; storage.objects 379), storage volume 140.7 MB / 379 files, `/health` 200, authenticated `/x/items/materials` shows the SUS304 materials, planning/job pages 200.
+- Backups: remote `/home/triowin/Mom/carbon-backup/sync-20261028-124009/{code.tar.gz,db.dump,storage.tar.gz,erp-image.txt}`; local pre-wipe dump `.codex/work/reset/before-mrp-reset.dump` and post-wipe `.codex/work/sync/local-after-wipe-20261028.dump`. SSH key `~/.ssh/carbon_sync` was added to the server's `authorized_keys` for non-interactive syncs (`carbon-sync-20261028`).
+
+## 2026-10-28 - BOM is exploded one work order per level (not one job with a nested BOM)
+
+- Evidence: J000037/J000038 kept their Make-to-Order children *and* the children's raw materials inside one job; the materials page Create only produced POs because `JobMaterialsTable` skipped `methodType === "Make to Order"` when pre-populating the Actions panel, and the "production planning" branch therefore never received an item.
+- Rule: MRP expansion is recursive and one job per level. Parent job keeps only its direct children (`jobMaterial.jobMakeMethodId === root jobMakeMethod`), Make-to-Order children become their own jobs, and their sub-assembly (jobMakeMethod + materials + operations) must be detached from the parent or the demand is counted twice.
+- Rule: identical materials from several sources merge into one purchase-order line; the line's quantity is the sum of per-job contributions stored in `purchaseOrderLine.customFields.explodedFrom`, so re-running Create updates the contribution instead of adding it.
+- Implementation: `apps/erp/app/modules/production/mrp-expansion.server.ts` (`expandJobRequirements`) called from `$jobId.materials.session.new.tsx`; the panel now lists Make-to-Order rows as "Production" (`make` action) and offers a `Produce` row menu.
+- Pitfall: `upsertJobMethod` invokes the `get-method` edge function with the request JWT and `get-method` requires `production.update`; server-driven splits must call it with `getCarbonServiceRole()` (as `job+/update.tsx` and `job+/$jobId.configure.tsx` do), otherwise jobs are created without a method.
+- Verified: J000037 → J000039/J000040/J000041, J000038 → J000042/J000043; parent jobs hold only direct children; PO tube 8.16 and plate 10.78 (0.84 + 9.94); second Create run is idempotent.
+
+## 2026-10-28 - MRP allocations must be per run, not per job
+
+- Requirement: netting has to survive several MRP runs. Each run allocates the existing supply (stock, open purchase orders, open production orders) and records who took what, so later runs do not over-allocate and every allocation is traceable to the run that created it.
+- Implementation: `mrpRun` (one row per run, `rootJobId`) and `mrpAllocation` (`mrpRunId`, `jobId`, `jobMaterialId`, `itemId`, `requiredQuantity`, `allocatedQuantity`, `consumedQuantity`, `sourceType` in Inventory/Purchase Order/Production Order, `sourceId`, `status`). Migration `20261028150647_mrp-run-and-allocations.sql`.
+- Rules: a new run for the same root job first flips the previous runs' open allocations to `Released`, then allocates inventory -> open PO lines (by due date) -> open jobs (by due date); only the unmet remainder creates a job or a purchase line, and the created supply gets its own allocation row.
+- Pitfall: after adding a table, PostgREST caches the schema; run `NOTIFY pgrst, 'reload schema'` before the API can see it. RLS also blocks the user client, so the MRP bookkeeping rows are written with `getCarbonServiceRole()`.
+- Pitfall: do not regenerate `packages/database/src/types.ts` for a local-only migration unless the whole type diff is intended; cast the new tables in the module instead.
+- Verified: two runs produced 10 open allocations (J000037: 6/3/6 production + 5.28/2.88/0.84 purchase; J000038: 2/2 production + 9.54/0.40 purchase); re-running J000037 released its 6 old allocations and re-created them, `mrpRun` count 3.
+
+## 2026-10-28 - MRP allocation consumption (plan A)
+
+- Closing the loop: `consume_mrp_allocations_for_job_material`, `consume_mrp_allocations_for_purchase_line`, `release_mrp_allocations_for_job`, `reconcile_mrp_allocations_for_job` in migration `20261028163240_mrp-consumption.sql` (FIFO, `FOR UPDATE`, idempotent, never touch `consumedQuantity` when releasing).
+- Issue consumption uses `reconcile_mrp_allocations_for_job`: it reads `jobMaterial.quantityIssued` (written by the `issue` edge function) at the start of every MRP run and when a job is completed. This avoids instrumenting every MES issue entry point (issue, scrap, unconsume, maintenance, dispatch...) while remaining idempotent.
+- Receipt consumption: `$receiptId.post.tsx` after a successful `post-receipt`, per receipt line (`lineId` is the purchase order line id when `sourceDocument = 'Purchase Order'`), calls the purchase-line consume function.
+- Cancel release: `$jobId.status.tsx` on `Cancelled` calls the release function (recursive over the exploded child jobs).
+- New SQL functions are not in the generated `Database` types yet, so route-level `serviceRole.rpc(...)` calls need an `as any` cast until types are regenerated; the server module uses an untyped client for the same reason.
+- Verified: issue reconcile consumed 2.00 on a 5.28 tube allocation (Partially Consumed), receipt consumed 0.84 FIFO, cancel released 8.70 remaining; after deleting the test allocations/POs and re-running both jobs the state is 10 Open allocations, 2 runs, PO lines 8.16 / 10.78.
+
+## 2026-10-28 - Releasing only the surplus when a job shrinks
+
+- Function `release_surplus_mrp_allocations_for_job(jobId, userId)` (migration `20261028160000_mrp-release-surplus.sql`) compares each material line's current `estimatedQuantity` with the sum of its Open/Partially Consumed allocations and releases only the excess, from the newest allocation first (LIFO), never below `consumedQuantity`.
+- Hooks: `x+/job+/update.tsx` (quantity/scrapQuantity case, after recalculation) and `x+/job+/$jobId.recalculate.tsx` (after recalculation). The MRP run entry still releases the previous run's allocations wholesale and re-allocates, so both paths agree.
+- Status must stay `Open` when `consumedQuantity = 0`; only mark `Partially Consumed` when something was actually consumed.
+- Verified: J000042 quantity 2 -> 1 shrank the plate allocation 9.54 -> 4.77 immediately; restoring 2 and re-running MRP re-allocated 9.54 and kept the PO line at 10.78 (no duplicate order).
+
+## 2026-10-28 - MRP trace snapshot (pegging) pages under production
+
+- New tables `mrpTraceRun/Node/Edge/Check` (migration `20261028180000_mrp-trace.sql`) store an immutable snapshot per MRP run: demand -> document -> allocation -> supply, with `cleanup_mrp_trace(90)` called at the start of every run for retention.
+- Writing is a side channel: `withMrpTrace` collects nodes/edges in memory, persists after allocations flush, and any trace error is pushed to `skipped` instead of failing the MRP run.
+- New nav group "MRP追溯" in `useProductionSubmodules.tsx`; pages `x+/production+/mrp-trace.tsx` (run list), `mrp-trace.$runId.tsx` (tree + checks), `mrp-trace.$runId.export.tsx` (XLSX via the `xlsx` package, 4 sheets).
+- Five checks: DEMAND_BALANCE, MAKE_CHILD_JOB, ALLOCATION_TRACE_COMPLETE, PURCHASE_LINE_MERGED, ONE_LEVEL_PER_JOB.
+- Pitfall: `jobs` view joins the root `jobMakeMethod`; a fixture job must have exactly one root make method or `.single()` fails with "Failed to get job information" (the insert interceptor creates one automatically, do not insert a second).
+- Pitfall: re-creating tables requires PostgREST schema reload plus a container restart in this stack; also the alloc/consumption migration files are not idempotent (drop the MRP tables/types/functions first if you need to re-apply).
+- Verified on a fixture job: 4 trace runs, latest 16 nodes / 9 Pass / 3 Warning / 0 Error, list+detail 200, Excel 32 KB; fixture data was removed afterwards (environment back to zero jobs/POs).
+
+## 2026-10-29 - New UI strings must be extracted and compiled before shipping
+
+- Symptom: the new production nav group rendered as hashes (`+b2RFi`, `U9Jo54`) and the browser console showed ~1,400 "Uncompiled message detected! ... Please compile your catalog first" warnings right after adding the MRP trace pages.
+- Cause: the new pages/nav added Lingui `t`/`Trans` messages that were not in the compiled catalogs; in dev the macro falls back to message-id placeholders and logs a warning per lookup.
+- Fix: `pnpm run lingui:extract` then `pnpm run lingui:compile`, rebuild and redeploy. The `.po` catalogs gain the new msgids (an empty `msgstr` is fine for zh because the msgid is already Chinese). Always run extract+compile when adding user-facing strings, and tell the user to hard-refresh because the old client bundle stays cached.
+- Separately, every write logged `Failed to insert audit log entries ... Could not choose the best candidate function between insert_audit_log_batch(text, jsonb) and (text, jsonb[])`. The generated types expect `p_entries: Json[]`, so the stray `jsonb` overload was dropped (migration `20261029083700_drop-ambiguous-audit-batch-overload.sql`); PostgREST now resolves the `jsonb[]` overload, which also creates the per-company audit table on demand.
+- Verification: `mrp-trace` list and `$runId.data` both return 200; the detail page itself never 500s (checked via HTTP and logs), so "backend error" reports from this page are usually console noise from uncompiled messages or the audit RPC.
+
+## 2026-10-29 - Flat-route nesting and hydration pitfalls on the MRP trace pages
+
+- Symptom: clicking "查看追溯" stayed on the list page, and the browser threw React #418/#423/#425 (hydration). Root cause: `mrp-trace.tsx` was treated as a layout by `remix-flat-routes` but rendered no `<Outlet/>`, so `mrp-trace.$runId.tsx` never mounted (the URL changed but the list stayed). Fix: list page moved to `mrp-trace._index.tsx`, `mrp-trace.tsx` is now a minimal layout rendering `<Outlet/>`, and the Excel resource route was flattened to `mrp-trace_.$runId_.export.tsx`.
+- Second hydration cause: `new Date(iso).toLocaleString()` renders differently on server (UTC/en) and client (Asia/Shanghai) — format timestamps in the **loader** with an explicit timezone (`Asia/Shanghai`) and pass the string down; never format locale/timezone dependent values during render on SSR pages.
+- Also fixed `DEMAND_BALANCE` false warnings: the `ChildJob` edge must carry only the net quantity covered by the newly created job (0 when reusing an existing child job); allocations carry the covered part. After the fix a re-run of J000051 gives 12 Pass / 0 Warning / 0 Error.
+- Debug tooling that works on this Windows host: launch Chrome with `--headless=new --remote-debugging-port=9334 --user-data-dir=<temp>`, then drive it over CDP with Node's built-in WebSocket (`.codex/work/mrp-recursion/browser-debug2.cjs`, `click-test.cjs`, `screenshot-final.cjs`). `agent-browser` hung on this machine; direct CDP was reliable.
+- Verification: click from the list navigates to the detail page; the header shows `J000051`; the tree table renders (J000051 → materials → J000052/J000053 → tube lines); console has no errors besides the unrelated Vercel analytics 404.
+
+## 2026-10-29 - Purchasing planning membership and zero-quantity demand rows
+
+- Symptom: PO000024 has two materials (SUS304-TUBE-50X50X1.5 5.44 / SUS304-PLATE-3.0 0.56) but the purchasing planning page listed only the plate, with every period at 0.
+- Cause: `get_purchasing_planning` includes an item only when `EXISTS (demand_data for the item)` or when `reorderPoint > 0` with a Fixed/Maximum reorder policy. Open purchase orders are **supply**, they never make an item appear. The plate had one stale `demandActual` row with `actualQuantity = 0` (the MRP edge function zeroes out previous rows instead of deleting them), which satisfied the EXISTS check; the tube had no demand row at all and `reorderPoint = 0`.
+- Fix: migration `20261029100000_purchasing-planning-ignore-zero-demand.sql` deletes zero-quantity demand/supply rows and patches the `base_items` EXISTS clause to `AND COALESCE(d."demand", 0) > 0`; verified the RPC now returns 0 rows for that location.
+- Rule: in planning views, never treat a row with quantity 0 as demand/supply; when a producer decays rows to 0 (as `mrp` does for `demandActual`), the consumer must filter `> 0` or the zero rows become phantom planning entries.
+
+## 2026-10-29 - BOM row methodType is a snapshot; item classification changes do not cascade
+
+- Symptom: item 320208211103 is a purchased part (`replenishmentSystem = 'Buy'`, `defaultMethodType = 'Pull from Inventory'`, no active make method) but its row under parent 193001010001 rendered as "manufacture" in the BOM tree.
+- Cause: the whole-machine BOM import (`parts-import.server.ts`, `bomImport.source = "whole-machine-bom"`, 2026-09-21) stamped `methodMaterial.methodType` from the spreadsheet/plan classification (`childItem.methodType`), not from the stored item. Changing an item's replenishment later never updates existing BOM rows, and `BoMExplorer` renders `node.data.methodType` directly. Two such rows existed company-wide (320208211103, 149999000037).
+- Fix: migration `20261029112000_normalize-bom-method-type-for-purchased-items.sql` rewrites `methodMaterial.methodType` to the child's `defaultMethodType` for Buy items (2 rows) and archives empty draft make methods of purchased items (204 rows, 0 materials and 0 operations). The whole-BOM importer now builds a `defaultMethodTypeByCode` map from the stored items and uses it for the BOM row, falling back to the sheet value only for newly created items.
+- Verified: item shows `make_methods = 0`, the BOM row is `Pull from Inventory`, `get_method_tree` returns `Pull from Inventory` / `Buy`, and no "Buy item + Make to Order BOM row" remains.
+- Rule: never display or import a BOM row's method type without reconciling it against `item.replenishmentSystem`/`item.defaultMethodType`; if an item's replenishment changes, existing `methodMaterial` rows are stale until a sync/import runs.
+
+## 2026-10-29 - MRP pre-flight integrity check (job fields + report table + gates)
+
+- Incident: item 149999000037 was missing from the item table (a WODI MES import created an empty revision 0 while the user created a revision v1 with the drawing, and the BOM still pointed at rev 0). MRP expansion silently degraded the incomplete Make item to a purchase, then failed later; nothing blocked the run.
+- Implemented: `mrp-integrity.server.ts` (BOM-tree walk with Error/Warning rules: MAKE_WITHOUT_METHOD, MAKE_METHOD_WITHOUT_MATERIALS, MATERIAL_ITEM_MISSING/INACTIVE, BOM_CYCLE, BOM_DEPTH_EXCEEDED, METHOD_TYPE_MISMATCH, MATERIAL_MAKE_METHOD_MISSING, BUY_WITHOUT_SUPPLIER, ITEM_MULTIPLE_REVISIONS, MAKE_WITHOUT_OPERATIONS); `job.mrpCheckStatus/mrpCheckMessage/mrpCheckedAt` + `jobMrpCheck` report table; POST `/x/job/:id/mrp-check`; gates in Create (materials session) and Release.
+- Appending columns to the big `jobs` view: Postgres only allows new columns at the **end** of CREATE OR REPLACE VIEW, so the migration uses pg_get_viewdef and appends after the last selected expression (`qo."quoteId" AS "quoteReadableId"`); verify with `pg_get_viewdef(...) ilike '%mrpCheckStatus%'`.
+- Data fix for 149999000037: both revisions switched to Buy / Pull from Inventory, the BOM row repointed to the user-created v1, rev 0 deactivated, v1's empty draft make method archived (a sleeve is purchased).
+- Verification: failing fixture job -> Failed + Create blocked + Release 302 with status still Draft; complete job -> Warning; after adding temp supplier links -> Passed and mrpCheckMessage NULL (cleared); browser modal shows rule codes and reasons; fixtures and temp supplier parts removed afterwards.
+- Rule: run the same integrity rules before any document-generating MRP action; persist both the latest status on the job and an auditable per-run report; never let missing BOM data silently degrade to a purchase.
+
+## 2026-10-29 - Empty Active make methods dead-locked the BOM editor
+
+- Symptom: item 149999000029 (电机轴端挡片40-9-3) had an Active make method with 0 materials; the item page showed a lock on 物料清单 and the "添加项目" button was disabled, so the user could not add SUS304 plate.
+- Cause: the WODI MES import (`scripts/import-wodimes.cjs`) inserts make methods with `status = 'Active'` even when it imports no materials, and `BillOfMaterial`/`BillOfProcess` set `isReadOnly = makeMethod.status !== "Draft"`. 270 Active methods in this company had zero materials.
+- Fix: allow editing a non-Draft method while it has no rows yet: `isReadOnly = !canUpdate || (status !== "Draft" && initialMaterials.length > 0)` (and `initialOperations.length > 0` for the process table). As soon as one row exists the section locks again, so published content is still protected.
+- Server actions (`upsertMethodMaterial`) never enforced Draft, so the UI was the only blocker.
+- Verified: the 149999000029 BOM section is unlocked, "添加项目" is enabled, and a direct POST to `/x/items/methods/material/new` for that Active method created a row successfully (test row deleted afterwards).
+- Synced the fix (sources + rebuilt ERP bundle) to Ubuntu and restarted carbon-erp-1/carbon-supplier-portal-1.
+- Rule: a status-based read-only lock must never apply to an empty draft-like body; check the row count before locking so users can recover from empty Active/imported methods.
+
+## 2026-10-29 - Part number gained a ".v1" suffix from a duplicate revision
+
+- Symptom: item page showed `149999000037.v1` although the ERP part number should be `149999000037`.
+- Cause: `readableIdWithRevision` is a generated column: `readableId || (revision in ('','0') ? '' : '.' || revision)`. The WODI import created revision `0` (no PDF, no method) and the user later created a second item row with revision `v1` (PDF + method), so the UI displayed the suffix and the item appeared twice.
+- Fix: merge onto the row that holds the uploaded PDF/method: move/delete the duplicate's references (documents, itemPlanning, itemReplenishment), delete the redundant revision-0 row, then `UPDATE item SET revision='0'` on the surviving row; the generated `readableIdWithRevision` becomes the plain part number again. Verified the BOM row still points at the surviving id and no other item has revision <> '0'.
+- Applied the same SQL on Ubuntu.
+- Rule: avoid creating a new revision row to add data to an existing part; when a duplicate revision exists, consolidate references before renumbering, and remember the generated column updates automatically.
+
+## 2026-10-29 - BOM picker should accept materials, and `validItemTypes` must act as an allow-list
+
+- Symptom: on a Part's BOM the "添加项目" picker only listed Parts, so a Material (e.g. SUS304 plate) could not be added; the field label read 物品 (the page's item type) instead of a wider caption.
+- Cause 1: `components/Form/Item.tsx` filtered `if (type !== "Item" && type !== item.type) return false` before considering `validItemTypes`, so passing `type={itemType}` (Part) hid Materials even though `validItemTypes` included them.
+- Cause 2: the visible FormLabel rendered `translateItemType(type)` and ignored the `label` prop; the `label` was only used for the combobox/create-modal caption.
+- Fix: (a) treat `validItemTypes` as an explicit allow-list in the filter: `if (type !== "Item" && type !== item.type && !validItemTypes.includes(item.type)) return false`; (b) render the field label from `label` when it is a real caption, translating it only when it is an enum value; (c) BillOfMaterial passes `label={t\`用料\`}` (Lingui extract+compile required).
+- Selecting a Material updates the hidden `itemType` field through `onItemChange` (`setItemType(item.data.type)`), so the saved BOM line is stored as a Material line with the material's unit of measure.
+- Verified in the browser: the label shows 用料, searching the picker lists SUS304-PLATE-2.0/3.0, selecting one sets hidden itemType=Material and UoM=KG; build deployed to Ubuntu.
+- Rule: a form field that accepts multiple item types must not let the page's single `type` override its `validItemTypes` allow-list; display captions should come from the caller, not from the enum translation.
+
+## 2026-10-30 - Self-referencing methodMaterial link crashed the item page server
+
+- Symptom: item page showed "Application Error: TypeError: Failed to fetch"; console also had "net::ERR_CONNECTION_RESET" and ~1,000 "Uncompiled message detected!" warnings.
+- Cause: the ERP server crashed with `RangeError: Maximum call stack size exceeded` inside `getMethodTreeArrayToTree` (`items.service.ts`). The tree builder recursively cloned children; one `methodMaterial` row (item `1-0401-10401`, id `kmabommat_c88ad3f0...`) had `materialMakeMethodId` equal to its own `makeMethodId`, so the node became its own child and the recursion never terminated. The container restarted, resetting the browser fetch.
+- Fix: (a) data - set that self-referencing `materialMakeMethodId` to NULL (0 self-links remain); (b) code - cycle guard in `traverseAndRenameIds`: keep a path Set of ancestor ids and filter children already present before recursing, so any cyclic/self-parent data produces a finite tree instead of a stack overflow.
+- The `item_Eaw79...` URL in the report was simply an item that does not exist in the local DB; it now redirects to `/x/items` (202 on `.data`) instead of crashing.
+- The "Uncompiled message" flood came from previously cached assets; a fresh build reported 0 uncompiled messages, so tell users to hard-refresh after a rebuild.
+- Deployed the guard + data fix to Ubuntu; verified local and remote item detail routes return 200 and no self-links remain.
+- Rule: any recursive tree builder over DB rows must defend against self/cyclic parent links; never trust hierarchy columns to be acyclic.
+
+## 2026-10-30 - Actions panel stayed open after Create (idempotent re-click)
+
+- Symptom: on a job's Materials page the bottom-right Actions panel ("Create") remained visible after it had created production/purchase documents; clicking again still showed a success-like message.
+- Cause: (a) the action's "nothing new was needed" branch returned `success: false` and flashed an **error**, so the client considered the request unfinished; (b) the client cleared the panel only when `fetcher.data?.success` changed, so a repeated identical result did not re-run the effect.
+- Fix: the action now returns `success: true` with the neutral message "相关生产单/采购单已存在，无需重复创建" when no errors and nothing was created (real skips/errors still return `success: false`); the panel effect depends on the whole `fetcher.data` object and clears when `success` is true **or** `errors` is empty, keeping the panel only for actionable errors.
+- Verified: POSTing an empty item session to a job returns `{success:true,message:"相关生产单/采购单已存在，无需重复创建",errors:[]}` and creates no documents; deployed to local and Ubuntu.
+- Rule: an idempotent "already done" outcome is a success, not an error; and UI state (panels/buttons) must clear on every completed response, not only when a boolean flips.
+
+## 2026-10-30 - MRP material correspondence table + allocation flush crash
+
+- Feature: the MRP trace detail now has a "物料对应表" tab that summarizes, per item, the total demand split into production (Make) and purchase (Buy) groups, with per-document detail (new jobs, existing jobs, new purchase lines, in-transit purchase lines, inventory) and a balance delta. Snapshot rows are persisted in `mrpTraceMaterial`; older runs are computed on the fly from `mrpTraceNode/Edge`. Excel export adds a `Materials` sheet.
+- Aggregation rule: sum the demand nodes per item, then read the outgoing edges of each demand node — `ChildJob` = production, `Supply` = purchase, `Allocation` = inventory / in-transit purchase / in-progress job (source type in the allocation node metadata). The root job node is itself the production document for the top-level item.
+- Bug found while testing: a run with **no allocations at all** crashed with `TypeError: ... is not iterable` because `createSupplyManager().flush()` returned `undefined` when `pending.length === 0`. Fix: always return `[]` from `flush()`; never let a valid empty result be `undefined`.
+- Resilience: if writing `mrpTraceMaterial` fails, keep the trace run and log the error; the detail page falls back to on-the-fly aggregation, so the snapshot stays useful.
+- Verification without generating business documents: inserted a synthetic immutable trace (7 nodes/3 edges) and checked the tab (4 materials, Make subtotal 3, Buy subtotal 35, all balanced), then changed one purchase edge to 28 to confirm the red delta/unbalanced marker, and read the exported workbook's `Materials` sheet. Tab switching needs real pointer/mouse events in CDP — a bare `element.click()` does not activate Radix tabs.
+- Deployed the migration and build to Ubuntu as well.
+
+## 2026-10-30 - Material summary double-counted created documents
+
+- Symptom: after a real MRP run the 物料对应表 showed every item as unbalanced: its production/purchase detail listed the same document twice (e.g. `J000101 × 10 (生产)` and `J000101 × 10 (在制)`, or `PO000027 × 40 (采购)` and `PO000027 × 40 (在途)`), so coverage was 2× the demand and the delta was −demand.
+- Cause: the expansion records an `mrpAllocation` ledger row for documents it **creates** (needed for consumption/reconciliation), and the trace also linked that allocation with an `Allocation` coverage edge in addition to the `ChildJob`/`Supply` edge. The material summary summed both edges.
+- Fix: (a) when building the trace, allocations whose source document was created in this run are attached under that document (parent node) but **do not get a coverage edge** — the ChildJob/Supply edge already covers the demand; (b) the material aggregation deduplicates by document within each demand line (prefers the created edge over an allocation copy), which also repairs old snapshots; (c) cleared persisted `mrpTraceMaterial` rows so old runs recompute through the fixed fallback.
+- Verification: the real run `mrptrace_GKuDF7BQMHGaprW8bYPpE2` now shows 31 materials, Make demand 150, Buy demand 1838.5, **0 unbalanced**; each detail is a single line (`J000101 × 10`, `PO000027 × 40`). Old `DEMAND_BALANCE` warnings belong to the pre-fix snapshot; new runs will not produce them.
+- Rule: an allocation ledger entry is not a second supply. When a snapshot records both "the document created" and "the allocation row for it", only one may contribute to coverage.
+
+## 2026-10-30 - Repeated Create on a covered job doubled the purchase quantities
+
+- Symptom: PO000027 contained every purchased item but 9 items were doubled (e.g. 320101010360 80 vs demand 40, SUS304-ROD-12 15.2 vs 7.6). Allocations for J000099 showed one Released + two Open rows to the same documents.
+- Cause: the user clicked Create on J000099/J000100 (already covered by child jobs and PO000027); the action had no coverage check, so it recorded new allocations and merged extra quantity into the existing PO lines.
+- Fix: server-side idempotency in the materials-session action: `isJobFullyCovered()` sums open allocations + live child jobs per direct material (required = jobMaterial.quantity × job.quantity); when every material is covered the action returns success with "所有物料已由现有工单、采购单或库存覆盖，无需重复创建" and skips the expansion. Verified on the root J000098 and child J000106: both return the no-op message and create no documents.
+- Data correction: removed the MRP-derived child jobs, PO000027, allocations and trace snapshots; reran Create once from J000098. Result: PO000028 with 23 lines / 1838.5 total, 0 quantity diffs vs demand, 33 allocations for 33 materials, trace Pass 43 / Warning 0 / Error 0, material summary 31 rows and 0 unbalanced.
+- Rule: any action that generates documents from a job must first reconcile against existing coverage; a user can always click again, so idempotency belongs on the server, not only in the UI.
+
+## 2026-11-01 - MRP trace detail redesigned to match the approved mock
+
+- Problem: the first implementation put KPI badges inline, wrapped document ids vertically inside narrow cells, and let the table overflow horizontally, so the page was hard to read even though the numbers were correct.
+- Redesign: KPI stat cards; search + category filters + "只看不平衡"; production/purchase group subtotal rows with colored dots; document ids rendered as compact chips (`J000108 × 10 (生产)`, `PO000028 × 40 (采购)`, including 在途/在制/库存 tags) that link to the job/PO; material name shown under the code; fixed table layout with an explicit `colgroup` (8 columns) so headers never squeeze or wrap; the 物料对应表 tab is the default.
+- Verified in the browser: 31 materials, Make subtotal 150, Buy subtotal 1838.5, 0 unbalanced; search "SUS304" narrows to 3 materials; all detail chips are links.
+- UI lesson: dense ERP tables need explicit column widths and nowrap headers; putting IDs in bordered chips keeps rows one line tall and makes documents clickable without losing the compact view.
+
+## 2026-11-01 - Trace materials table aligned with the approved mock
+
+- The mock asked for plain-text details ("生产 J000052 ×4", "在途 PO000018 ×1.92"), a 10-column layout (物料/类型/单位/总需求/生产明细/采购明细/库存占用/合计/差额/状态), green-check status cells, tabs ordered 校验结果 | 追溯树 | 物料对应表, and search + status filtering.
+- Implemented exactly: document ids are inline links with 生产/采购/在途/在制/根工单 prefixes; status is a green check or red cross; the material table uses a fixed-layout colgroup so the 10 columns fit without squeezing headers; search and 平衡/不平衡 filters remain.
+- Verified: 8 production materials (subtotal 150) and 23 purchase materials (subtotal 1838.5), 0 unbalanced, document links present; default tab is 物料对应表.
+- Lesson: when the user provides an explicit mock, match its wording, column set, ordering and status iconography exactly instead of inventing a different visual language.
+
+## 2026-11-02 - Total demand gets a calculation drill-down
+
+- Request: each material's 总需求 should explain how it was calculated, like mature ERP pegging reports (SAP MD04 / Oracle supply-demand pegging).
+- Implementation: the trace loader derives demand contributions from the immutable `mrpTraceNode` rows — for every `JobMaterial` node it walks to the parent `Job` node and emits {job, level, required, jobQuantity, perUnit}; the root job contributes its planned quantity for the top-level item. The UI shows a "计算过程" link under each total that opens a Popover listing each line as `单位用量 × 工单数量 = 需求`, with a footer sum and a ✓/red mismatch check against the row total.
+- No new table/columns: the snapshot nodes already carry everything, so old runs work too.
+- Also fixed float rendering on the page (KPI/subtotal/detail quantities now round to 6 decimals; e.g. 2350.4 instead of 2350.3999999999996).
+- Lesson: when showing an aggregated number in a report, always provide a drill-down with the source lines and an explicit sum check; it turns "trust me" figures into auditable ones.
+
+## 2026-11-02 - 计算过程 page: per-first-level iteration and merge semantics
+
+- Added a "计算过程" tab (order: 校验结果 | 追溯树 | 计算过程 | 物料对应表) built from the immutable trace nodes.
+- Step ① groups demand lines by their level-1 ancestor so each of the 11 first-layer BOM items has its own expandable iteration; rows show level, material, parent job, calculation (`perUnit × jobQuantity = required`), type and coverage. Group order follows trace node order (BOM order), not code sort.
+- Step ② consolidates into production/purchase lists with demand, line count, documents and merge state; a button jumps to 物料对应表.
+- Merge answer: purchase items ARE merged into one PO line per item (verified: SUS304-PLATE-3.0 has 12 demand edges but one distinct PO line). Production items are NOT merged across parent jobs: expansion reuses a child job only for the same parent material line / existing open supply, so duplicate make items can create multiple jobs; the tab marks them "多张工单（未合并）". In this run each make item had a single demand line, so all show 单张工单.
+- Lesson: aggregation (物料对应表) and document generation (工单/采购单) are separate; a merged report does not imply merged documents. Always surface the merge state explicitly.
+
+## 2026-11-02 - PO finalize "Failed to generate PDF" was a non-ASCII header crash
+
+- Symptom: clicking 完成 on a purchase order showed "创建PDF失败"; the PDF URL returned 500 "Unexpected Server Error".
+- Server log root cause: `TypeError: Cannot convert argument to a ByteString because the character at index 18 has a value of 19978 which is greater than 255` at `new Headers` inside the PDF loader.
+- The `Content-Disposition` header embedded the company name directly: `inline; filename="上海沃迪智能装备股份有限公司 - PO000030.pdf"`. Node/undici Headers only accept ByteString (Latin-1), so the Chinese filename crashed header construction after the PDF had rendered successfully.
+- Fix: use the existing `contentDisposition("inline", filename)` helper from `@carbon/utils` (RFC 5987 `filename*=UTF-8''...` plus ASCII fallback) instead of hand-building the header. The helper was already imported but unused.
+- Verified: PDF endpoint now returns 200 `application/pdf`; finalize action succeeds, creates the document row and uploads the file.
+- Lesson: never put raw non-ASCII text in HTTP header values; always use the project's header helpers. Also note finalize persists the status before PDF generation, so a PDF failure leaves the PO finalized without a document — consider generating first or compensating on failure.
+
+## 2026-11-02 - Cleaned up the PO page console noise
+
+- **Lingui uncompiled messages**: the .po catalogs contained `状态` and `Actions` but the compiled catalogs were stale. Ran `pnpm lingui:compile`; the "Uncompiled message detected!" warnings disappeared after rebuilding.
+- **Duplicate tiptap image extension**: `defaultExtensions` included both `TiptapImage` and `UpdatedImage`, and both are named `image`. Merged `UpdatedImage`'s width/height attributes into the extended `TiptapImage`, removed `UpdatedImage` from the import/array. No more "Duplicate extension names found: ['image']".
+- **Invalid rich-text content**: callers pass `(notes ?? {}) as JSONContent`, so a JSON `null` note became `{}` and tiptap threw `Unknown node type: undefined`. Normalised at the Editor boundary (`normalizeInitialContent`): null/empty/unknown shapes become `undefined`, valid docs pass through, arrays get wrapped in a doc node, JSON strings are parsed. Fixed all callers at once.
+- Verified in headless Chrome on the PO details page: no Uncompiled/Duplicate/Invalid content logs, PDF endpoint still 200 application/pdf.
+- Lesson: normalize external/legacy rich-text shapes at one boundary (the Editor), not at every call site; and keep Lingui compiled catalogs and the PO .po files in sync with the build.
+
+## 2026-11-02 - Closing a PO now releases MRP coverage
+
+- Problem: PO "Cancel" is actually status Closed; it left open mrpAllocation rows pointing at closed lines, so isJobFullyCovered kept treating the job as covered and Create became a no-op.
+- Fixes:
+  1. Renamed the PO button to 关闭订单 / Close Purchase Order with an explanatory tooltip.
+  2. Added migration 20261102130000_release_po_allocations.sql with release_mrp_allocations_for_purchase_order; the PO status action calls it when status becomes Closed.
+  3. Sales order cancellation now calls release_mrp_allocations_for_job for each job it cancels, matching direct job cancellation.
+  4. isJobFullyCovered now ignores allocations whose Purchase Order is Closed/Cancelled or whose Production Order job is Closed/Cancelled, as a second line of defence.
+- Verified: RPC released 9 units from PO000030's open allocations; button reads 关闭订单 with the Chinese tooltip; local + Ubuntu migration applied and builds deployed.
+- Lesson: a document status transition that ends supply must also release the allocation ledger; coverage checks should never trust a dead source document.
+
+## 2026-11-02 - MES material return and over-issue guard
+
+- Problem: an operation could issue the same untracked material twice (0.84 + 0.84 = 1.68 vs estimated 0.84) and there was no way to undo it; jobMaterial.quantityIssued is cumulative and UI has no edit.
+- Added:
+  1. Edge function case "unissueMaterial" in functions/issue: validates quantity <= quantityIssued, decrements quantityIssued, writes a positive Job Consumption itemLedger row, and (when accounting is enabled) reverses WIP/Inventory through createMaterialWipEntries.
+  2. MES route /x/unissue + UnissueMaterialModal: return button per untracked material with a可退 quantity and validation; tracked/Make-to-Order materials are excluded and keep their own return flow.
+  3. Over-issue guard in both issue paths (jobOperation loop and material-specific branch): if quantityIssued + issue > estimatedQuantity, the edge function throws instead of silently double-issuing.
+- Verified on J000134 / SUS304-PLATE-3.0: 1.68 -> returned 0.84 -> quantityIssued 0.84, ledger gained +0.84, second issue attempt was blocked with "Over-issue". Item unit cost is 0 so the accounting helper produced no GL lines (existing zero-cost behavior).
+- Deployed MES build to local and Ubuntu; edge runtime restarted. Lesson: cumulative issue counters need an explicit reversal path and a server-side cap, not just UI hints.
+
+## 2026-11-02 - "Failed to complete job" was a missing database function
+
+- Symptom: completing J000134 from the job page flashed "Failed to complete job"; the action calls `client.rpc("complete_job_to_inventory", ...)` and redirected with a generic flash.
+- Root cause: the local database restored from an older dump did not contain `complete_job_to_inventory` (nor `backflush_job_materials`); PostgREST returned "function not found", which the action surfaced as the generic message.
+- Fix: applied `packages/database/supabase/migrations/20260511120000_backflush-job-materials.sql` (defines backflush_job_materials, complete_job_to_inventory, sync_finish_job_operation) and reloaded the PostgREST schema, locally and on Ubuntu.
+- Verified with a rolled-back transaction: `select complete_job_to_inventory(job, 6, storage unit, location, company, user)` succeeds and sets the job to Completed.
+- Lesson: after restoring a database from a dump, check that the RPC functions the UI calls actually exist; "Failed to <action>" often hides a missing function rather than a business-rule failure. Log/display `rpc.error.message` when diagnosing.
+
+## 2026-11-02 - Job soft archive (archivedAt) implemented
+
+- Added job.archivedAt/archivedBy/archiveReason + partial index; recreated the "jobs" view (the old view had expanded j.* columns, so new columns were invisible until the view was replaced).
+- Manual flow: job detail "…" menu -> 归档/取消归档; eligibility requires Completed/Closed, no open MRP allocations, no active production events, no open child jobs. Default job list filters archivedAt is null; "显示已归档" toggles ?archived=1.
+- Scheduled flow: Inngest "job-soft-archive" daily 03:00, archives Completed/Closed older than JOB_ARCHIVE_RETENTION_DAYS (default 30), reusing the same eligibility checks. Do not set updatedBy='system' on job updates (FK to user).
+- Verified J000134: archive set archivedAt and Manual reason; unarchive cleared it. Also completed J000134 through the newly restored complete_job_to_inventory.
+- Lesson: a Postgres view built with j.* freezes its column list; after adding columns, recreate the view or query the base table. Soft archive is cheap because nothing moves, but list/query filters and scheduled eligibility are the real work.
+
+## 2026-11-02 - Archived jobs are read-only at the database layer
+
+- Added `guard_archived_job_write` triggers on job, jobMaterial, jobOperation, jobMakeMethod and productionEvent. Any insert/update/delete on an archived job or its children raises an exception, so a missed UI button cannot bypass read-only mode. Archive (archivedAt null -> value) and unarchive (value -> null) are exempt.
+- UI: archived job detail shows an amber read-only banner, ARCHIVED badge, and Complete/Pause are disabled; archive menu toggles archive/unarchive.
+- Verified: with J000134 archived, updating jobMaterial and job both failed with "archived and read-only"; unarchive succeeded and cleared the flag. Local and Ubuntu migrations applied.
+- Lesson: enforce archival read-only in the database, not only by hiding buttons — there are too many ERP/MES entry points to audit by hand.
+
+## 2026-11-02 - Dedicated archived job history page
+
+- Added route /x/production/job-archive (file production+/job-archive.tsx) and a "Job History / 工单历史" sidebar entry under Production.
+- Loader reuses getJobs with archivedOnly: true (jobs.archivedAt is not null), so the page shows only archived jobs; JobsTable gets title="工单历史" and allowCreate=false.
+- The normal jobs list keeps excluding archived jobs; no more ?archived=1 toggle needed for day-to-day use.
+- Verified: J000134 (archived for the test) appeared on the history page; unarchived afterwards, status stays Completed.
+- Lesson: a separate history route is cleaner than a query-param toggle; reuse the existing JobsTable for consistent columns/search/saved views.
+
+## 2026-11-02 - MES issue modal crash: Array(2.88) is invalid
+
+- Symptom: clicking the issue icon on SUS304-TUBE-50X50X1.5 (estimated 2.88) crashed the operation page with "RangeError: Invalid array length".
+- Root cause: IssueMaterialModal builds serial-number rows with `Array(Math.max(1, initialQuantity))`. Serial tracking expects a whole count, but the material's quantity was decimal (2.88), and JS Array length must be a non-negative integer.
+- Fix: use `Math.ceil(Number.isFinite(initialQuantity) ? initialQuantity : 1)` for the serial row count. The modal now opens; selected serials still determine the actual issued quantity.
+- Lesson: never pass a computed decimal to Array(n); serial/batch slot counts must be rounded and sanitized.
+
+## 2026-11-02 - Correction: 2.88 is a quantity, not a serial row count
+
+- The earlier diagnosis said "serial-tracked material with a decimal BOM quantity" — that was wrong. SUS304-TUBE-50X50X1.5 is Inventory-tracked; 2.88 is the job's total required quantity (0.96 per unit x 3).
+- The real bug: IssueMaterialModal unconditionally initialised the serial-number slot array from `initialQuantity` (2.88), even for Inventory/Batch materials. `Array(2.88)` throws RangeError: Invalid array length at mount, so the modal/page crashed regardless of tracking type.
+- Correct fix: only build serial rows when `trackingType === "Serial"`; Inventory/Batch gets zero serial rows. For Serial, round the count to an integer. Do not turn a material quantity into an array length.
+- Verified the issue modal now opens for J000133 / 2.88 without RangeError.
+- Lesson: before "fixing" a quantity-derived crash, verify what the value represents and whether that UI branch should run at all; don't round a quantity just to satisfy an array constructor.
+
+## 2026-11-03 - J000137 had no child jobs because J000131 never consumed its child outputs
+
+- Root cause: J000132/133/134 completed and received their assemblies to stock (Assembly Output). J000131 completed without consuming those Make to Order materials: quantityIssued=0 and allocations to child jobs stayed Open. J000137's MRP therefore saw 6/3/6 real inventory and allocated it, creating no child jobs. J000135/136 were Draft, so correctly excluded.
+- Data correction: inserted Job Consumption ledger rows against J000131 for 6/3/6, marked its Production Order allocations Consumed, set quantityIssued to estimated, and Released J000137's stale Inventory allocations. Rerunning Create on J000137 produced J000138/139/140 (Planned) for the three components.
+- Code fix: migration 20261103110000_consume_mto_on_job_complete.sql adds consume_make_to_order_allocations_for_job; both job Complete paths (complete route and status=Completed) call it. It consumes Open/Partially Consumed allocations for Make to Order materials, issues the child output from stock, and sets quantityIssued.
+- Caveat: this inventory/MRP fix does not post WIP/GL journal entries; accounting reconciliation may be needed separately.
+
+## 2026-11-03 - MES completion bypassed the ERP consume hook
+
+- J000137 was completed by finishing the last operation in MES. sync_finish_job_operation updates job.status='Completed' in the database and calls backflush_job_materials; it never goes through the ERP Complete route, so the earlier consume_make_to_order_allocations_for_job call in the route was skipped. Child outputs stayed in stock.
+- Fix: migration 20261103140000_consume_mto_on_job_status_trigger.sql adds an AFTER UPDATE OF status trigger on job that calls consume_make_to_order_allocations_for_job whenever status transitions to Completed. This covers MES, ERP, and API paths.
+- Corrected J000137 by calling the function once: stock 6/3/6 -> 0, allocations Consumed, quantityIssued equals estimated.
+- Residual edge case: if the parent is completed before child outputs exist, consumption creates negative stock and later child receipts restore positive stock. Parent completion should be blocked until child jobs are completed (or reconciled when the child receipt arrives).
+
+## 2026-11-03 - MTO completion guards (parent-before-child and child-after-parent)
+
+- Added assert_mto_children_completed + BEFORE UPDATE OF status trigger on job: a parent cannot transition to Completed while any Open/Partially Consumed Production Order allocation points at a child job that is not Completed/Closed. Error names the blocking child jobs.
+- Added consume_mto_allocation_for_child: consumes exactly one child job's allocation/output into an already completed parent, and consume_mto_on_job_completed now calls it when a child completes after its parent.
+- Verified: with an Open allocation and child J000138 set to Planned (in a rolled-back transaction), assert raised "Cannot complete job: Make to Order child jobs are not completed: J000138". consume_mto_allocation_for_child returned 6 and set the allocation to Consumed.
+- Deployed to local and Ubuntu. Accounting still not posted (costs are zero in current data).
+
+## 2026-11-03 - Completed job still proposed a TRANSFER for an already-issued material
+
+- J000139 was Completed with SUS304-TUBE quantityIssued = 2.88 = estimatedQuantity, and stock 0. The material action session still pre-populated a TRANSFER for the full 2.88 because it used estimatedQuantity and ignored quantityIssued; the transfer action then failed with "no stock available in another storage unit".
+- This was not a PO-in-transit problem: get_job_quantity_on_hand showed quantityOnPurchaseOrder=0, quantityOnProductionOrder=0, on-hand=0.
+- Fix: JobMaterialsTable skips materials whose remainingToIssue = estimatedQuantity - quantityIssued is <= 0 before building transfer/order/make actions. J000139 now has an empty action panel instead of a bogus transfer.
+- Lesson: action builders must use remaining demand (estimated - issued), not raw estimated quantity, and completed jobs should never queue new supply actions.
+
+## 2026-11-03 - Parent document column for jobs and POs
+
+- Added a "上级单据" column right after the document number in both lists.
+- Jobs: salesOrderReadableId -> sales order number; customFields.explodedFrom.parentJobReadableId -> parent job number; otherwise 手动.
+- POs: jobReadableId -> job number; if the PO was created by MRP (allocation timestamp within 5 minutes of PO creation) and covers one job, show that job; multiple jobs -> MRP 运算; otherwise 手动. Manual PO000032, later allocated by MRP, correctly stays 手动.
+- Verified: J000137 SO000030, J000138 J000137, J000135 手动; PO000033 MRP 运算, PO000032/PO000031 手动.
+- Note: the header must be a literal Chinese string, not t`上级单据`, otherwise Lingui emits an unresolved message id (rendered like "ROZ9/d") when the catalog lacks the entry.
+
+## 2026-11-03 - Parent document numbers are clickable links
+
+- Jobs "上级单据": salesOrderId/readable -> Hyperlink to path.to.salesOrder; customFields.explodedFrom.parentJobId/readable -> Hyperlink to path.to.job; no parent -> 手动.
+- POs "上级单据": jobId/jobReadableId -> job link; MRP-created POs use mrpAllocation job ids to render one or more job links separated by 、; manual POs -> 手动.
+- Verified hrefs: PO000033 -> /x/job/job_SZ2Aq... (J000138), J000139, J000140; J000137 origin -> /x/sales-order/so_SnNb... (SO000030); child jobs -> /x/job/... parent.
+- Lesson: list "source" fields should carry both id and readable id so the cell can be a real link, not just a badge.
+
+## 2026-11-03 - Create proposed TRANSFER instead of ORDER for a Draft shortage
+
+- J000136 (Draft, SUS304-TUBE 1.92 KG, stock 0, no incoming) still proposed TRANSFER, so Create failed with "no stock available in another storage unit". The previous fix only skipped fully issued materials; it did not fix the action selection.
+- Root cause: the session builder used quantityFromProductionOrder fields for the order path (all zero on a Draft job) and estimatedQuantity for the transfer path. It therefore queued a transfer with no stock and never queued a purchase order.
+- Fix: compute remaining = estimatedQuantity - quantityIssued; transferQuantity = min(remaining - transitToUnit, stockOutsideTargetUnit); orderQuantity = max(0, remaining - (onHandTotal + incoming)). Transfer is only queued when stock exists outside the target unit; order is queued for the real shortage.
+- Verified J000136 now shows ORDER 1.92; submitting Create generated PO000034 (Planned, 1.92 KG), allocated to J000136.
+- Lesson: action selection must be shortage-driven (remaining demand vs total supply), not based on two different denominators for transfer and order.
+
+## 2026-11-03 - J000135 saw J000136's PO as incoming supply
+
+- Root cause: get_job_quantity_on_hand summed open purchaseOrderLine.quantityToReceive without subtracting existing mrpAllocation rows. PO000034 (1.92) was fully allocated to J000136 but still counted as incoming for J000135, so J000135 showed 传入 1.92 and generated no requirement.
+- Fix: migration 20261103160000_job-quantity-net-purchase-allocations.sql nets open purchase supply against allocations held by OTHER jobs (a."jobId" IS DISTINCT FROM job_id). A job's own allocation still counts as its coverage, so it does not order again; other jobs no longer see that stock as free.
+- Verified J000135 quantityOnPurchaseOrder 0 after the fix; creating the requirement merged the line into PO000034 (1.92 + 1.76 = 3.68) with separate allocations to J000136 and J000135.
+- Lesson: every "incoming supply" calculation must subtract allocations, otherwise one job's reserved PO looks like free supply for every other job.
+
+## 2026-11-03 - Excel import for supplier delivery notes
+
+- Added /x/inventory/delivery-notes-import with a downloadable template and an "导入送货单" button on the delivery notes list.
+- Template columns: 送货单号 (optional), 采购订单号, 物料编码, 送货数量, 备注. Rows with the same 送货单号 + PO become one delivery note; blank 送货单号 means one note per PO.
+- Import validates the PO, item, PO line and outstanding quantity before creating anything, then reuses createSupplierPortalDeliveryNote so the note lands in the existing supplier-delivery-note list and can be turned into a receipt.
+- Resource route for the template must be a separate route (delivery-notes-template), not a ?template=1 branch in a route with a component: a loader Response from a component route is treated as loader data, not as a file download.
+- Verified: invalid PO returned "第 2 行：找不到采购订单 PO-TEST"; valid file created RE000042 for PO000034 and flashed "已导入 1 张送货单" (test note deleted and PO quantityShipped restored).
+
+## 2026-11-03 - Template 404 because the page still linked the old path
+
+- The template resource route was created at /x/inventory/delivery-notes-template, but the import page still rendered /x/inventory/delivery-notes-import/template (a component route with no child), which returned the 404 page.
+- Fixed the link to path.to.deliveryNoteTemplate and added the path helper. Verified the rendered href is /x/inventory/delivery-notes-template and the response is 200 with Content-Type application/vnd.openxmlformats-officedocument.spreadsheetml.sheet (18,590 bytes).
+- Lesson: after moving a resource route, grep the rendered link, not just the route file; loader Response from a component route is data, not a file.
+
+## 2026-11-03 - J000141 MTO stock and phantom PLATE availability
+
+- J000141 demand: 19300100070002 4, 19300100060001 2, 19300100130001 4. Stock: 70002 = 2, 60001 = 2, 130001 = 0. Both 2-unit stocks were assembly outputs without a storage unit, so the total ledger is 2 each.
+- The action panel used to mark every Make-to-Order line as MAKE, ignoring stock. Fixed: a MTO material whose on-hand total already covers remainingToIssue is skipped. J000141 now shows MAKE for 70002 (2 short) and 130001, but not 60001.
+- Server expansion already nets inventory before creating child jobs: 70002 allocates 2 and creates a child job for 2; 60001 allocates 2 and creates none; 130001 creates 4. UI now matches that.
+- PLATE SUS304-PLATE-3.0 ledger total is 0, but get_job_quantity_on_hand showed 0.84 in storage and -0.84 not in storage. Fixed the final select to net a negative not-in-storage balance against the in-unit balance first; PLATE now shows 0/0, so Create orders 0.56.
+- Lesson: never display a positive in-unit balance while its complement is negative; and never treat all Make-to-Order lines as new jobs before checking stock.
+
+## 2026-11-04 - MTO stock was hidden by the On Hand column
+
+- J000141 showed 现有 0 for 19300100070002/19300100060001 even though each had 2 in itemLedger (assembly outputs without a storage unit). The On Hand cell explicitly returned null for methodType = Make to Order.
+- Removed that condition; MTO rows now show total on-hand (in unit + not in unit). "在存储单元上" remains 0 until the stock is put away, which is accurate.
+- Conflict check: 20261103160000 nets purchase supply against other jobs' allocations; 20261103170000 is based on it and only wraps the storage-unit split. They replace the same function and must stay in timestamp order; local and Ubuntu applied 160000 then 170000. MTO completion triggers and delivery-note import do not touch this function.
+
+## 2026-11-04 - Unit of measure codes shown instead of names
+
+- Receipt lines store unitOfMeasure as the unit CODE (e.g. WODI_e3187e6dd6), not the display name. The ERP delivery note rendered the raw value; the supplier portal order rendered purchaseUnitOfMeasureCode directly.
+- Added getUnitNamesByCode in supplier-portal.server and mapped code -> unitOfMeasure.name in: ERP delivery note detail, supplier order detail, supplier delivery note detail, supplier delivery note print, supplier new-delivery page.
+- Verified RE000031 now shows KG for both SUS304-PLATE-3.0 and SUS304-TUBE-50X50X1.5 instead of WODI_e3187e6dd6.
+
+## 2026-11-10 - New purchase requirement path bypassed by job MRP
+
+- The Purchasing -> Planning page was changed to generate purchase requirements, but the job materials page still called mrp-expansion.server.ts -> createPurchaseOrderLine. J000073 produced PO000010 (115 lines, no supplier) and zero purchase requirements.
+- Rule: when introducing a new planning/procurement path, search every caller that creates the old document type, not just the page that was changed. The job MRP expansion is a second entry point and must be migrated with the Planning action.
+- MRP expansion now calls createPurchaseRequirement with sourceType Job and jobMaterialId; it must not insert purchaseOrder/purchaseOrderLine.
+- J000074+ was not a skipped parent: J000073 is the root job; MRP creates child jobs starting at the next sequence. Parts 1-0401-30000-001/50000-001 were covered by 2 units of on-hand stock vs 1 required.
+
+
+## 2026-11-10 - Draft/Rejected POs still had active MRP allocations
+
+- Audit of mrpAllocation found 238 active Purchase Order allocations (2869 qty) against Draft/Rejected POs: PO000003 (Draft), PO000006 (Draft, 121 lines across 25 jobs), PO000010 (Rejected). None pointed at Planned/To Receive/To Receive and Invoice.
+- openPurchaseOrderLines only exposes Planned/To Receive/To Receive and Invoice, so those allocations were stale and could make demand look covered when it was not.
+- Rule: supply status is part of reservation validity. When a PO leaves the valid supply statuses, release its active mrpAllocation rows; do the same on PO line delete.
+- Also distinguish total on-hand from available on-hand in the material UI; a stock quantity reserved to a sales-order job is not free supply.
+
+
+- Implemented status-bound reservations: elease_mrp_allocations_on_po_status and elease_mrp_allocations_on_po_line_delete; purchase-order/:id/status releases on every invalid status, and getPurchaseOrders filters parent allocations to Open/Partially Consumed. Cleanup released 238 active PO allocations (2869 qty) locally; J000073 then produced 117 purchase requirements instead of POs.
+- Remaining risk: when a released demand later gets a valid PO/MRP allocation, existing purchase requirements are not automatically reduced/closed; add requirement reconciliation before enabling PO re-confirmation at scale.
+
+
+- Do not filter historical mrpAllocation rows solely by active status when rendering PO source: released allocations are still the audit trail for J000006/J000008. Supply validity must be a separate check. Render parent jobs from all allocations, then recursively walk job.customFields.explodedFrom.parentJobId to the source sales order; mark Draft/Rejected separately.
+
+- Flash messages are cookies, not ordinary response fields. Never put generated document ID lists, full skip lists, or unbounded validation errors into `flash()`. In the MRP session action, a 117-requirement success message produced a 5533-byte signed cookie and a 500; keep flash summaries bounded (counts + first few errors) and return detailed errors in the JSON payload only.
+- PostgREST `.in()` URLs must be batched for any list that grows with business volume, not just purchase-order line IDs. The purchase requirements loader sent 242 requirement IDs at once and failed; React #418/#423 were only hydration fallout from the loader redirect. Batch requirement, item, supplier and PO id lookups in chunks.
+- A BOM can exist for a Buy/outsourced item even when MRP should purchase the parent. Do not use `replenishmentSystem === Make` alone to decide whether to render BillOfMaterial; check whether the make method actually has method materials. File -2 (root 1-0401-52000, 属性=外协) imported 10 items and 9 edges, but the details page hid the tree because the item was Buy; /make/:methodId displayed it.
+- Supabase database restore: `postgres` is not superuser. Restoring with `pg_restore --no-owner` as `postgres` caused auth schema ACLs/owners to be wrong and GoTrue failed with `no schema has been selected to create in`; use `supabase_admin` (superuser) and do NOT use `--no-owner` when restoring a full local DB snapshot to preserve schema owners/ACLs. Stop all connecting containers before dropping/recreating `postgres`; `DROP DATABASE ... FORCE` can still crash sessions/internal workers, so wait for recovery and recreate explicitly.
+- Sales order lines with `methodType = Purchase to Order` have no Jobs card. To create procurement demand, add an explicit purchase-requirement action instead of forcing the item back to Make. Use a stable `requirementKey = SO:<orderId>:<lineId>` for idempotency. The button should remain available after the sales order is locked/confirmed, because procurement happens downstream; do not bind it to `isReadOnly`.
+
+## Obsidian CLI automation (2026-11-16)
+
+- The Obsidian CLI (Obsidian.com in D:\Obsidian, on PATH as obsidian) always exits 0 — failures print Error: ... on stdout. Always go through .agents/skills/obsidian/scripts/obs.ps1, which parses the output, exits non-zero, and pins ault= because the default target follows whichever Obsidian window has focus (observed: 167-file vault one minute, 26-file vault the next, write landed in the wrong one).
+- create on an existing path does not fail — it silently produces <name> 1.md. Pass overwrite. property:set inserts frontmatter and shifts every line, so re-read task line numbers before 	ask ... toggle.
+- Windows PowerShell 5.1 has no pwsh. A .ps1 with CJK literals saved as UTF-8 **without BOM** is parsed as ANSI and all non-ASCII paths become mojibake; save such scripts with a BOM. Never name a function parameter $Args (automatic variable) — Get-ParamValue silently returned $null and every write was denied.
+- Contract suite: .agents/skills/obsidian/scripts/smoke.ps1 (24 cases, cleans up after itself). Re-run it after any Obsidian upgrade; the command surface is version-dependent.- CLI 的 `content=` 上限是 4000 字符且完全静默：4000 完整、4500 截断为 4000、5900 直接不建文件且退出码 0；`append` 4500 则整段丢弃。长文本必须按 ≤3000 字符分块 `create` + `append`，写完 `read` 回来核对长度。包装器已对此直接拒绝（exit 3）。
+- `content=` 中的 `\n` `\t` 会被无条件转换且没有转义机制：`C:\notes\x.txt` 变成断行路径，`\theta` 变成制表符 + `heta`，`\\` 也不是转义。带反斜杠的正文无法可靠写入，用真实换行和正斜杠；包装器已拒绝并可用 `-AllowBackslashes` 例外放行。
+- 官方 agent skills 仓库 https://github.com/obsidianmd/obsidian-skills 补齐了这些语义（vault 优先级、4000 上限、转义、`--copy` 只能放在命令名之后、链接更新对话框会阻塞 `move`）。已把 `obsidian-markdown` / `obsidian-bases` / `json-canvas` 三个格式类 skill 落到 `.agents/skills/`，CLI 执行层仍用本地包装器。
+- 用无 BOM 的方式改写含中文的 `.ps1` 会让 Windows PowerShell 5.1 退回 ANSI 解析，中文路径全部变乱码；本次编辑工具就二次触发过。改完必须重新确认文件头是 `EF BB BF`。- A successful idempotent action must not present itself as a failure. When a sales order already has a purchase requirement, the sales-order card should render the existing requirement ID and a link to Purchasing, not a generate button whose only feedback is "Created 0, already existed 1". Load the existing requirement state in the parent route and branch the UI on it.
+- Purchase requirements can originate directly from a sales order, not only from a job material. Do not derive `salesOrderReadableId` exclusively from `jobId`; for `sourceType = Sales Order`, resolve `sourceDocumentId` to the sales order. Fetch all direct sales-order IDs in the same batch as job-derived IDs.
+- A requirements worklist must not include completed demand. Filter `purchaseRequirement.status` to `Open` and `Partially Ordered` by default; `Ordered`, `Closed`, and `Cancelled` belong to order history. Do not use `select("*")` without a status predicate for an actionable worklist.
+Requirements worklist history:
+- Loader fetches all requirements, but the page still hides Ordered/Closed/Cancelled unless the "显示已下单/历史需求" checkbox is checked. Keep completed demand out of the default action list; expose history explicitly.

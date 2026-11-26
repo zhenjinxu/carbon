@@ -81,6 +81,7 @@ import {
   LuSquareUser,
   LuTimer,
   LuTriangleAlert,
+  LuUndo2,
   LuWrench
 } from "react-icons/lu";
 import { Await, Link, useFetcher, useNavigate, useParams } from "react-router";
@@ -136,6 +137,7 @@ import {
   StepsListItem
 } from "./components/Step";
 import { TableSkeleton } from "./components/TableSkeleton";
+import { UnissueMaterialModal } from "./components/UnissueMaterialModal";
 import { useFiles } from "./hooks/useFiles";
 import { useOperation } from "./hooks/useOperation";
 
@@ -219,6 +221,10 @@ export const JobOperation = ({
   const attributeRecordDeleteModal = useDisclosure();
   const maintenanceModal = useDisclosure();
   const qualityIssueModal = useDisclosure();
+  const unissueModal = useDisclosure();
+  const [unissueMaterial, setUnissueMaterial] = useState<JobMaterial | null>(
+    null
+  );
   const [activeStep, setActiveStep] = useState(
     parentIsSerial ? serialIndex : 0
   );
@@ -1178,6 +1184,27 @@ export const JobOperation = ({
                                                 }}
                                               />
                                             )}
+                                          {material.methodType !==
+                                            "Make to Order" &&
+                                            Number(
+                                              material.quantityIssued ?? 0
+                                            ) > 0 && (
+                                              <IconButton
+                                                aria-label="Return Material"
+                                                title="撤销发放 / 退料"
+                                                variant="ghost"
+                                                icon={<LuUndo2 />}
+                                                className="h-8 w-8"
+                                                onClick={() => {
+                                                  flushSync(() => {
+                                                    setUnissueMaterial(
+                                                      material
+                                                    );
+                                                  });
+                                                  unissueModal.onOpen();
+                                                }}
+                                              />
+                                            )}
                                           {(material.requiresBatchTracking ||
                                             material.requiresSerialTracking) && (
                                             <Button
@@ -1378,6 +1405,16 @@ export const JobOperation = ({
                               onClose={() => {
                                 setSelectedMaterial(null);
                                 issueModal.onClose();
+                              }}
+                            />
+                          )}
+                          {unissueModal.isOpen && unissueMaterial && (
+                            <UnissueMaterialModal
+                              material={unissueMaterial}
+                              operationId={operation.id}
+                              onClose={() => {
+                                setUnissueMaterial(null);
+                                unissueModal.onClose();
                               }}
                             />
                           )}

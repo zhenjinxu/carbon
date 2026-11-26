@@ -1,13 +1,17 @@
 import { requirePermissions } from "@carbon/auth/auth.server";
 import type { ActionFunctionArgs } from "react-router";
 import { getCurrencyByCode } from "~/modules/accounting";
-import { isPurchaseOrderLocked } from "~/modules/purchasing";
+import {
+  insertSupplierInteraction,
+  isPurchaseOrderLocked
+} from "~/modules/purchasing";
 import { requireUnlockedBulk } from "~/utils/lockedGuard.server";
 
 export async function action({ request }: ActionFunctionArgs) {
-  const { client, companyGroupId, userId } = await requirePermissions(request, {
-    update: "purchasing"
-  });
+  const { client, companyId, companyGroupId, userId } =
+    await requirePermissions(request, {
+      update: "purchasing"
+    });
 
   const formData = await request.formData();
   const ids = formData.getAll("ids");
@@ -46,8 +50,13 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   switch (field) {
-    case "supplierId":
+    case "supplierId": {
+      // Purchase orders can be raised before the supplier is known, so this is
+      // the step that attaches the supplier: keep the order currency in sync
+      // and create the supplier interaction the order hangs off (documents,
+      // emails, quotes) when it does not have one yet.
       let currencyCode: string | undefined;
+      let exchangeRate: number | undefined;
       if (value && ids.length === 1) {
         const supplier = await client
           ?.from("supplier")
@@ -62,27 +71,45 @@ export async function action({ request }: ActionFunctionArgs) {
             companyGroupId,
             currencyCode
           );
-          return await client
-            .from("purchaseOrder")
-            .update({
-              supplierId: value ?? undefined,
-              currencyCode: currencyCode ?? undefined,
-              exchangeRate: currency.data?.exchangeRate ?? 1,
-              updatedBy: userId,
-              updatedAt: new Date().toISOString()
-            })
-            .in("id", ids as string[]);
+          exchangeRate = currency.data?.exchangeRate ?? 1;
+        }
+      }
+
+      let supplierInteractionId: string | undefined;
+      if (value) {
+        const orders = await client
+          .from("purchaseOrder")
+          .select("id, supplierInteractionId")
+          .in("id", ids as string[]);
+        const needsInteraction = (orders.data ?? []).some(
+          (order) => !order.supplierInteractionId
+        );
+        if (needsInteraction) {
+          const interaction = await insertSupplierInteraction(
+            client,
+            companyId,
+            value
+          );
+          if (interaction.error) {
+            return interaction;
+          }
+          supplierInteractionId = interaction.data?.id;
         }
       }
 
       return await client
         .from("purchaseOrder")
         .update({
-          supplierId: value ?? undefined,
+          supplierId: value ?? null,
+          ...(currencyCode
+            ? { currencyCode, exchangeRate: exchangeRate ?? 1 }
+            : {}),
+          ...(supplierInteractionId ? { supplierInteractionId } : {}),
           updatedBy: userId,
           updatedAt: new Date().toISOString()
         })
         .in("id", ids as string[]);
+    }
     case "receiptRequestedDate":
     case "locationId":
     case "deliveryDate":

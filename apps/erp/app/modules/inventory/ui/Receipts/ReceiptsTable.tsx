@@ -66,7 +66,7 @@ const ReceiptsTable = memo(({ data, count }: ReceiptsTableProps) => {
 
   const [params] = useUrlParams();
   const { t } = useLingui();
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateTime } = useDateFormatter();
   const navigate = useNavigate();
   const permissions = usePermissions();
 
@@ -270,7 +270,7 @@ const ReceiptsTable = memo(({ data, count }: ReceiptsTableProps) => {
       {
         accessorKey: "createdAt",
         header: t`Created At`,
-        cell: (item) => formatDate(item.getValue<string>()),
+        cell: (item) => formatDateTime(item.getValue<string>()),
         meta: {
           icon: <LuCalendar />
         }
@@ -303,7 +303,7 @@ const ReceiptsTable = memo(({ data, count }: ReceiptsTableProps) => {
     ];
 
     return [...result, ...customColumns];
-  }, [people, suppliers, customColumns, t, formatDate]);
+  }, [people, suppliers, customColumns, t, formatDate, formatDateTime]);
 
   const [selectedReceipt, setSelectedReceipt] = useState<Receipt | null>(null);
   const deleteReceiptModal = useDisclosure();
@@ -354,7 +354,6 @@ const ReceiptsTable = memo(({ data, count }: ReceiptsTableProps) => {
           left: ["receiptId"]
         }}
         defaultColumnVisibility={{
-          createdAt: false,
           createdBy: false,
           updatedAt: false,
           updatedBy: false

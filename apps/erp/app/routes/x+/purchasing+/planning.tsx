@@ -10,6 +10,10 @@ import type { PurchasingPlanningItem } from "~/modules/purchasing";
 import { getPurchasingPlanning } from "~/modules/purchasing";
 import PurchasingPlanningTable from "~/modules/purchasing/ui/Planning/PurchasingPlanningTable";
 import { getLocationsList } from "~/modules/resources";
+import {
+  getPlanningSnapshotAt,
+  getPlanningSources
+} from "~/modules/shared/planning-sources.server";
 import { getOrCreatePeriods } from "~/modules/shared/shared.server";
 import { getUserDefaults } from "~/modules/users/users.server";
 import type { Handle } from "~/utils/handle";
@@ -93,16 +97,32 @@ export async function loader({ request }: LoaderFunctionArgs) {
     );
   }
 
+  const rows = (items.data ?? []) as PurchasingPlanningItem[];
+  const [sources, snapshotAt] = await Promise.all([
+    getPlanningSources(client, {
+      companyId,
+      locationId,
+      itemIds: rows.map((row) => row.id),
+      periodIds: periods.map((p) => p.id)
+    }),
+    getPlanningSnapshotAt(client, { companyId, locationId })
+  ]);
+
   return {
-    items: (items.data ?? []) as PurchasingPlanningItem[],
+    items: rows.map((row) => ({
+      ...row,
+      sources: sources.get(row.id) ?? []
+    })),
     count: items.count ?? 0,
     periods,
-    locationId
+    locationId,
+    snapshotAt
   };
 }
 
 export default function PurchasingPlanningRoute() {
-  const { items, count, locationId, periods } = useLoaderData<typeof loader>();
+  const { items, count, locationId, periods, snapshotAt } =
+    useLoaderData<typeof loader>();
 
   return (
     <VStack spacing={0} className="h-full ">
@@ -118,6 +138,7 @@ export default function PurchasingPlanningRoute() {
             count={count}
             locationId={locationId}
             periods={periods}
+            snapshotAt={snapshotAt}
           />
         </ResizablePanel>
         <Outlet />

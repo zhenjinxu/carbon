@@ -66,7 +66,7 @@ const ShipmentsTable = memo(({ data, count }: ShipmentsTableProps) => {
 
   const [params] = useUrlParams();
   const { t } = useLingui();
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateTime } = useDateFormatter();
   const navigate = useNavigate();
   const permissions = usePermissions();
 
@@ -283,7 +283,7 @@ const ShipmentsTable = memo(({ data, count }: ShipmentsTableProps) => {
       {
         accessorKey: "createdAt",
         header: t`Created At`,
-        cell: (item) => formatDate(item.getValue<string>()),
+        cell: (item) => formatDateTime(item.getValue<string>()),
         meta: {
           icon: <LuCalendar />
         }
@@ -316,7 +316,7 @@ const ShipmentsTable = memo(({ data, count }: ShipmentsTableProps) => {
     ];
 
     return [...result, ...customColumns];
-  }, [people, customers, customColumns, t, formatDate]);
+  }, [people, customers, customColumns, t, formatDate, formatDateTime]);
 
   const [selectedShipment, setSelectedShipment] = useState<Shipment | null>(
     null
@@ -369,7 +369,6 @@ const ShipmentsTable = memo(({ data, count }: ShipmentsTableProps) => {
           left: ["shipmentId"]
         }}
         defaultColumnVisibility={{
-          createdAt: false,
           createdBy: false,
           updatedAt: false,
           updatedBy: false

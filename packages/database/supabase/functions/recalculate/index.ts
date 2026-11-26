@@ -7,6 +7,10 @@ import { Transaction } from "kysely";
 import { corsHeaders } from "../lib/headers.ts";
 import { getJobMethodTree, JobMethodTreeItem } from "../lib/methods.ts";
 import { requirePermissions } from "../lib/supabase.ts";
+import {
+  getDiscreteUnitOfMeasureCodes,
+  roundRequirementUp,
+} from "../lib/units.ts";
 
 const pool = getConnectionPool(1);
 const db = getDatabaseClient<DB>(pool);
@@ -123,7 +127,16 @@ serve(async (req: Request) => {
         }
 
         await db.transaction().execute(async (trx) => {
-          await updateJobQuantities(trx, jobMethodTree, parentQuantity);
+          // Countable units (pieces) round up, continuous units (kg, m) keep
+          // their decimals so 2.2 kg stays 2.2 kg.
+          const discreteUnitOfMeasureCodes =
+            await getDiscreteUnitOfMeasureCodes(trx);
+          await updateJobQuantities(
+            trx,
+            jobMethodTree,
+            parentQuantity,
+            discreteUnitOfMeasureCodes
+          );
         });
 
         break;
@@ -164,10 +177,13 @@ serve(async (req: Request) => {
         await db.transaction().execute(async (trx) => {
           // Use job.quantity as the root's target quantity (not productionQuantity)
           // The item's scrap percentage will be applied within updateJobQuantities
+          const discreteUnitOfMeasureCodes =
+            await getDiscreteUnitOfMeasureCodes(trx);
           await updateJobQuantities(
             trx,
             jobMethodTree,
-            job.data?.quantity ?? 1
+            job.data?.quantity ?? 1,
+            discreteUnitOfMeasureCodes
           );
         });
 
@@ -199,7 +215,8 @@ serve(async (req: Request) => {
 const updateJobQuantities = async (
   trx: Transaction<DB>,
   tree: JobMethodTreeItem,
-  parentEstimatedQuantity: number = 1
+  parentEstimatedQuantity: number = 1,
+  discreteUnitOfMeasureCodes: Set<string> = new Set()
 ) => {
   // Target quantity for this node:
   // - For root: targetQuantity = parentEstimatedQuantity (which is productionQuantity from job)
@@ -240,7 +257,11 @@ const updateJobQuantities = async (
   // estimatedQuantity: For Make = good quantity (without scrap), For Buy/Pick = total
   const scrapQuantity =
     tree.data.methodType === "Make to Order" ? targetQuantity * scrapPercentage : 0;
-  const totalWithScrap = Math.ceil(targetQuantity + scrapQuantity);
+  const totalWithScrap = roundRequirementUp(
+    targetQuantity + scrapQuantity,
+    tree.data.unitOfMeasureCode,
+    discreteUnitOfMeasureCodes
+  );
   // For Make: estimatedQuantity is good quantity (without scrap)
   // For Buy/Pick: estimatedQuantity = total (but scrap is 0, so same as target)
   const estimatedQuantity =
@@ -294,7 +315,12 @@ const updateJobQuantities = async (
   // Children use the total for their target calculation to properly cascade scrap
   if (tree.children) {
     for (const child of tree.children) {
-      await updateJobQuantities(trx, child, totalWithScrap);
+      await updateJobQuantities(
+        trx,
+        child,
+        totalWithScrap,
+        discreteUnitOfMeasureCodes
+      );
     }
   }
 };

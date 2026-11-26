@@ -25,6 +25,7 @@ import {
   LuBookMarked,
   LuCalendarX,
   LuCheckCheck,
+  LuFactory,
   LuFlag,
   LuHash,
   LuMaximize2,
@@ -43,11 +44,13 @@ import {
   Table,
   TrackingTypeIcon
 } from "~/components";
+import { useUnitOfMeasure } from "~/components/Form/UnitOfMeasure";
 import { usePermissions, useRouteData, useUrlParams } from "~/hooks";
 import { useItems } from "~/stores";
 import {
   addToStockTransferSession,
   removeFromStockTransferSession,
+  useMakeItems,
   useOrderItems,
   useStockTransferSession,
   useStockTransferSessionItemsCount,
@@ -76,6 +79,7 @@ const JobMaterialsTable = memo(
     const formatter = useNumberFormatter();
 
     const [items] = useItems();
+    const unitOfMeasures = useUnitOfMeasure();
     const [, setSearchParams] = useUrlParams();
 
     const sessionItemsCount = useStockTransferSessionItemsCount();
@@ -88,7 +92,7 @@ const JobMaterialsTable = memo(
         itemId: string; // Actual item ID
         itemReadableId: string;
         description: string;
-        action: "transfer" | "order";
+        action: "transfer" | "order" | "make";
         quantity: number;
         requiresSerialTracking: boolean;
         requiresBatchTracking: boolean;
@@ -96,68 +100,97 @@ const JobMaterialsTable = memo(
       }> = [];
 
       data.forEach((material) => {
-        if (
-          material.itemTrackingType === "Non-Inventory" ||
-          material.methodType === "Make to Order" ||
-          !material.id
-        ) {
+        if (material.itemTrackingType === "Non-Inventory" || !material.id) {
           return;
         }
 
-        const quantityRequiredByStorageUnit = isRequired
-          ? material.quantityFromProductionOrderInStorageUnit
-          : material.quantityFromProductionOrderInStorageUnit +
-            material.estimatedQuantity;
+        // A fully issued material needs no transfer/order action, regardless of
+        // the job status. Without this, a completed job with quantityIssued =
+        // estimatedQuantity still proposed a TRANSFER of the full requirement
+        // and then failed with "no stock available in another storage unit".
+        const remainingToIssue = Math.max(
+          0,
+          Number(material.estimatedQuantity ?? 0) -
+            Number(material.quantityIssued ?? 0)
+        );
+        if (remainingToIssue <= 0) {
+          return;
+        }
 
-        // Check if transfer is needed
-        const quantityOnHandInStorageUnit =
-          material.quantityOnHandInStorageUnit;
-        const quantityInTransitToStorageUnit =
-          material.quantityInTransitToStorageUnit;
-        const hasStorageUnitQuantityFlag =
-          quantityOnHandInStorageUnit + quantityInTransitToStorageUnit <
-          quantityRequiredByStorageUnit;
+        // Make-to-Order children are produced by their own job: they are an
+        // action item of their own, not a transfer or a purchase. If existing
+        // stock already covers the remaining demand, no child job is needed.
+        if (material.methodType === "Make to Order") {
+          const onHand =
+            Number(material.quantityOnHandInStorageUnit ?? 0) +
+            Number(material.quantityOnHandNotInStorageUnit ?? 0);
+          if (onHand >= remainingToIssue) {
+            return;
+          }
 
-        if (hasStorageUnitQuantityFlag) {
+          itemsToAdd.push({
+            id: material.id,
+            itemId: material.jobMaterialItemId,
+            itemReadableId: material.itemReadableId,
+            description: material.description,
+            action: "make",
+            quantity: material.estimatedQuantity,
+            requiresSerialTracking: material.itemTrackingType === "Serial",
+            requiresBatchTracking: material.itemTrackingType === "Batch",
+            storageUnitId: material.storageUnitId
+          });
+          return;
+        }
+
+        // Remaining demand for this job material (never the raw estimate).
+        const remaining = Math.max(
+          0,
+          Number(material.estimatedQuantity ?? 0) -
+            Number(material.quantityIssued ?? 0)
+        );
+        if (remaining <= 0) return;
+
+        const onHandInUnit = Number(material.quantityOnHandInStorageUnit ?? 0);
+        const onHandOutsideUnit = Number(
+          material.quantityOnHandNotInStorageUnit ?? 0
+        );
+        const onHandTotal = onHandInUnit + onHandOutsideUnit;
+        const incoming =
+          Number(material.quantityOnPurchaseOrder ?? 0) +
+          Number(material.quantityOnProductionOrder ?? 0);
+        const transitToUnit = Number(
+          material.quantityInTransitToStorageUnit ?? 0
+        );
+
+        // Move stock that already exists in another storage unit.
+        const stockOutsideUnit = Math.max(0, onHandTotal - onHandInUnit);
+        const needInUnit = Math.max(0, remaining - transitToUnit);
+        const transferQuantity = Math.min(needInUnit, stockOutsideUnit);
+
+        if (transferQuantity > 0) {
           itemsToAdd.push({
             id: material.id, // Job material ID
             itemId: material.jobMaterialItemId, // Actual item ID
             itemReadableId: material.itemReadableId,
             description: material.description,
             action: "transfer",
-            quantity:
-              quantityRequiredByStorageUnit - quantityOnHandInStorageUnit,
+            quantity: transferQuantity,
             requiresSerialTracking: material.itemTrackingType === "Serial",
             requiresBatchTracking: material.itemTrackingType === "Batch",
             storageUnitId: material.storageUnitId
           });
         }
 
-        // Check if order is needed
-        const quantityOnHand =
-          material.quantityOnHandInStorageUnit +
-          material.quantityOnHandNotInStorageUnit;
-
-        const incoming =
-          material.quantityOnPurchaseOrder + material.quantityOnProductionOrder;
-
-        const required =
-          material.quantityFromProductionOrderInStorageUnit +
-          material.quantityFromProductionOrderNotInStorageUnit +
-          material.quantityOnSalesOrder;
-
-        const hasTotalQuantityFlag = quantityOnHand + incoming - required < 0;
-
-        if (hasTotalQuantityFlag) {
+        // Any shortage that stock + open supply cannot cover must be ordered.
+        const orderQuantity = Math.max(0, remaining - (onHandTotal + incoming));
+        if (orderQuantity > 0) {
           itemsToAdd.push({
-            id: material.id, // Job material ID
-            itemId: material.jobMaterialItemId, // Actual item ID
+            id: material.id,
+            itemId: material.jobMaterialItemId,
             itemReadableId: material.itemReadableId,
             description: material.description,
             action: "order",
-            quantity:
-              (material.estimatedQuantity ?? 0) -
-              (quantityOnHand + incoming - required),
+            quantity: orderQuantity,
             requiresSerialTracking: material.itemTrackingType === "Serial",
             requiresBatchTracking: material.itemTrackingType === "Batch",
             storageUnitId: material.storageUnitId
@@ -227,7 +260,23 @@ const JobMaterialsTable = memo(
         {
           accessorKey: "estimatedQuantity",
           header: t`Required`,
-          cell: ({ row }) => formatter.format(row.original.estimatedQuantity),
+          cell: ({ row }) => {
+            // Show the unit next to the quantity: the same list mixes kg-based
+            // raw material with pieces, and a bare number hides which is which.
+            const unitOfMeasureName = row.original.unitOfMeasureCode
+              ? unitOfMeasures.find(
+                  (uom) => uom.value === row.original.unitOfMeasureCode
+                )?.label
+              : null;
+            return (
+              <HStack spacing={1}>
+                <span>{formatter.format(row.original.estimatedQuantity)}</span>
+                <span className="text-muted-foreground text-xs">
+                  {unitOfMeasureName ?? row.original.unitOfMeasureCode}
+                </span>
+              </HStack>
+            );
+          },
           meta: {
             icon: <LuHash />
           }
@@ -338,10 +387,7 @@ const JobMaterialsTable = memo(
           id: "quantityOnHand",
           header: t`On Hand`,
           cell: ({ row }) => {
-            if (
-              row.original.itemTrackingType === "Non-Inventory" ||
-              row.original.methodType === "Make to Order"
-            ) {
+            if (row.original.itemTrackingType === "Non-Inventory") {
               return null;
             }
             const quantityOnHand =
@@ -448,12 +494,40 @@ const JobMaterialsTable = memo(
     const renderContextMenu = useMemo(() => {
       return (row: JobMaterial) => {
         // Skip non-inventory items and make items
-        if (
-          row.itemTrackingType === "Non-Inventory" ||
-          row.methodType === "Make to Order" ||
-          !row.id
-        ) {
+        if (row.itemTrackingType === "Non-Inventory" || !row.id) {
           return null;
+        }
+
+        const isInSessionForMake = session.items.some(
+          (item) => item.id === row.id && item.action === "make"
+        );
+
+        if (row.methodType === "Make to Order") {
+          return (
+            <MenuItem
+              destructive={isInSessionForMake}
+              onClick={() => {
+                if (isInSessionForMake) {
+                  removeFromStockTransferSession(row.id!, "make");
+                } else {
+                  addToStockTransferSession({
+                    id: row.id!,
+                    itemId: row.jobMaterialItemId,
+                    itemReadableId: row.itemReadableId,
+                    description: row.description,
+                    action: "make",
+                    quantity: row.estimatedQuantity,
+                    requiresSerialTracking: row.itemTrackingType === "Serial",
+                    requiresBatchTracking: row.itemTrackingType === "Batch",
+                    storageUnitId: row.storageUnitId
+                  });
+                }
+              }}
+            >
+              <MenuIcon icon={<LuFactory />} />
+              {isInSessionForMake ? t`Remove Production` : t`Produce`}
+            </MenuItem>
+          );
         }
 
         const quantityRequiredByStorageUnit = isRequired
@@ -519,9 +593,7 @@ const JobMaterialsTable = memo(
                     itemReadableId: row.itemReadableId,
                     description: row.description,
                     action: "order",
-                    quantity:
-                      (row.estimatedQuantity ?? 0) -
-                      (quantityOnHand + incoming - required),
+                    quantity: required - (quantityOnHand + incoming),
                     requiresSerialTracking: row.itemTrackingType === "Serial",
                     requiresBatchTracking: row.itemTrackingType === "Batch",
                     storageUnitId: row.storageUnitId
@@ -578,20 +650,24 @@ JobMaterialsTable.displayName = "JobMaterialsTable";
 export default JobMaterialsTable;
 
 const StockTransferSessionWidget = ({ jobId }: { jobId: string }) => {
-  const fetcher = useFetcher<Result>();
+  const fetcher = useFetcher<Result & { errors?: string[] }>();
   const { t } = useLingui();
 
   const [session, setStockTransferSession] = useStockTransferSession();
   const sessionItemsCount = useStockTransferSessionItemsCount();
   const orderItems = useOrderItems();
   const transferItems = useTransferItems();
+  const makeItems = useMakeItems();
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
 
-  const allItems = [...orderItems, ...transferItems];
+  const allItems = [...makeItems, ...orderItems, ...transferItems];
 
-  const onRemoveItem = (itemId: string, action: "order" | "transfer") => {
+  const onRemoveItem = (
+    itemId: string,
+    action: "order" | "transfer" | "make"
+  ) => {
     const updatedItems = session.items.filter(
       (sessionItem) =>
         !(sessionItem.id === itemId && sessionItem.action === action)
@@ -605,10 +681,15 @@ const StockTransferSessionWidget = ({ jobId }: { jobId: string }) => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: suppressed due to migration
   useEffect(() => {
-    if (fetcher.data?.success) {
+    if (!fetcher.data) return;
+    const errors = fetcher.data.errors ?? [];
+    // The action is finished when it succeeded, or when it created nothing
+    // and reported no errors. Only real errors keep the panel open so the
+    // user can fix the data and retry.
+    if (fetcher.data.success || errors.length === 0) {
       onClearAll();
     }
-  }, [fetcher.data?.success]);
+  }, [fetcher.data]);
 
   if (sessionItemsCount === 0) {
     return null;
@@ -696,6 +777,48 @@ const StockTransferSessionWidget = ({ jobId }: { jobId: string }) => {
                 </div>
               ) : (
                 <div className="space-y-3">
+                  {makeItems.length > 0 && (
+                    <div className="mb-4">
+                      <HStack className="mb-2">
+                        <LuFactory className="h-3 w-3" />
+                        <span className="text-sm font-medium">
+                          <Trans>Production</Trans>{" "}
+                          <Count count={makeItems.length} />
+                        </span>
+                      </HStack>
+                      <div className="space-y-2">
+                        {makeItems.map((item) => (
+                          <div
+                            key={`${item.id}-make`}
+                            className="group bg-secondary/50 border border-border rounded-lg p-3 hover:bg-secondary transition-colors"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                  <span className="font-mono text-xs font-semibold">
+                                    {item.itemReadableId}
+                                  </span>
+                                  <Badge variant="outline">
+                                    <Trans>Make</Trans>
+                                  </Badge>
+                                </div>
+                                <p className="text-sm text-card-foreground font-medium truncate">
+                                  {item.description}
+                                </p>
+                              </div>
+                              <IconButton
+                                variant="secondary"
+                                aria-label={t`Remove item`}
+                                icon={<LuTrash2 />}
+                                size="sm"
+                                onClick={() => onRemoveItem(item.id, "make")}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {orderItems.length > 0 && (
                     <div className="mb-4">
                       <HStack className="mb-2">
@@ -807,7 +930,7 @@ const StockTransferSessionWidget = ({ jobId }: { jobId: string }) => {
                     className="w-full"
                     type="submit"
                   >
-                    <Trans>Create</Trans>
+                    MRP 展开/建单
                   </Button>
                 </fetcher.Form>
                 <Button variant="ghost" className="w-full" onClick={onClearAll}>
@@ -860,7 +983,7 @@ const StockTransferSessionWidget = ({ jobId }: { jobId: string }) => {
                   className="w-full"
                   type="submit"
                 >
-                  Create
+                  MRP 展开/建单
                 </Button>
               </fetcher.Form>
             )}

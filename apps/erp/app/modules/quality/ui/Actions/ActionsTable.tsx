@@ -34,7 +34,7 @@ type ActionsTableProps = {
 const ActionsTable = memo(
   ({ data, issueTypes, requiredActions, count }: ActionsTableProps) => {
     const { t } = useLingui();
-    const { formatDate } = useDateFormatter();
+    const { formatDate, formatDateTime } = useDateFormatter();
     const navigate = useNavigate();
     const permissions = usePermissions();
 
@@ -209,14 +209,22 @@ const ActionsTable = memo(
         {
           accessorKey: "createdAt",
           header: t`Created`,
-          cell: ({ row }) => formatDate(row.original.createdAt),
+          cell: ({ row }) => formatDateTime(row.original.createdAt),
           meta: {
             icon: <LuCalendar />
           }
         }
       ];
       return defaultColumns;
-    }, [requiredActions, people, items, issueTypes, t, formatDate]);
+    }, [
+      requiredActions,
+      people,
+      items,
+      issueTypes,
+      t,
+      formatDate,
+      formatDateTime
+    ]);
 
     const renderContextMenu = useCallback(
       (row: QualityAction) => {

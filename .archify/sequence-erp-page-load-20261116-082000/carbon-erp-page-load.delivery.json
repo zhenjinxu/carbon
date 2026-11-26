@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f306f05a-02e7-4e62-a56c-9ee29bb59df2",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\Object\\carbon\\.archify\\sequence-erp-page-load-20261116-082000\\candidate.json",
+  "output": "D:\\Object\\carbon\\.archify\\sequence-erp-page-load-20261116-082000\\carbon-erp-page-load.html",
+  "specification": {
+    "sha256": "5df009704b271ac34879dfae9ab696cb5d6ff3109e499265b8592bb6f1d4b9b7",
+    "bytes": 5430
+  },
+  "artifact": {
+    "sha256": "d56199df2962d9d80e66b123b0825e3b32bfd0cc7bc00358bb497538cf54a800",
+    "bytes": 840889
+  }
+}

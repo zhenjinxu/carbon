@@ -13,6 +13,12 @@ import {
 import { canApproveRequest } from "~/modules/shared";
 import { path, requestReferrer } from "~/utils/path";
 
+const OPEN_SUPPLY_STATUSES = [
+  "Planned",
+  "To Receive",
+  "To Receive and Invoice"
+] as const;
+
 export async function action({ request, params }: ActionFunctionArgs) {
   assertIsPost(request);
 
@@ -170,7 +176,27 @@ export async function action({ request, params }: ActionFunctionArgs) {
     );
   }
 
-  if (status === "Planned") {
+  // Any status outside the open-supply set invalidates this PO for MRP.
+  // Draft/Rejected/Closed POs must not keep demand looking covered; release
+  // their active allocations so the demand can be re-planned.
+  const isOpenSupply = (OPEN_SUPPLY_STATUSES as readonly string[]).includes(
+    status
+  );
+  if (!isOpenSupply) {
+    const { error: releaseError } = await (serviceRole as any).rpc(
+      "release_mrp_allocations_for_purchase_order",
+      { p_purchase_order_id: id, p_user_id: userId }
+    );
+    if (releaseError) {
+      console.error(
+        "Failed to release MRP allocations for purchase order",
+        releaseError
+      );
+    }
+  }
+
+  // A PO becoming valid supply should re-run MRP so allocations are rebuilt.
+  if (isOpenSupply) {
     await runMRP(serviceRole, {
       type: "purchaseOrder",
       id,

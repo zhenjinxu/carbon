@@ -96,7 +96,7 @@ const SalesOrdersTable = memo(({ data, count }: SalesOrdersTableProps) => {
   const { t } = useLingui();
   const permissions = usePermissions();
   const currencyFormatter = useCurrencyFormatter();
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateTime } = useDateFormatter();
 
   const [selectedSalesOrder, setSelectedSalesOrder] =
     useState<SalesOrder | null>(null);
@@ -498,7 +498,7 @@ const SalesOrdersTable = memo(({ data, count }: SalesOrdersTableProps) => {
       {
         accessorKey: "createdAt",
         header: t`Created At`,
-        cell: (item) => formatDate(item.getValue<string>()),
+        cell: (item) => formatDateTime(item.getValue<string>()),
         meta: {
           icon: <LuCalendar />
         }
@@ -541,7 +541,8 @@ const SalesOrdersTable = memo(({ data, count }: SalesOrdersTableProps) => {
     shippingMethods,
     paymentTerms,
     t,
-    formatDate
+    formatDate,
+    formatDateTime
   ]);
 
   const renderContextMenu = useMemo(() => {
@@ -599,7 +600,6 @@ const SalesOrdersTable = memo(({ data, count }: SalesOrdersTableProps) => {
           paymentTermName: false,
           dropShipment: false,
           createdBy: false,
-          createdAt: false,
           updatedBy: false,
           updatedAt: false
         }}

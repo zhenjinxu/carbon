@@ -1406,10 +1406,19 @@ export async function getMethodTreeArray(
 }
 
 function getMethodTreeArrayToTree(items: Method[]): MethodTreeItem[] {
-  function traverseAndRenameIds(node: MethodTreeItem) {
+  function traverseAndRenameIds(
+    node: MethodTreeItem,
+    ancestors: Set<string> = new Set()
+  ) {
     const clone = structuredClone(node);
     clone.id = nanoid();
-    clone.children = clone.children.map((n) => traverseAndRenameIds(n));
+    const path = new Set(ancestors);
+    path.add(node.id);
+    // Defensive: a self-referencing or cyclic BOM would otherwise recurse
+    // forever (structuredClone stack overflow) and take the server down.
+    clone.children = clone.children
+      .filter((child) => !path.has(child.id))
+      .map((child) => traverseAndRenameIds(child, path));
     return clone;
   }
 

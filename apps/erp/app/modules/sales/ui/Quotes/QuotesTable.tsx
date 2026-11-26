@@ -47,7 +47,7 @@ const QuotesTable = memo(({ data, count }: QuotesTableProps) => {
   const { t } = useLingui();
   const permissions = usePermissions();
   const navigate = useNavigate();
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateTime } = useDateFormatter();
 
   const [selectedQuotation, setSelectedQuotation] = useState<Quotation | null>(
     null
@@ -241,7 +241,7 @@ const QuotesTable = memo(({ data, count }: QuotesTableProps) => {
       {
         accessorKey: "createdAt",
         header: t`Created At`,
-        cell: (item) => formatDate(item.getValue<string>()),
+        cell: (item) => formatDateTime(item.getValue<string>()),
         meta: {
           icon: <LuCalendar />
         }
@@ -274,7 +274,7 @@ const QuotesTable = memo(({ data, count }: QuotesTableProps) => {
     ];
 
     return [...defaultColumns, ...customColumns];
-  }, [customers, people, customColumns, t, formatDate]);
+  }, [customers, people, customColumns, t, formatDate, formatDateTime]);
 
   const renderContextMenu = useMemo(() => {
     return (row: Quotation) => (
@@ -308,7 +308,6 @@ const QuotesTable = memo(({ data, count }: QuotesTableProps) => {
           left: ["quoteId"]
         }}
         defaultColumnVisibility={{
-          createdAt: false,
           createdBy: false,
           updatedAt: false,
           updatedBy: false

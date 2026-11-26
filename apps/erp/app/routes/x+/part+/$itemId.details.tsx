@@ -237,13 +237,16 @@ export default function PartDetailsRoute() {
       }
     : null;
 
+  const hasMethodMaterials = (methodData?.methodMaterials?.length ?? 0) > 0;
+
   return (
     <VStack spacing={2} className="p-2">
       {permissions.is("employee") && methodData && (
         <>
-          {["Make", "Buy and Make"].includes(
+          {(["Make", "Buy and Make"].includes(
             partData.partSummary?.replenishmentSystem ?? ""
-          ) && (
+          ) ||
+            hasMethodMaterials) && (
             <>
               <Suspense fallback={<Menubar />}>
                 <Await resolve={partData?.makeMethods}>
@@ -281,9 +284,10 @@ export default function PartDetailsRoute() {
             subTitle={partData.partSummary?.readableIdWithRevision ?? ""}
             notes={partData.partSummary?.notes as JSONContent}
           />
-          {["Make", "Buy and Make"].includes(
+          {(["Make", "Buy and Make"].includes(
             partData.partSummary?.replenishmentSystem ?? ""
-          ) && (
+          ) ||
+            hasMethodMaterials) && (
             <>
               <BillOfMaterial
                 key={`bom:${itemId}`}

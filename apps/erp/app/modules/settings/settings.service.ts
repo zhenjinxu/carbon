@@ -143,6 +143,7 @@ export async function getCompanies(
     .from("companies")
     .select("*, companyGroup(name)")
     .eq("userId", userId)
+    .eq("active", true)
     .order("name");
 
   if (companies.error) {
@@ -188,6 +189,7 @@ export async function getEmployeeCompanies(
     .select("*, companyGroup(name)")
     .eq("userId", userId)
     .eq("role", "employee")
+    .eq("active", true)
     .order("name");
 
   if (companies.error) {

@@ -30,6 +30,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
     );
   }
 
+  // Recalculation can reduce the demand (quantity or BOM change): release the
+  // surplus allocations right away so the material is available again.
+  await (getCarbonServiceRole() as any).rpc(
+    "release_surplus_mrp_allocations_for_job",
+    { p_job_id: jobId, p_user_id: userId }
+  );
+
   throw redirect(
     requestReferrer(request) ?? path.to.job(jobId),
     await flash(request, success("Updated job"))
