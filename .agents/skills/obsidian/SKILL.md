@@ -154,6 +154,10 @@ removed at the end. Run it after any Obsidian upgrade and after editing
 `policy.json`; the CLI surface is version-dependent (`obsidian help`
 re-enumerates the 103 commands).
 
+The suite needs the desktop app running and fails fast with one FATAL line when
+the CLI cannot reach it, so start `D:\Obsidian\Obsidian.exe` first — it does not
+auto-launch on this machine.
+
 ## Common mistakes
 
 | Symptom | Cause |
@@ -213,10 +217,19 @@ detectable offline and reproducible.
 | `... -Apply` | copy changed files over the vendored ones, rewrite the lock |
 | `... -Init` | rebuild the lock after a manual adoption |
 
-8 files across 3 skills are tracked. The lock's `excluded` map records why
-`obsidian-cli`, `obsidian-headless`, `defuddle` and `knap` stay out, and changes
-inside them are reported as informational only. Deletions are reported but never
-applied automatically.
+8 files across 3 skills are tracked, plus a hash per file inside the four
+excluded skills so a change there surfaces as a `.` note instead of vanishing.
+`! new upstream skill` means upstream added a directory that is neither vendored
+nor excluded — review it, then extend `$Script:Installed` or `$Script:Excluded`.
+Deletions are reported but never applied automatically.
+
+Two levels of automation exist. The DSH weekly reminder reads the log first and
+only re-checks when it is stale. The Windows task
+`DSH-ObsidianSkills-UpstreamCheck` (weekly Monday 09:00) runs
+`scripts/run-upstream-check.ps1`, which logs to
+`.codex/work/obsidian-upstream/` and, because github.com is only intermittently
+reachable from this machine, retries exit 1 up to 3 times before giving up.
+`exit 1` here almost always means the network, not drift.
 
 `-Apply` **overwrites local edits** to vendored files, so never patch them in
 place: upstream knowledge stays upstream, local judgement stays in this skill.

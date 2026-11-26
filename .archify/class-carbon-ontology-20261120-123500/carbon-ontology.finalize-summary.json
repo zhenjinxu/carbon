@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "class",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Object\\carbon\\.archify\\class-carbon-ontology-20261120-123500\\candidate.json",
+    "sha256": "5606861eb2ffd6277dad1285b2e66db5057b20835c7c5ad47cccb951ed082221",
+    "bytes": 4608
+  },
+  "artifact": {
+    "path": "D:\\Object\\carbon\\.archify\\class-carbon-ontology-20261120-123500\\carbon-ontology.html",
+    "sha256": "1ac805ae7a683e2fcab6927348450a078132525fc62e7c48a32dd309a6380e2b",
+    "bytes": 852383
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Object\\carbon\\.archify\\class-carbon-ontology-20261120-123500\\carbon-ontology.finalize.json",
+    "summaryReceipt": "D:\\Object\\carbon\\.archify\\class-carbon-ontology-20261120-123500\\carbon-ontology.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Object\\carbon\\.archify\\class-carbon-ontology-20261120-123500\\carbon-ontology.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-20T04:25:46.114Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4914,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

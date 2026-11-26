@@ -382,16 +382,22 @@ $argv.Add($Command)
 foreach ($p in $Parameters) { $argv.Add((Convert-Param -Arg $p)) }
 
 $previousEncoding = [Console]::OutputEncoding
+$previousEap = $ErrorActionPreference
 try {
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+    # Native stderr must not become a terminating error here: the CLI reports
+    # real failures there ("unable to find Obsidian" when the app is closed),
+    # and they belong on the same ERROR: path as everything else.
+    $ErrorActionPreference = 'Continue'
     $raw = & $cli @argv 2>&1
     $exitCode = $LASTEXITCODE
 }
 catch {
-    Write-Output "ERROR: failed to launch Obsidian CLI: $($_.Exception.Message)"
+    Write-Output "ERROR: could not execute the Obsidian CLI: $($_.Exception.Message)"
     exit 1
 }
 finally {
+    $ErrorActionPreference = $previousEap
     [Console]::OutputEncoding = $previousEncoding
 }
 

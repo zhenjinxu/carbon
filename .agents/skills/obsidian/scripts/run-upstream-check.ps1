@@ -45,12 +45,26 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 
 # *>&1, not 2>&1: the checker reports through Write-Host, which lands on the
 # information stream and is invisible to plain stream-2 redirection.
-$output = & $check *>&1
-$code = [int]$LASTEXITCODE
-$text = (@($output) | ForEach-Object { "$_" }) -join "`n"
+#
+# github.com is only intermittently reachable from this machine (connection
+# resets), so exit 1 (network/git) is retried. Exit 0 (clean) and exit 2 (drift)
+# are real answers and stop the loop.
+$maxAttempts = 3
+$attempt = 0
+$code = 1
+$text = ''
+while ($attempt -lt $maxAttempts) {
+    $attempt++
+    $output = & $check *>&1
+    $code = [int]$LASTEXITCODE
+    $text = (@($output) | ForEach-Object { "$_" }) -join "`n"
+    if ($code -ne 1) { break }
+    if ($attempt -lt $maxAttempts) { Start-Sleep -Seconds 30 }
+}
+
 $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
 
-$report = "===== $stamp  exit=$code =====`n$text`n"
+$report = "===== $stamp  exit=$code  attempts=$attempt =====`n$text`n"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $logPath = Join-Path $LogDir 'upstream-check.log'
 [System.IO.File]::AppendAllText($logPath, $report, $utf8)

@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Ontop 虚拟知识图谱映射",
+    "subtitle": "9 条 OBDA 映射把 Carbon 表虚拟成 RDF，SPARQL 由 Ontop 改写成 SQL 执行",
+    "locale": "zh-CN",
+    "output": ".archify/dataflow-ontop-mapping-20261120-123500/ontop-mapping.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "Carbon 源表" },
+    { "label": "OBDA 映射" },
+    { "label": "虚拟 RDF 图" },
+    { "label": "查询与消费" }
+  ],
+  "nodes": [
+    {
+      "id": "t_item",
+      "type": "database",
+      "label": "item 物料",
+      "sublabel": "37,995 行",
+      "tag": "co-dev",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "t_bom",
+      "type": "database",
+      "label": "methodMaterial",
+      "sublabel": "BOM 行",
+      "tag": "makeMethod",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "t_job",
+      "type": "database",
+      "label": "job / jobMaterial",
+      "sublabel": "工单与领料",
+      "tag": "co-dev",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "t_biz",
+      "type": "database",
+      "label": "销售与库存表",
+      "sublabel": "salesOrder / itemLedger",
+      "tag": "co-dev",
+      "stage": 0,
+      "row": 3
+    },
+    {
+      "id": "map",
+      "type": "backend",
+      "label": "mapping.obda",
+      "sublabel": "9 条 R2RML 映射",
+      "tag": "SQL → 模板",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "rdf_item",
+      "type": "backend",
+      "label": "Item / BOMLine",
+      "sublabel": "类 + 数据属性",
+      "tag": "item / BOM",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "rdf_op",
+      "type": "backend",
+      "label": "工单与领料",
+      "sublabel": "WorkOrder / JobMaterial",
+      "tag": "job",
+      "stage": 2,
+      "row": 2
+    },
+    {
+      "id": "rdf_biz",
+      "type": "backend",
+      "label": "销售与库存",
+      "sublabel": "SalesOrder / itemLedger",
+      "tag": "biz",
+      "stage": 2,
+      "row": 3
+    },
+    {
+      "id": "sparql",
+      "type": "backend",
+      "label": "SPARQL 端点",
+      "sublabel": "Ontop 5.5 · :8080",
+      "tag": "SPARQL 1.1",
+      "stage": 3,
+      "row": 1
+    },
+    {
+      "id": "consumer",
+      "type": "external",
+      "label": "应用 / Agent",
+      "sublabel": "YASGUI 查询",
+      "tag": "读",
+      "stage": 3,
+      "row": 2
+    }
+  ],
+  "flows": [
+    {
+      "from": "t_item",
+      "to": "map",
+      "label": "SELECT",
+      "classification": "item",
+      "variant": "default"
+    },
+    {
+      "from": "t_bom",
+      "to": "map",
+      "label": "SELECT",
+      "classification": "methodMaterial",
+      "variant": "default"
+    },
+    {
+      "from": "t_job",
+      "to": "map",
+      "label": "SELECT",
+      "classification": "job",
+      "variant": "default"
+    },
+    {
+      "from": "t_biz",
+      "to": "map",
+      "label": "SELECT",
+      "classification": "salesOrder",
+      "variant": "default"
+    },
+    {
+      "from": "map",
+      "to": "rdf_item",
+      "label": "三元组",
+      "classification": "IRI 模板",
+      "variant": "emphasis"
+    },
+    {
+      "from": "map",
+      "to": "rdf_op",
+      "label": "三元组",
+      "classification": "IRI 模板",
+      "variant": "emphasis"
+    },
+    {
+      "from": "map",
+      "to": "rdf_biz",
+      "label": "三元组",
+      "classification": "IRI 模板",
+      "variant": "emphasis"
+    },
+    {
+      "from": "rdf_item",
+      "to": "sparql",
+      "label": "查询改写",
+      "classification": "SQL 下推",
+      "variant": "default"
+    },
+    {
+      "from": "rdf_op",
+      "to": "sparql",
+      "label": "查询改写",
+      "classification": "SQL 下推",
+      "variant": "default"
+    },
+    {
+      "from": "rdf_biz",
+      "to": "sparql",
+      "label": "查询改写",
+      "classification": "SQL 下推",
+      "variant": "default"
+    },
+    {
+      "from": "sparql",
+      "to": "consumer",
+      "label": "JSON 结果",
+      "classification": "SPARQL 结果",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "映射要点",
+      "items": [
+        "9 条映射覆盖物料/BOM/工单/领料/库存/销售/供应商",
+        "IRI 模板用可读编码，语义不改数据",
+        "OBDA 文件不支持 # 注释"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "零数据搬运",
+      "items": [
+        "查询实时改写为 SQL，读的永远是最新行",
+        "只读账号 + BYPASSRLS（本地测试）",
+        "JDBC 驱动需单独挂载"
+      ]
+    }
+  ]
+}

@@ -127,6 +127,15 @@ Write-Host ''
 Write-Host "Obsidian CLI contract suite  (vault=$Vault, testroot=$TestRoot)" -ForegroundColor Cyan
 Write-Host ('-' * 78)
 
+# Fail fast with one clear message instead of 20 cascading failures when the
+# desktop app is closed: the CLI cannot reach it and every case would fail.
+$preflight = Invoke-Obs -Command 'version'
+if ($preflight.Exit -ne 0) {
+    Write-Host "FATAL: the Obsidian CLI is not reachable: $($preflight.Text)" -ForegroundColor Red
+    Write-Host 'Start Obsidian (D:\Obsidian\Obsidian.exe), let it finish loading, then rerun.' -ForegroundColor Yellow
+    exit 1
+}
+
 Case 'cli: version reachable' {
     $r = Invoke-Obs -Command 'version'
     Assert-True ($r.Exit -eq 0) "exit=$($r.Exit): $($r.Text)"
@@ -372,8 +381,9 @@ Case 'cleanup: test root removed' {
         $null = Invoke-Obs -Command 'delete' -Arguments @("path=$file")
     }
 
-    $vaultPath = (Invoke-Obs -Command 'vault' -Arguments @('info=path')).Text.Trim()
-    Assert-True ([bool]$vaultPath) 'could not resolve the vault path'
+    $vaultRes = Invoke-Obs -Command 'vault' -Arguments @('info=path')
+    Assert-True ($vaultRes.Exit -eq 0) "could not resolve the vault path: $($vaultRes.Text)"
+    $vaultPath = $vaultRes.Text.Trim()
     $dir = Join-Path $vaultPath $TestRoot
     if (Test-Path -LiteralPath $dir) {
         # The CLI has no folder-delete command; remove the empty directory we created.

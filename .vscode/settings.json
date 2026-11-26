@@ -11,5 +11,6 @@
   "editor.defaultFormatter": "biomejs.biome",
   "[typescript]": {
     "editor.defaultFormatter": "biomejs.biome"
-  }
+  },
+  "python.terminal.useEnvFile": true
 }

@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Carbon 制造本体 v0",
+    "subtitle": "9 个核心类：BOM 用量放在 BOMLine，Item 的 4 个子类在 TTL 中定义、图中省略",
+    "locale": "zh-CN",
+    "output": ".archify/class-carbon-ontology-20261120-123500/carbon-ontology.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "item",
+      "label": "Item 物料",
+      "kind": "class",
+      "sublabel": "可采购/制造/库存/销售",
+      "row": 0,
+      "col": 1.5,
+      "attributes": [
+        { "name": "readableId", "type": "string", "visibility": "public" },
+        { "name": "name", "type": "string", "visibility": "public" },
+        { "name": "unitOfMeasure", "type": "string", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "method",
+      "label": "Method 制造方法",
+      "kind": "class",
+      "sublabel": "BOM + 工序定义",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        { "name": "version", "type": "string", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "bom_line",
+      "label": "BOMLine BOM 行",
+      "kind": "class",
+      "sublabel": "用量挂在这一行上",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        { "name": "quantity", "type": "decimal", "visibility": "public" },
+        { "name": "methodType", "type": "string", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "work_order",
+      "label": "WorkOrder 工单",
+      "kind": "class",
+      "sublabel": "ISA-95 Production Order",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        { "name": "jobId", "type": "string", "visibility": "public" },
+        { "name": "quantity", "type": "decimal", "visibility": "public" },
+        { "name": "dueDate", "type": "date", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "supplier",
+      "label": "Supplier 供应商",
+      "kind": "class",
+      "sublabel": "供货方",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        { "name": "name", "type": "string", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "sales_order",
+      "label": "SalesOrder 销售订单",
+      "kind": "class",
+      "sublabel": "客户需求来源",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        { "name": "status", "type": "string", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "sales_order_line",
+      "label": "SalesOrderLine 订单行",
+      "kind": "class",
+      "sublabel": "承诺日期与数量",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        { "name": "quantity", "type": "decimal", "visibility": "public" },
+        { "name": "promisedDate", "type": "date", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "job_material",
+      "label": "JobMaterial 工单领料",
+      "kind": "class",
+      "sublabel": "工单消耗明细",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        { "name": "quantity", "type": "decimal", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "inventory_tx",
+      "label": "InventoryTransaction",
+      "kind": "class",
+      "sublabel": "库存交易",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        { "name": "quantity", "type": "decimal", "visibility": "public" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "item_supplied_by",
+      "from": "item",
+      "to": "supplier",
+      "kind": "association",
+      "label": "首选供应商"
+    },
+    {
+      "id": "method_has_line",
+      "from": "method",
+      "to": "bom_line",
+      "kind": "composition",
+      "label": "定义"
+    },
+    {
+      "id": "line_uses_item",
+      "from": "bom_line",
+      "to": "item",
+      "kind": "association",
+      "label": "子件"
+    },
+    {
+      "id": "wo_produces",
+      "from": "work_order",
+      "to": "item",
+      "kind": "association",
+      "label": "产出"
+    },
+    {
+      "id": "sol_belongs_so",
+      "from": "sales_order_line",
+      "to": "sales_order",
+      "kind": "association",
+      "label": "属于"
+    },
+    {
+      "id": "sol_orders_item",
+      "from": "sales_order_line",
+      "to": "item",
+      "kind": "association",
+      "label": "订购"
+    },
+    {
+      "id": "jm_belongs_wo",
+      "from": "job_material",
+      "to": "work_order",
+      "kind": "association",
+      "label": "领料于"
+    },
+    {
+      "id": "jm_consumes",
+      "from": "job_material",
+      "to": "item",
+      "kind": "association",
+      "label": "消耗"
+    },
+    {
+      "id": "tx_of_item",
+      "from": "inventory_tx",
+      "to": "item",
+      "kind": "association",
+      "label": "库存"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "省略说明",
+      "items": [
+        "Item 的 Component / FinishedGood / RawMaterial / Service 子类在 ontology.ttl 中定义",
+        "图中只保留能回答 10 个问题的核心类",
+        "用量、状态、日期都是数据属性"
+      ]
+    }
+  ]
+}

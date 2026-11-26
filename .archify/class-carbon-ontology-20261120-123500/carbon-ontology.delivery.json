@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "fe5901cc-b82a-4938-9d7c-a72a886201b2",
+  "status": "current",
+  "command": "deliver",
+  "type": "class",
+  "input": "D:\\Object\\carbon\\.archify\\class-carbon-ontology-20261120-123500\\candidate.json",
+  "output": "D:\\Object\\carbon\\.archify\\class-carbon-ontology-20261120-123500\\carbon-ontology.html",
+  "specification": {
+    "sha256": "5606861eb2ffd6277dad1285b2e66db5057b20835c7c5ad47cccb951ed082221",
+    "bytes": 4608
+  },
+  "artifact": {
+    "sha256": "1ac805ae7a683e2fcab6927348450a078132525fc62e7c48a32dd309a6380e2b",
+    "bytes": 852383
+  }
+}

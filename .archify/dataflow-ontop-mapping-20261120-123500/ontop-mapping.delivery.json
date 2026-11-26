@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a63c7fbc-816c-4cbf-8f91-6fa0777d03d7",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "D:\\Object\\carbon\\.archify\\dataflow-ontop-mapping-20261120-123500\\candidate.json",
+  "output": "D:\\Object\\carbon\\.archify\\dataflow-ontop-mapping-20261120-123500\\ontop-mapping.html",
+  "specification": {
+    "sha256": "e6ce024dc1b0959a04c1dfcb9325a0d748450c26516a76e5f11c3745eac90816",
+    "bytes": 3739
+  },
+  "artifact": {
+    "sha256": "f75b546ac258f8cca30591118f4f1de15c74a28797c61281703dcdd9f1ac468f",
+    "bytes": 842486
+  }
+}

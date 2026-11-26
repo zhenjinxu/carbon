@@ -141,6 +141,30 @@ function Get-SkillFiles {
     return $map
 }
 
+function Get-AllHashes {
+    # Installed skills from the working tree; excluded skills from upstream, so a
+    # change inside one of those is reportable instead of silently invisible.
+    $files = @{}
+    foreach ($name in $Script:Installed) {
+        $map = Get-SkillFiles -Root $Script:SkillsRoot -Name $name
+        if ($map.Count -eq 0) { throw "installed skill not found: $name" }
+        foreach ($rel in $map.Keys) { $files["$name/$rel"] = $map[$rel] }
+    }
+    foreach ($name in $Script:Excluded.Keys) {
+        $map = Get-SkillFiles -Root (Get-UpstreamSkillsRoot) -Name $name
+        foreach ($rel in $map.Keys) { $files["$name/$rel"] = $map[$rel] }
+    }
+    return $files
+}
+
+function Get-NewUpstreamSkills {
+    # A skill added upstream, not vendored and not deliberately excluded.
+    $root = Get-UpstreamSkillsRoot
+    if (-not (Test-Path -LiteralPath $root)) { return @() }
+    return @(Get-ChildItem -LiteralPath $root -Directory | ForEach-Object { $_.Name } |
+        Where-Object { $Script:Installed -notcontains $_ -and -not $Script:Excluded.Contains($_) })
+}
+
 function Write-Lock {
     param([string] $Commit, [hashtable] $Files)
     $payload = [ordered]@{
@@ -265,15 +289,12 @@ catch {
 
 if ($Init) {
     Ensure-Upstream -Commit $remote
-    $files = @{}
-    foreach ($name in $Script:Installed) {
-        $map = Get-SkillFiles -Root $Script:SkillsRoot -Name $name
-        if ($map.Count -eq 0) { throw "installed skill not found: $name" }
-        foreach ($rel in $map.Keys) { $files["$name/$rel"] = $map[$rel] }
-    }
+    $files = Get-AllHashes
     Write-Lock -Commit $remote -Files $files
     Write-Host "INIT  locked $($Script:Installed.Count) skills at $($remote.Substring(0,7))" -ForegroundColor Green
     Write-Host "      $($Script:LockPath)"
+    $new = Get-NewUpstreamSkills
+    foreach ($name in $new) { Write-Host "      note: upstream also ships '$name', not vendored" -ForegroundColor Yellow }
     exit 0
 }
 
@@ -300,7 +321,7 @@ catch {
 }
 
 $drift = [System.Collections.Generic.List[object]]::new()
-foreach ($name in $Script:Installed) { $drift.Add((Compare-Skill -Name $name -LockedFiles @{})) }
+foreach ($name in $Script:Installed) { $drift.Add((Compare-Skill -Name $name)) }
 
 $allAdded = @($drift | ForEach-Object { $_.Added })
 $allChanged = @($drift | ForEach-Object { $_.Changed })
@@ -317,9 +338,17 @@ foreach ($name in $Script:Excluded.Keys) {
 }
 
 $hasDrift = ($allAdded.Count + $allChanged.Count + $allRemoved.Count) -gt 0
+$newUpstream = @(Get-NewUpstreamSkills)
+$hasDrift = $hasDrift -or ($newUpstream.Count -gt 0)
 
 if (-not $upstreamMoved -and -not $hasDrift) {
     Write-Host "status : UP TO DATE  ($($lock.files.PSObject.Properties.Name.Count) files, $($Script:Installed.Count) skills)" -ForegroundColor Green
+    if ($excludedChanged.Count -gt 0) {
+        # Deliberately not vendored, so this never fails the check - but it is
+        # worth knowing that the skill we mirror by hand has moved.
+        Write-Host "note   : an excluded skill changed upstream (no action needed)" -ForegroundColor DarkGray
+        foreach ($f in $excludedChanged) { Write-Host "    . $f" -ForegroundColor DarkGray }
+    }
     exit 0
 }
 
@@ -329,6 +358,11 @@ foreach ($f in $allChanged) { Write-Host "    ~ $f" }
 foreach ($f in $allAdded) { Write-Host "    + $f" }
 foreach ($f in $allRemoved) { Write-Host "    - $f" -ForegroundColor Red }
 foreach ($f in $excludedChanged) { Write-Host "    . $f  (excluded skill, informational)" -ForegroundColor DarkGray }
+foreach ($n in $newUpstream) { Write-Host "    ! new upstream skill '$n' is neither vendored nor excluded" -ForegroundColor Yellow }
+if ($upstreamMoved -and -not ($allAdded.Count + $allChanged.Count + $allRemoved.Count) -and $excludedChanged.Count -eq 0 -and $newUpstream.Count -eq 0) {
+    Write-Host "         no vendored file changed (upstream touched docs/manifests/CI only)" -ForegroundColor DarkGray
+    Write-Host "         confirm with -Init, which re-locks the commit without copying anything" -ForegroundColor DarkGray
+}
 
 if ($Diff) {
     $index = 0
@@ -365,11 +399,7 @@ foreach ($name in $Script:Installed) {
     }
 }
 
-$files = @{}
-foreach ($name in $Script:Installed) {
-    $map = Get-SkillFiles -Root $Script:SkillsRoot -Name $name
-    foreach ($rel in $map.Keys) { $files["$name/$rel"] = $map[$rel] }
-}
+$files = Get-AllHashes
 Write-Lock -Commit $remote -Files $files
 Write-Host "APPLIED  locked at $($remote.Substring(0,7))" -ForegroundColor Green
 Write-Host "re-run the contract suite: .agents/skills/obsidian/scripts/smoke.ps1" -ForegroundColor Yellow
